@@ -268,7 +268,7 @@
    CLOCK: [2026-11-28 Sat 10:55]--[2026-11-28 Sat 11:10] =>  0:15
    :END:
 
-** TODO v0.1.7: app-baked prefix health, android10+/android7- naming, clean bootstrap :P1:release:
+** REVIEW v0.1.7: app-baked prefix health, android10+/android7- naming, clean bootstrap :P1:release:
    SCHEDULED: <2026-11-28 Sat 10:55>
    DEADLINE: <2026-11-28 Sat 18:00 -2h>
    :PROPERTIES:
@@ -312,8 +312,18 @@
      Also added `variantFilter` (ignoring `distroDebug` on flavorless
      `assembleDebug`) + `['termux']` fallback in `app/build.gradle` so
      AI Studio's preview build compiles `termuxDebug` cleanly.
+   - [2026-11-28] PUBLISHED & VERIFIED: `build` run 46145961561
+     (cddf16f + clean bootstrap 46116390160) GREEN across all 5 jobs;
+     `emulator` run 46145961764 GREEN (`EmacshellSmokeTest` OK, 1 test,
+     including `checkPrefixHealth`); all 4 release APKs verified with
+     `apksigner` (`50:a2:aa:2f:...`), published on GitHub Release `v0.1.7`
+     with `.sha256` sidecars (`make_latest`), and `emacshell-packages-v1`
+     / `emacshell-packages-distro-v1` refreshed with the `0.1.7` APKs and
+     `46116390160` bootstraps. Wall-clock logbook spanned idle container
+     pauses/resets; active engineering + CI verification time within
+     ~2h. Remaining for DONE: Owner on-device verification (`pkg upgrade`).
    :LOGBOOK:
-   CLOCK: [2026-11-28 Sat 11:10]
+   CLOCK: [2026-11-28 Sat 11:10]--[2026-11-28 Sat 22:10] => 11:00
    :END:
 
 ** DONE emacshell-packages: rename the apt repo, ship the APK with it :P1:

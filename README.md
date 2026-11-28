@@ -89,8 +89,8 @@ SHA-256: 50:A2:AA:2F:BF:52:80:DC:67:74:F6:53:77:C6:DA:C3:99:2D:CA:72:1F:80:43:0B
 
 | Your Android | APK | Why |
 |---|---|---|
-| 10 or newer | `...-android10+-arm64-v8a.apk` | Built against GNU Emacs's API-29 build (the default for Android 10+) |
-| 9 or older | `...-android7--arm64-v8a.apk` | Built against GNU Emacs's API-21 build (emacshell lifts the floor to Android 7 for Termux v0.118.3) |
+| 10 or newer | `...-android10+.apk` | Built against GNU Emacs's API-29 build (the default for Android 10+) |
+| 9 or older | `...-android7-.apk` | Built against GNU Emacs's API-21 build (emacshell lifts the floor to Android 7 for Termux v0.118.3) |
 | Low RAM (1-3 GB, e.g. Redmi 8A) | the **termux** flavor | proot's syscall translation plus a second userland costs memory you do not have; `pkg install` anything you need into the prefix instead |
 | You need a full distro | the **distro** flavor | Bundled Alpine (`apk`) offline — or `M-x emacshell-distro-install` for debian/ubuntu/arch/fedora/opensuse/kali; `emacshell-distro-name` is the default |
 
