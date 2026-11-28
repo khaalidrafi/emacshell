@@ -18,6 +18,68 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
+** REVIEW v0.1.8: fix pkg rotating sources.list to upstream com.termux mirrors :P0:apt:
+   DEADLINE: <2026-11-28 Sat 22:00 -2h>
+   SCHEDULED: <2026-11-28 Sat 09:20>
+   :PROPERTIES:
+   :EFFORT:   1:30
+   :END:
+   - [2026-11-28] Owner report on v0.1.7: running `pkg upgrade' fails
+     with `unable to stat './data/data/com.termux': Permission denied`
+     while unpacking `bzip2_1.0.8-8_aarch64.deb` from
+     `/data/data/tech.khalidrafi.emacshell.termux/cache/apt/archives/'.
+     Owner also noted: upstream did not appear to have the `dpkg-perl'
+     issue, and asked to resolve all extra branches leaving `ai/main'.
+   - [2026-11-28] ROOT CAUSES VERIFIED:
+     1) Upstream `pkg' (`termux-tools 1.45.0`) calls `select_mirror()'
+        on every `pkg update/upgrade/install'. Its `check_mirror()'
+        requests `$mirror/dists/stable/Release' (HTTP 404 on our flat
+        `./' repo, which serves `/Release'). `pkg' then rotates through
+        40+ mirror files in `etc/termux/mirrors/{asia,europe,...}' and
+        overwrites `etc/apt/sources.list' with `deb <upstream> stable
+        main' (`com.termux'-prefixed). `apt' then pulls upstream
+        `bzip2_1.0.8-8_aarch64.deb' into `cache/apt/archives/', failing
+        with Permission denied.
+     2) Secondary gaps: `TermuxInstaller.fixAptSourcesList()' and
+        `emacshell.el' `emacshell--stale-repo-p' only matched
+        `packages.termux.dev', `packages-cf.termux.dev', and
+        `/releases/download/apt-', missing the other 40+ upstream mirrors;
+        and archive cleanup checked `var/cache/apt/archives' rather than
+        `cache/apt/archives' (where apt actually caches `.deb's on Android).
+     3) Upstream `dpkg-perl` question verified against `termux/termux-packages`
+        `bootstrap-2026.11.15-r1+apt.android-7' release asset: upstream's
+        published `bootstrap-aarch64.zip` contains 83 minimal packages and
+        omits `dpkg-perl`/`dpkg-scanpackages`, whereas upstream's source
+        tree DOES declare `TERMUX_SUBPKG_DEPENDS="perl, clang, make"` in
+        `packages/dpkg/dpkg-perl.subpackage.sh` and `build-bootstraps.sh`
+        `extract_debs()' extracts every `.deb' in `output/` except
+        `*-static` — so building `dpkg` from source in `build-bootstraps.sh`
+        swept `dpkg-perl` + `dpkg-scanpackages` into our custom bootstrap
+        (157 packages) until Patch 4 excluded both.
+   - [2026-11-28] FIX LANDED (`v0.1.8`, versionCode +9):
+     1) `scripts/build-bootstrap.sh` Patch 9: patches `termux-tools`
+        (`TERMUX_PKG_REVISION=2`), replaces `$PREFIX/bin/pkg` and
+        `$PREFIX/bin/termux-change-repo` so `select_mirror()` enforces
+        the flavor's `emacshell-packages-*` flat repo (checking `/Release`),
+        removes upstream regional mirrors (`asia`, `europe`, etc.), updates
+        `conffiles`, and adds fail-loud zip assertions.
+     2) `TermuxInstaller.java` (regenerated `patches/termux/0010`): matches
+        ANY non-`emacshell-packages` active `deb` line across `sources.list`
+        and `sources.list.d/*.list`, deletes upstream mirror dirs and
+        `chosen_mirrors`, repairs `bin/pkg` + `bin/termux-change-repo` on
+        existing installs, and purges poisoned `.deb`s from both
+        `cache/apt/archives` and `var/cache/apt/archives`.
+     3) `emacshell.el`: `emacshell--stale-repo-p` and `termux-repair`
+        updated to match all non-emacshell lines and both archive dirs.
+     4) `EmacshellSmokeTest.java`: `checkPrefixHealth()` now runs real
+        `pkg --check-mirror update` + `apt-get upgrade --dry-run` on API 35
+        emulator and asserts `sources.list` remains locked to `emacshell-packages-v1`.
+     5) Branch cleanup: obsolete `ai/debug-v015-crash--gh_google` deleted,
+        `ai/main` checked out cleanly.
+   :LOGBOOK:
+   CLOCK: [2026-11-28 Sat 09:15]--[2026-11-28 Sat 09:25] =>  0:10
+   :END:
+
 ** TODO v0.1.5 crashes on the Owner's device                 :P0:crash:
    DEADLINE: <2026-11-27 Fri 23:59 -6h>
    SCHEDULED: <2026-11-26 Thu 16:00>

@@ -388,23 +388,39 @@ public class EmacshellSmokeTest {
         launchMainActivity();
         ensureBootstrap();
 
-        File sources = new File(target().getFilesDir(), "usr/etc/apt/sources.list");
+        File filesDir = target().getFilesDir();
+        File sources = new File(filesDir, "usr/etc/apt/sources.list");
         assertTrue("apt sources.list missing after bootstrap", sources.isFile());
-        String sourcesText = readAll(sources);
-        assertTrue("sources.list must point at emacshell-packages-v1: " + sourcesText,
-                sourcesText.contains("emacshell-packages-v1"));
-        for (String line : sourcesText.split("\n")) {
-            if (line.trim().startsWith("deb ")) {
-                assertFalse("active sources.list line still points upstream: " + line,
-                        line.contains("packages.termux.dev"));
-            }
-        }
 
-        File status = new File(target().getFilesDir(), "usr/var/lib/dpkg/status");
+        File pkgFile = new File(prefixBin(), "pkg");
+        assertTrue("bin/pkg missing after bootstrap", pkgFile.isFile());
+        // TermuxInstaller repairs pkg / mirrors and purges pre-patch-4
+        // dpkg-perl / dpkg-scanpackages right after staging moves to usr/;
+        // poll briefly in case ensureBootstrap() saw bin/bash immediately
+        // after renameTo().
+        long healthDeadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(45);
+        while (System.currentTimeMillis() < healthDeadline) {
+            String pkgText = readAll(pkgFile);
+            if (pkgText.contains("emacshell-packages"))
+                break;
+            Thread.sleep(500);
+        }
+        assertTrue("bin/pkg must enforce emacshell-packages: " + readAll(pkgFile),
+                readAll(pkgFile).contains("emacshell-packages"));
+
+        File mirrorsDir = new File(filesDir, "usr/etc/termux/mirrors");
+        for (String region : new String[] {
+                "asia", "chinese_mainland", "europe", "north_america", "oceania", "russia" }) {
+            assertFalse("upstream mirror directory must not exist: " + region,
+                    new File(mirrorsDir, region).exists());
+        }
+        File defaultMirror = new File(mirrorsDir, "default");
+        assertTrue("mirrors/default missing", defaultMirror.isFile());
+        assertTrue("mirrors/default must point to emacshell-packages-v1",
+                readAll(defaultMirror).contains("emacshell-packages-v1"));
+
+        File status = new File(filesDir, "usr/var/lib/dpkg/status");
         assertTrue("dpkg status file missing after bootstrap", status.isFile());
-        // TermuxInstaller purges any pre-patch-4 dpkg-scanpackages / dpkg-perl
-        // right after moving the staging prefix; poll briefly in case
-        // ensureBootstrap() observed bin/bash right after renameTo().
         long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(45);
         boolean dpkgPerlInstalled = true;
         boolean dpkgScanpackagesInstalled = true;
@@ -419,6 +435,57 @@ public class EmacshellSmokeTest {
                 dpkgPerlInstalled);
         assertFalse("dpkg-scanpackages must not be installed in var/lib/dpkg/status",
                 dpkgScanpackagesInstalled);
+
+        // Exercise real `pkg update` and `apt-get upgrade --dry-run` in the
+        // app's own Termux environment to prove `pkg` does NOT overwrite
+        // sources.list with an upstream com.termux mirror and resolves cleanly.
+        File prefixDir = new File(filesDir, "usr");
+        ProcessBuilder pb = new ProcessBuilder(
+                pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        pb.redirectErrorStream(true);
+        pb.environment().put("HOME", filesDir.getAbsolutePath());
+        pb.environment().put("PREFIX", prefixDir.getAbsolutePath());
+        pb.environment().put("PATH", prefixBin().getAbsolutePath());
+        pb.environment().put("TMPDIR", new File(prefixDir, "tmp").getAbsolutePath());
+        pb.environment().remove("LD_LIBRARY_PATH");
+        pb.environment().remove("LD_PRELOAD");
+        Process proc = pb.start();
+        StringBuilder pkgOut = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                proc.getInputStream(), StandardCharsets.UTF_8))) {
+            int c;
+            while ((c = r.read()) != -1)
+                pkgOut.append((char) c);
+        }
+        int rc = proc.waitFor();
+        assertEquals("`pkg --check-mirror update' exited non-zero: " + pkgOut, 0, rc);
+
+        String sourcesAfterPkg = readAll(sources);
+        assertTrue("sources.list must still point at emacshell-packages-v1 after pkg update: "
+                        + sourcesAfterPkg,
+                sourcesAfterPkg.contains("emacshell-packages-v1"));
+        for (String line : sourcesAfterPkg.split("\n")) {
+            String t = line.trim();
+            if (t.startsWith("deb ") || t.startsWith("deb\t")) {
+                assertTrue("active deb line after pkg update is not emacshell-packages: " + line,
+                        t.contains("emacshell-packages"));
+            }
+        }
+
+        ProcessBuilder upgPb = new ProcessBuilder(
+                new File(prefixBin(), "apt-get").getAbsolutePath(), "upgrade", "--dry-run");
+        upgPb.redirectErrorStream(true);
+        upgPb.environment().putAll(pb.environment());
+        Process upgProc = upgPb.start();
+        StringBuilder upgOut = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                upgProc.getInputStream(), StandardCharsets.UTF_8))) {
+            int c;
+            while ((c = r.read()) != -1)
+                upgOut.append((char) c);
+        }
+        int upgRc = upgProc.waitFor();
+        assertEquals("`apt-get upgrade --dry-run' exited non-zero: " + upgOut, 0, upgRc);
     }
 
     private static boolean isPackageInstalled(File statusFile, String pkgName) {

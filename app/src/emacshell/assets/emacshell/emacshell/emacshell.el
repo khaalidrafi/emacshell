@@ -230,12 +230,11 @@ tags were retired 2026-11-25)."
 
 (defun emacshell--stale-repo-p (line)
   "Non-nil when LINE names a repository that must be replaced.
-That is either an UPSTREAM (com.termux-prefixed) repo or one of the
-retired pre-rename emacshell tags (apt-<flavor>-v1, 2026-11-25)."
-  (and (string-match-p "^deb\\b" line)
-       (or (string-match-p "packages\\.termux\\.dev\\|packages-cf\\.termux\\.dev"
-                           line)
-           (string-match-p "/releases/download/apt-" line))))
+That is any active deb line pointing outside emacshell-packages
+(such as upstream Termux mirrors or retired apt-* tags)."
+  (and (string-match-p "^[[:space:]]*deb\\(?:-src\\)?[[:space:]]" line)
+       (not (string-match-p "emacshell-packages" line))
+       (not (string-match-p "# emacshell-keep" line))))
 
 (defun emacshell-apt-repo-line ()
   "The sources.list line for this flavor's emacshell repo."
@@ -329,7 +328,7 @@ and left the package database half-configured, so every later apt
 run dies on unmet dependencies.  Steps, all logged to *termux-repair*:
 
   1. `termux-fix-repo'      (point sources.list at the emacshell repo)
-  2. purge the poisoned .debs from $PREFIX/var/cache/apt/archives
+  2. purge the poisoned .debs from apt archives cache
   3. apt-get update         (fresh, custom-prefix indexes)
   4. apt-get -f install     (fix-broken, downgrades allowed)
 
@@ -347,9 +346,13 @@ with an explanation in the buffer."
                       (format-time-string "%Y-%m-%d %H:%M")
                       (emacshell-prefix))))
     (display-buffer buf)
-    (let ((archives (expand-file-name "var/cache/apt/archives"
-                                      (emacshell-prefix)))
-          (rc 0))
+    (let* ((app-root (file-name-directory
+                      (directory-file-name (emacshell-home))))
+           (archive-dirs
+            (list (expand-file-name "cache/apt/archives" app-root)
+                  (expand-file-name "var/cache/apt/archives"
+                                    (emacshell-prefix))))
+           (rc 0))
       ;; 1. repo
       (with-current-buffer buf
         (goto-char (point-max))
@@ -365,12 +368,13 @@ with an explanation in the buffer."
       (with-current-buffer buf
         (goto-char (point-max))
         (insert "\n[2/4] purging cached .debs\n"))
-      (dolist (deb (and (file-directory-p archives)
-                        (directory-files archives t "\\.deb\\'")))
-        (ignore-errors (delete-file deb))
-        (with-current-buffer buf
-          (goto-char (point-max))
-          (insert "removed " deb "\n")))
+      (dolist (archives archive-dirs)
+        (dolist (deb (and (file-directory-p archives)
+                          (directory-files archives t "\\.deb\\'")))
+          (ignore-errors (delete-file deb))
+          (with-current-buffer buf
+            (goto-char (point-max))
+            (insert "removed " deb "\n"))))
       ;; 3. update
       (with-current-buffer buf
         (goto-char (point-max))

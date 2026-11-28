@@ -317,6 +317,278 @@ if ! grep -q 'deb\.debian\.org' "${dialog_build}"; then
     exit 1
 fi
 
+# Patch 9: make termux-tools (`pkg`, `termux-change-repo`, and
+# etc/termux/mirrors/) enforce the flavor's emacshell-packages flat repo.
+#   Upstream pkg's `select_mirror()' checks $mirror/dists/stable/Release
+#   (404 on our flat repo, which serves /Release), rotates through 40+
+#   upstream mirror files in etc/termux/mirrors/{asia,europe,...}, and
+#   overwrites etc/apt/sources.list with `deb <upstream> stable main'.
+#   Apt then fetches com.termux-prefixed .debs (e.g. bzip2_1.0.8-8)
+#   whose unpack fails with Permission denied on ./data/data/com.termux.
+#   Replace pkg/termux-change-repo mirror selection with emacshell flat
+#   repo enforcement in termux_step_post_make_install(), strip upstream
+#   mirror dirs + conffiles entries, and bump TERMUX_PKG_REVISION=2 so
+#   existing devices upgrade cleanly when packages.yml publishes.
+termux_tools_build="${src}/packages/termux-tools/build.sh"
+"${PYTHON3:-python3}" - "${termux_tools_build}" <<'EMACSHELL_PY'
+import pathlib, sys
+
+p = pathlib.Path(sys.argv[1])
+src = p.read_text(encoding="utf-8")
+if "TERMUX_PKG_REVISION=1" not in src:
+    sys.exit(f"error: {p} missing TERMUX_PKG_REVISION=1")
+target = 'termux_step_post_make_install() {\n\tTERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"\n}'
+if target not in src:
+    sys.exit(f"error: {p} missing expected termux_step_post_make_install() body")
+
+src = src.replace("TERMUX_PKG_REVISION=1", "TERMUX_PKG_REVISION=2", 1)
+replacement = r'''termux_step_post_make_install() {
+	local emacshell_pkg="${TERMUX_APP__PACKAGE_NAME:-${TERMUX_APP_PACKAGE:-com.termux}}"
+	local emacshell_repo_tag="emacshell-packages-v1"
+	if [[ "$emacshell_pkg" == *.distro ]]; then
+		emacshell_repo_tag="emacshell-packages-distro-v1"
+	fi
+	local emacshell_repo_url="https://github.com/khaalidrafi/emacshell/releases/download/${emacshell_repo_tag}"
+	local emacshell_cache_dir="${TERMUX_PREFIX%/files/usr}/cache"
+
+	# Strip upstream com.termux regional mirror lists so pkg/termux-change-repo
+	# can never rotate onto com.termux-prefixed mirrors.
+	rm -rf "$TERMUX_PREFIX/etc/termux/mirrors"/{asia,chinese_mainland,europe,north_america,oceania,russia}
+	mkdir -p "$TERMUX_PREFIX/etc/termux/mirrors"
+	cat > "$TERMUX_PREFIX/etc/termux/mirrors/default" <<-EMACSHELL_MIRROR
+		# emacshell: custom-prefix apt repository
+		WEIGHT=1
+		MAIN="${emacshell_repo_url}"
+	EMACSHELL_MIRROR
+
+	# Keep conffiles aligned with the pruned mirrors tree so dpkg does not
+	# expect missing regional mirror files.
+	if [ -f "$TERMUX_PKG_BUILDDIR/conffiles" ]; then
+		grep -vE '^etc/termux/mirrors/(asia|chinese_mainland|europe|north_america|oceania|russia)/' \
+			"$TERMUX_PKG_BUILDDIR/conffiles" > "$TERMUX_PKG_BUILDDIR/conffiles.emacshell" || true
+		mv "$TERMUX_PKG_BUILDDIR/conffiles.emacshell" "$TERMUX_PKG_BUILDDIR/conffiles"
+	fi
+
+	cat > "$TERMUX_PREFIX/bin/pkg" <<-EMACSHELL_PKG
+		#!${TERMUX_PREFIX}/bin/bash
+		# emacshell: custom-prefix pkg wrapper (never rotates to upstream com.termux mirrors)
+		set -eu
+
+		if [[ "\$(id -u)" == "0" ]]; then
+			echo "Error: Cannot run 'pkg' command as root"
+			exit 1
+		fi
+
+		source "${TERMUX_PREFIX}/bin/termux-setup-package-manager" || exit 1
+		MIRROR_BASE_DIR="${TERMUX_PREFIX}/etc/termux/mirrors"
+		REPO_TAG="${emacshell_repo_tag}"
+		REPO_URL="${emacshell_repo_url}"
+		REPO_LINE="deb [trusted=yes] \${REPO_URL} ./"
+
+		show_help() {
+			local cache_size
+			local cache_dir=""
+			if [ "\$TERMUX_APP_PACKAGE_MANAGER" = "apt" ]; then
+				cache_dir="${emacshell_cache_dir}/apt/archives"
+			elif [ "\$TERMUX_APP_PACKAGE_MANAGER" = "pacman" ]; then
+				cache_dir="${TERMUX_PREFIX}/var/cache/pacman/pkg"
+			fi
+			cache_size=\$(du -sh "\$cache_dir" 2>/dev/null | cut -f1)
+
+			echo 'Usage: pkg [--check-mirror] command [arguments]'
+			echo
+			echo "A tool for managing \$TERMUX_APP_PACKAGE_MANAGER packages."
+			echo '  --check-mirror forces a check of the emacshell repository'
+			echo
+			echo 'Commands:'
+			echo
+			echo "  autoclean            - Remove all outdated packages from \$TERMUX_APP_PACKAGE_MANAGER cache."
+			echo "  clean                - Remove all packages from \$TERMUX_APP_PACKAGE_MANAGER cache."
+			[ -n "\$cache_size" ] && echo "                         Using \$cache_size now."
+			echo '  files <packages>     - Show all files installed by packages.'
+			echo '  install <packages>   - Install specified packages.'
+			echo '  list-all             - List all packages available in repositories.'
+			echo '  list-installed       - List installed packages.'
+			echo '  reinstall <packages> - Reinstall specified installed packages at the latest version.'
+			echo '  search <query>       - Search package by query.'
+			echo '  show <packages>      - Show basic metadata, such as dependencies.'
+			echo '  uninstall <packages> - Uninstall specified packages. Configuration files will be left intact.'
+			echo '  upgrade              - Upgrade all installed packages to the latest version.'
+			echo "  update               - Update \$TERMUX_APP_PACKAGE_MANAGER databases from configured repositories."
+			exit 1
+		}
+
+		check_mirror() {
+			local mirror="\${1%/}"
+			local timeout="\${2-10}"
+			timeout "\$((timeout + 1))" curl --head --fail --connect-timeout "\$timeout" --location --user-agent "Termux-PKG/2.0 mirror-checker (termux-tools) Emacshell (${emacshell_pkg})" "\$mirror/Release" >/dev/null 2>&1
+		}
+
+		last_modified() {
+			local mtime now
+			mtime=\$(date -r "\$1" '+%s')
+			now=\$(date '+%s')
+			echo \$((now - mtime))
+		}
+
+		select_mirror() {
+			local sources="${TERMUX_PREFIX}/etc/apt/sources.list"
+			local sources_d="${TERMUX_PREFIX}/etc/apt/sources.list.d"
+			mkdir -p "\$(dirname "\$sources")"
+			local needs_rewrite="false"
+			local has_repo_line="false"
+			if [ ! -f "\$sources" ]; then
+				needs_rewrite="true"
+			else
+				while IFS= read -r line || [ -n "\$line" ]; do
+					if [ "\$line" = "\$REPO_LINE" ]; then
+						has_repo_line="true"
+					elif [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ "\$line" != *"emacshell-packages"* ]] && [[ "\$line" != *"# emacshell-keep"* ]]; then
+						needs_rewrite="true"
+					fi
+				done < "\$sources"
+				[ "\$has_repo_line" = "true" ] || needs_rewrite="true"
+			fi
+
+			if [ "\$needs_rewrite" = "true" ]; then
+				local tmp
+				tmp="\$(mktemp)"
+				{
+					if [ -f "\$sources" ]; then
+						while IFS= read -r line || [ -n "\$line" ]; do
+							if [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ "\$line" != *"emacshell-packages"* ]] && [[ "\$line" != *"# emacshell-keep"* ]]; then
+								echo "# emacshell: disabled incompatible repo line (com.termux-prefixed)"
+								echo "# \$line"
+							else
+								echo "\$line"
+							fi
+						done < "\$sources"
+					fi
+					if [ "\$has_repo_line" != "true" ]; then
+						echo "# emacshell: custom-prefix apt repository"
+						echo "\$REPO_LINE"
+					fi
+				} > "\$tmp"
+				mv -f "\$tmp" "\$sources"
+			fi
+
+			if [ -d "\$sources_d" ]; then
+				local list_file
+				for list_file in "\$sources_d"/*.list; do
+					[ -f "\$list_file" ] || continue
+					if grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' "\$list_file" && ! grep -q "emacshell-packages" "\$list_file"; then
+						rm -f "\$list_file"
+					fi
+				done
+			fi
+
+			if [ "\$force_check_mirror" = "true" ]; then
+				echo "Checking availability of emacshell repository:"
+				echo -n "[*] \$REPO_URL: "
+				if check_mirror "\$REPO_URL"; then
+					echo "ok"
+				else
+					echo "bad"
+					exit 1
+				fi
+			fi
+		}
+
+		update_apt_cache() {
+			local metadata_file="${TERMUX_PREFIX}/var/lib/apt/lists/github.com_khaalidrafi_emacshell_releases_download_\${REPO_TAG}_._Packages"
+			if [ ! -e "${emacshell_cache_dir}/apt/pkgcache.bin" ] || [ ! -e "\$metadata_file" ]; then
+				apt update
+				return
+			fi
+			local cache_modified sources_modified
+			cache_modified=\$(last_modified "${emacshell_cache_dir}/apt/pkgcache.bin")
+			sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
+			if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
+				apt update
+			fi
+		}
+
+		force_check_mirror=false
+		if [ "\${1-}" = "--check-mirror" ]; then
+			force_check_mirror=true
+			shift 1
+		fi
+
+		if [[ \$# = 0 || \$(echo "\$1" | grep "^h") ]]; then
+			show_help
+		fi
+
+		CMD="\$1"
+		shift 1
+		ERROR=false
+
+		case "\$TERMUX_APP_PACKAGE_MANAGER" in
+			apt)
+				case "\$CMD" in
+					f*) dpkg -L "\$@";;
+					sh*|inf*) apt show "\$@";;
+					add|i*) select_mirror; update_apt_cache; apt install "\$@";;
+					autoc*) apt autoclean;;
+					cl*) apt clean;;
+					list-a*) apt list "\$@";;
+					list-i*) apt list --installed "\$@";;
+					rei*) apt install --reinstall "\$@";;
+					se*) select_mirror; update_apt_cache; apt search "\$@";;
+					un*|rem*|rm|del*) apt remove "\$@";;
+					upd*) select_mirror; apt update;;
+					up|upg*) select_mirror; apt update; apt full-upgrade "\$@";;
+					*) ERROR=true;;
+				esac;;
+			pacman)
+				case "\$CMD" in
+					f*) pacman -Ql "\$@";;
+					sh*|inf*) pacman -Qi "\$@";;
+					add|i*) pacman -Sy --needed "\$@";;
+					autoc*) pacman -Sc;;
+					cl*) pacman -Scc;;
+					list-a*) pacman -Sl "\$@";;
+					list-i*) pacman -Q "\$@";;
+					rei*) pacman -S "\$@";;
+					se*) pacman -Sys "\$@";;
+					un*|rem*|rm|del*) pacman -Rcns "\$@";;
+					upd*) pacman -Sy "\$@";;
+					up|upg*) pacman -Syu "\$@";;
+					*) ERROR=true;;
+				esac;;
+		esac
+
+		if \$ERROR; then
+			echo "Unknown command: '\$CMD' (run 'pkg help' for usage information)"
+			exit 1
+		fi
+	EMACSHELL_PKG
+	chmod 0700 "$TERMUX_PREFIX/bin/pkg"
+
+	cat > "$TERMUX_PREFIX/bin/termux-change-repo" <<-EMACSHELL_TCR
+		#!${TERMUX_PREFIX}/bin/bash
+		# emacshell: custom-prefix termux-change-repo
+		set -eu
+		if [ "\${1-}" = "--help" ] || [ "\${1-}" = "-help" ]; then
+			echo "Usage: termux-change-repo"
+			echo "Configures apt to use the emacshell custom-prefix repository."
+			exit 0
+		fi
+		echo "[*] Emacshell uses its own custom-prefix repository (${emacshell_repo_tag})."
+		pkg --check-mirror update
+	EMACSHELL_TCR
+	chmod 0700 "$TERMUX_PREFIX/bin/termux-change-repo"
+
+	TERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"
+}'''
+src = src.replace(target, replacement, 1)
+p.write_text(src, encoding="utf-8")
+EMACSHELL_PY
+if ! grep -q 'TERMUX_PKG_REVISION=2' "${termux_tools_build}" \
+   || ! grep -q 'emacshell: custom-prefix pkg wrapper' "${termux_tools_build}"; then
+    echo "error: ${termux_tools_build} patch 9 not applied; the pinned tree changed -- re-derive the emacshell patches (REVIEW.org 'Bootstrap upstream patches')" >&2
+    exit 1
+fi
+
 # --- run the upstream docker builder ------------------------------------------
 # TERMUX_DOCKER_EXEC_EXTRA_ARGS is how run-docker.sh forwards environment
 # into the container (it does not propagate the caller's env by itself).
@@ -381,6 +653,22 @@ rm -rf "${rewrite_dir}"
 if ! unzip -p "${out_dir}/bootstrap-${ARCH}.zip" etc/apt/sources.list \
         | grep -q "releases/download/${repo_tag}"; then
     echo "error: the bootstrap's etc/apt/sources.list does not name the ${repo_tag} repository (zip rewrite failed)" >&2
+    exit 1
+fi
+# fail-loud: Patch 9 checks -- pkg must enforce emacshell-packages and no
+# upstream mirror directories may remain in etc/termux/mirrors/.
+if ! unzip -p "${out_dir}/bootstrap-${ARCH}.zip" bin/pkg \
+        | grep -q "emacshell: custom-prefix pkg wrapper"; then
+    echo "error: the bootstrap's bin/pkg does not carry Patch 9 (custom-prefix pkg wrapper)" >&2
+    exit 1
+fi
+if unzip -l "${out_dir}/bootstrap-${ARCH}.zip" | grep -qE 'etc/termux/mirrors/(asia|chinese_mainland|europe|north_america|oceania|russia)/'; then
+    echo "error: upstream com.termux mirror directories survived into the bootstrap zip" >&2
+    exit 1
+fi
+if ! unzip -p "${out_dir}/bootstrap-${ARCH}.zip" etc/termux/mirrors/default \
+        | grep -q "releases/download/${repo_tag}"; then
+    echo "error: etc/termux/mirrors/default does not point to ${repo_tag}" >&2
     exit 1
 fi
 

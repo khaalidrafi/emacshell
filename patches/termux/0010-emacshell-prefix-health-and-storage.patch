@@ -14,7 +14,7 @@ index e3cf2b7..ade02d5 100644
              return true;
          } else {
 diff --git a/app/src/main/java/com/termux/app/TermuxInstaller.java b/app/src/main/java/com/termux/app/TermuxInstaller.java
-index 969b906..5dab04b 100644
+index 969b906..bd10fe3 100644
 --- a/app/src/main/java/com/termux/app/TermuxInstaller.java
 +++ b/app/src/main/java/com/termux/app/TermuxInstaller.java
 @@ -33,6 +33,7 @@ import java.io.InputStreamReader;
@@ -46,30 +46,459 @@ index 969b906..5dab04b 100644
                          }
                      }
  
-+                    // Clean up dpkg-scanpackages and dpkg-perl if an older
-+                    // bootstrap left them in the status database (fresh
-+                    // bootstraps skip both via build-bootstrap.sh patch 4;
-+                    // this is defense-in-depth).
++                    // Ensure pkg / termux-change-repo / mirrors never rotate back
++                    // onto upstream com.termux mirrors, and clean up dpkg-scanpackages
++                    // and dpkg-perl if an older bootstrap left them installed.
++                    ensurePkgToolsAndMirrorsHealthy(activity.getApplicationContext());
 +                    purgePoisonedDpkgSubpackages(activity.getApplicationContext());
 +
                      Logger.logInfo(LOG_TAG, "Bootstrap packages installed successfully.");
                      activity.runOnUiThread(whenDone);
  
-@@ -363,12 +373,108 @@ public final class TermuxInstaller {
+@@ -285,42 +295,30 @@ public final class TermuxInstaller {
+         }.start();
+     }
+ 
++    private static String getEmacshellRepoTag() {
++        String flavor = TermuxConstants.TERMUX_PACKAGE_NAME.endsWith(".distro") ? "distro" : "termux";
++        return "termux".equals(flavor)
++            ? "emacshell-packages-v1"
++            : "emacshell-packages-" + flavor + "-v1";
++    }
++
+     /**
+      * Emacshell: make $PREFIX/etc/apt/sources.list point at the app's
+      * own repository (the emacshell-packages release) at the moment
+-     * the prefix lands.  The bootstrap's apt package ships a
+-     * sources.list naming the UPSTREAM termux-main repo, whose
+-     * packages are com.termux-prefixed and cannot be unpacked under
+-     * this applicationId (dpkg dies with "error creating directory
+-     * './data/data/com.termux': Permission denied").  packages.yml in
+-     * the emacshell repo publishes the same packages rebuilt for this
+-     * prefix under the emacshell-packages release tags (the
+-     * apt-<flavor>-v1 tags were retired 2026-11-25).
+-     *
+-     * Owner order 2026-11-26 (ready on install, no manual repair
+-     * step): the emacshell repository line is
+-     * written UNCONDITIONALLY -- a fresh install must be able to
+-     * `pkg install` immediately, with no manual repair step.  Retired
+-     * lines (upstream or pre-rename emacshell tags) are commented out
+-     * and preserved; a missing or empty sources.list is created;
+-     * idempotent.  The Elisp side (site-lisp emacshell package,
+-     * `termux-fix-repo', run from site-start.el at every interactive
+-     * startup) keeps doing the same for installs whose bootstrap
+-     * predates this fix.
++     * the prefix lands.  Upstream mirrors and any other non-emacshell
++     * deb lines (including the 40+ community mirrors that upstream `pkg'
++     * can write into sources.list) serve com.termux-prefixed packages
++     * that fail to unpack under this applicationId.  Returns true if any
++     * upstream/retired repository entry was disabled.
+      */
+-    private static void fixAptSourcesList() {
++    private static boolean fixAptSourcesList() {
++        boolean staleReplaced = false;
+         try {
+             File sources = new File(TERMUX_PREFIX_DIR_PATH, "etc/apt/sources.list");
+-            String flavor = TermuxConstants.TERMUX_PACKAGE_NAME.endsWith(".distro") ? "distro" : "termux";
+-            // The repository is named emacshell-packages; the termux
+-            // flavor owns the bare tag, other flavors append theirs.
+-            String repoTag = "termux".equals(flavor)
+-                ? "emacshell-packages-v1"
+-                : "emacshell-packages-" + flavor + "-v1";
++            String repoTag = getEmacshellRepoTag();
+             String repoLine = "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/"
+                 + repoTag + " ./";
+             StringBuilder out = new StringBuilder();
+-            boolean staleReplaced = false;
+             boolean repoLinePresent = false;
+             if (sources.isFile()) {
+                 // BufferedReader over an InputStreamReader (not
+@@ -332,16 +330,17 @@ public final class TermuxInstaller {
+                         new InputStreamReader(new FileInputStream(sources), "UTF-8"))) {
+                     String line;
+                     while ((line = reader.readLine()) != null) {
+-                        if (line.startsWith("deb ")
+-                            && (line.contains("packages.termux.dev")
+-                                || line.contains("packages-cf.termux.dev")
+-                                // the retired pre-rename repo tags
+-                                || line.contains("/releases/download/apt-"))) {
+-                            out.append("# emacshell: retired repository line (upstream packages are com.termux-prefixed; the apt-* tags were renamed)\n");
++                        String trimmed = line.trim();
++                        boolean isActiveDeb = (trimmed.startsWith("deb ") || trimmed.startsWith("deb\t")
++                            || trimmed.startsWith("deb-src ") || trimmed.startsWith("deb-src\t"));
++                        if (isActiveDeb
++                            && !trimmed.contains("emacshell-packages")
++                            && !trimmed.contains("# emacshell-keep")) {
++                            out.append("# emacshell: disabled incompatible repository line (com.termux-prefixed)\n");
+                             out.append("# ").append(line).append('\n');
+                             staleReplaced = true;
+                         } else {
+-                            if (line.equals(repoLine))
++                            if (trimmed.equals(repoLine))
+                                 repoLinePresent = true;
+                             out.append(line).append('\n');
+                         }
+@@ -362,11 +361,455 @@ public final class TermuxInstaller {
+                     Logger.logInfo(LOG_TAG, "Wrote apt sources.list pointing at the emacshell repository");
                  }
              }
++
++            File sourcesD = new File(TERMUX_PREFIX_DIR_PATH, "etc/apt/sources.list.d");
++            File[] extraLists = sourcesD.listFiles();
++            if (extraLists != null) {
++                for (File listFile : extraLists) {
++                    if (!listFile.isFile() || !listFile.getName().endsWith(".list"))
++                        continue;
++                    String content = readSmallUtf8File(listFile);
++                    if (content != null && !content.contains("emacshell-packages")
++                        && (content.contains("deb ") || content.contains("deb\t"))) {
++                        if (listFile.delete()) {
++                            Logger.logInfo(LOG_TAG, "Removed incompatible apt list file: " + listFile.getName());
++                            staleReplaced = true;
++                        }
++                    }
++                }
++            }
          } catch (final Exception e) {
 -            // Never block the bootstrap over the repo fix; the Elisp
 -            // side retries it on every Emacs start.
 +            // Never block the bootstrap over the repo fix.
              Logger.logWarnExtended(LOG_TAG, "Failed to fix apt sources.list: " + e.getMessage());
          }
-     }
- 
++        return staleReplaced;
++    }
++
 +    /**
-+     * Emacshell: run prefix health checks (apt repository + dpkg-perl /
-+     * dpkg-scanpackages cleanup) once per process in the background when
-+     * a prefix already exists on disk (e.g. upgrades from earlier APKs).
++     * Emacshell: upstream `pkg' (termux-tools 1.45.0) runs `select_mirror'
++     * checking `$mirror/dists/stable/Release' (404 on flat repos), rotates
++     * through 40+ mirror files under `etc/termux/mirrors/{asia,europe,...}',
++     * and overwrites `sources.list' with an upstream com.termux mirror.
++     * Strip the upstream mirror pools and upgrade `bin/pkg` +
++     * `bin/termux-change-repo' in place when missing our marker, purging any
++     * poisoned `.deb' archives cached by the old `pkg'.
++     */
++    private static void ensurePkgToolsAndMirrorsHealthy(final Context context) {
++        try {
++            String repoTag = getEmacshellRepoTag();
++            String repoUrl = "https://github.com/khaalidrafi/emacshell/releases/download/" + repoTag;
++            File mirrorsDir = new File(TERMUX_PREFIX_DIR_PATH, "etc/termux/mirrors");
++            String[] upstreamRegions = {
++                "asia", "chinese_mainland", "europe", "north_america", "oceania", "russia"
++            };
++            for (String region : upstreamRegions) {
++                File regionDir = new File(mirrorsDir, region);
++                if (regionDir.exists()) {
++                    deleteRecursively(regionDir);
++                }
++            }
++            File chosenMirrors = new File(TERMUX_PREFIX_DIR_PATH, "etc/termux/chosen_mirrors");
++            if (chosenMirrors.exists()) {
++                chosenMirrors.delete();
++            }
++            if (mirrorsDir.isDirectory() || mirrorsDir.mkdirs()) {
++                File defaultMirror = new File(mirrorsDir, "default");
++                String currentMirror = defaultMirror.isFile() ? readSmallUtf8File(defaultMirror) : null;
++                if (currentMirror == null || !currentMirror.contains(repoUrl)) {
++                    String mirrorContent = "# emacshell: custom-prefix apt repository\n"
++                        + "WEIGHT=1\n"
++                        + "MAIN=\"" + repoUrl + "\"\n";
++                    writeExecutableOrTextFile(defaultMirror, mirrorContent, false);
++                }
++            }
++
++            boolean purgedCache = false;
++            String pkgMarker = "# emacshell: custom-prefix pkg wrapper";
++            File pkgFile = new File(TERMUX_PREFIX_DIR_PATH, "bin/pkg");
++            String pkgContent = pkgFile.exists() ? readSmallUtf8File(pkgFile) : null;
++            if (pkgContent == null || !pkgContent.contains(pkgMarker)) {
++                String cacheDir = TermuxConstants.TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH + "/cache";
++                writeExecutableOrTextFile(pkgFile, buildEmacshellPkgScript(repoTag, repoUrl, cacheDir), true);
++                Logger.logInfo(LOG_TAG, "Installed emacshell custom-prefix bin/pkg wrapper");
++                purgeAptArchiveCache(context);
++                purgedCache = true;
++            }
++
++            String tcrMarker = "# emacshell: custom-prefix termux-change-repo";
++            File tcrFile = new File(TERMUX_PREFIX_DIR_PATH, "bin/termux-change-repo");
++            String tcrContent = tcrFile.exists() ? readSmallUtf8File(tcrFile) : null;
++            if (tcrContent == null || !tcrContent.contains(tcrMarker)) {
++                writeExecutableOrTextFile(tcrFile, buildEmacshellChangeRepoScript(repoTag), true);
++                Logger.logInfo(LOG_TAG, "Installed emacshell custom-prefix bin/termux-change-repo");
++                if (!purgedCache) {
++                    purgeAptArchiveCache(context);
++                }
++            }
++        } catch (final Exception e) {
++            Logger.logWarnExtended(LOG_TAG, "Failed to repair pkg/mirrors: " + e.getMessage());
++        }
++    }
++
++    private static String buildEmacshellPkgScript(String repoTag, String repoUrl, String cacheDir) {
++        String p = TERMUX_PREFIX_DIR_PATH;
++        return "#!" + p + "/bin/bash\n"
++            + "# emacshell: custom-prefix pkg wrapper (never rotates to upstream com.termux mirrors)\n"
++            + "set -eu\n\n"
++            + "if [[ \"$(id -u)\" == \"0\" ]]; then\n"
++            + "\techo \"Error: Cannot run 'pkg' command as root\"\n"
++            + "\texit 1\n"
++            + "fi\n\n"
++            + "source \"" + p + "/bin/termux-setup-package-manager\" || exit 1\n"
++            + "MIRROR_BASE_DIR=\"" + p + "/etc/termux/mirrors\"\n"
++            + "REPO_TAG=\"" + repoTag + "\"\n"
++            + "REPO_URL=\"" + repoUrl + "\"\n"
++            + "REPO_LINE=\"deb [trusted=yes] ${REPO_URL} ./\"\n\n"
++            + "show_help() {\n"
++            + "\tlocal cache_size\n"
++            + "\tlocal cache_dir=\"\"\n"
++            + "\tif [ \"$TERMUX_APP_PACKAGE_MANAGER\" = \"apt\" ]; then\n"
++            + "\t\tcache_dir=\"" + cacheDir + "/apt/archives\"\n"
++            + "\telif [ \"$TERMUX_APP_PACKAGE_MANAGER\" = \"pacman\" ]; then\n"
++            + "\t\tcache_dir=\"" + p + "/var/cache/pacman/pkg\"\n"
++            + "\tfi\n"
++            + "\tcache_size=$(du -sh \"$cache_dir\" 2>/dev/null | cut -f1)\n"
++            + "\techo 'Usage: pkg [--check-mirror] command [arguments]'\n"
++            + "\techo\n"
++            + "\techo \"A tool for managing $TERMUX_APP_PACKAGE_MANAGER packages.\"\n"
++            + "\techo '  --check-mirror forces a check of the emacshell repository'\n"
++            + "\techo\n"
++            + "\techo 'Commands:'\n"
++            + "\techo\n"
++            + "\techo \"  autoclean            - Remove all outdated packages from $TERMUX_APP_PACKAGE_MANAGER cache.\"\n"
++            + "\techo \"  clean                - Remove all packages from $TERMUX_APP_PACKAGE_MANAGER cache.\"\n"
++            + "\t[ -n \"$cache_size\" ] && echo \"                         Using $cache_size now.\"\n"
++            + "\techo '  files <packages>     - Show all files installed by packages.'\n"
++            + "\techo '  install <packages>   - Install specified packages.'\n"
++            + "\techo '  list-all             - List all packages available in repositories.'\n"
++            + "\techo '  list-installed       - List installed packages.'\n"
++            + "\techo '  reinstall <packages> - Reinstall specified installed packages at the latest version.'\n"
++            + "\techo '  search <query>       - Search package by query.'\n"
++            + "\techo '  show <packages>      - Show basic metadata, such as dependencies.'\n"
++            + "\techo '  uninstall <packages> - Uninstall specified packages. Configuration files will be left intact.'\n"
++            + "\techo '  upgrade              - Upgrade all installed packages to the latest version.'\n"
++            + "\techo \"  update               - Update $TERMUX_APP_PACKAGE_MANAGER databases from configured repositories.\"\n"
++            + "\texit 1\n"
++            + "}\n\n"
++            + "check_mirror() {\n"
++            + "\tlocal mirror=\"${1%/}\"\n"
++            + "\tlocal timeout=\"${2-10}\"\n"
++            + "\ttimeout \"$((timeout + 1))\" curl --head --fail --connect-timeout \"$timeout\" --location --user-agent \"Termux-PKG/2.0 mirror-checker (termux-tools) Emacshell (" + TermuxConstants.TERMUX_PACKAGE_NAME + ")\" \"$mirror/Release\" >/dev/null 2>&1\n"
++            + "}\n\n"
++            + "last_modified() {\n"
++            + "\tlocal mtime now\n"
++            + "\tmtime=$(date -r \"$1\" '+%s')\n"
++            + "\tnow=$(date '+%s')\n"
++            + "\techo $((now - mtime))\n"
++            + "}\n\n"
++            + "select_mirror() {\n"
++            + "\tlocal sources=\"" + p + "/etc/apt/sources.list\"\n"
++            + "\tlocal sources_d=\"" + p + "/etc/apt/sources.list.d\"\n"
++            + "\tmkdir -p \"$(dirname \"$sources\")\"\n"
++            + "\tlocal needs_rewrite=\"false\"\n"
++            + "\tlocal has_repo_line=\"false\"\n"
++            + "\tif [ ! -f \"$sources\" ]; then\n"
++            + "\t\tneeds_rewrite=\"true\"\n"
++            + "\telse\n"
++            + "\t\twhile IFS= read -r line || [ -n \"$line\" ]; do\n"
++            + "\t\t\tif [ \"$line\" = \"$REPO_LINE\" ]; then\n"
++            + "\t\t\t\thas_repo_line=\"true\"\n"
++            + "\t\t\telif [[ \"$line\" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ \"$line\" != *\"emacshell-packages\"* ]] && [[ \"$line\" != *\"# emacshell-keep\"* ]]; then\n"
++            + "\t\t\t\tneeds_rewrite=\"true\"\n"
++            + "\t\t\tfi\n"
++            + "\t\tdone < \"$sources\"\n"
++            + "\t\t[ \"$has_repo_line\" = \"true\" ] || needs_rewrite=\"true\"\n"
++            + "\tfi\n"
++            + "\tif [ \"$needs_rewrite\" = \"true\" ]; then\n"
++            + "\t\tlocal tmp\n"
++            + "\t\ttmp=\"$(mktemp)\"\n"
++            + "\t\t{\n"
++            + "\t\t\tif [ -f \"$sources\" ]; then\n"
++            + "\t\t\t\twhile IFS= read -r line || [ -n \"$line\" ]; do\n"
++            + "\t\t\t\t\tif [[ \"$line\" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ \"$line\" != *\"emacshell-packages\"* ]] && [[ \"$line\" != *\"# emacshell-keep\"* ]]; then\n"
++            + "\t\t\t\t\t\techo \"# emacshell: disabled incompatible repo line (com.termux-prefixed)\"\n"
++            + "\t\t\t\t\t\techo \"# $line\"\n"
++            + "\t\t\t\t\telse\n"
++            + "\t\t\t\t\t\techo \"$line\"\n"
++            + "\t\t\t\t\tfi\n"
++            + "\t\t\t\tdone < \"$sources\"\n"
++            + "\t\t\tfi\n"
++            + "\t\t\tif [ \"$has_repo_line\" != \"true\" ]; then\n"
++            + "\t\t\t\techo \"# emacshell: custom-prefix apt repository\"\n"
++            + "\t\t\t\techo \"$REPO_LINE\"\n"
++            + "\t\t\tfi\n"
++            + "\t\t} > \"$tmp\"\n"
++            + "\t\tmv -f \"$tmp\" \"$sources\"\n"
++            + "\tfi\n"
++            + "\tif [ -d \"$sources_d\" ]; then\n"
++            + "\t\tlocal list_file\n"
++            + "\t\tfor list_file in \"$sources_d\"/*.list; do\n"
++            + "\t\t\t[ -f \"$list_file\" ] || continue\n"
++            + "\t\t\tif grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' \"$list_file\" && ! grep -q \"emacshell-packages\" \"$list_file\"; then\n"
++            + "\t\t\t\trm -f \"$list_file\"\n"
++            + "\t\t\tfi\n"
++            + "\t\tdone\n"
++            + "\tfi\n"
++            + "\tif [ \"$force_check_mirror\" = \"true\" ]; then\n"
++            + "\t\techo \"Checking availability of emacshell repository:\"\n"
++            + "\t\techo -n \"[*] $REPO_URL: \"\n"
++            + "\t\tif check_mirror \"$REPO_URL\"; then\n"
++            + "\t\t\techo \"ok\"\n"
++            + "\t\telse\n"
++            + "\t\t\techo \"bad\"\n"
++            + "\t\t\texit 1\n"
++            + "\t\tfi\n"
++            + "\tfi\n"
++            + "}\n\n"
++            + "update_apt_cache() {\n"
++            + "\tlocal metadata_file=\"" + p + "/var/lib/apt/lists/github.com_khaalidrafi_emacshell_releases_download_${REPO_TAG}_._Packages\"\n"
++            + "\tif [ ! -e \"" + cacheDir + "/apt/pkgcache.bin\" ] || [ ! -e \"$metadata_file\" ]; then\n"
++            + "\t\tapt update\n"
++            + "\t\treturn\n"
++            + "\tfi\n"
++            + "\tlocal cache_modified sources_modified\n"
++            + "\tcache_modified=$(last_modified \"" + cacheDir + "/apt/pkgcache.bin\")\n"
++            + "\tsources_modified=$(last_modified \"" + p + "/etc/apt/sources.list\")\n"
++            + "\tif (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then\n"
++            + "\t\tapt update\n"
++            + "\tfi\n"
++            + "}\n\n"
++            + "force_check_mirror=false\n"
++            + "if [ \"${1-}\" = \"--check-mirror\" ]; then\n"
++            + "\tforce_check_mirror=true\n"
++            + "\tshift 1\n"
++            + "fi\n\n"
++            + "if [[ $# = 0 || $(echo \"$1\" | grep \"^h\") ]]; then\n"
++            + "\tshow_help\n"
++            + "fi\n\n"
++            + "CMD=\"$1\"\n"
++            + "shift 1\n"
++            + "ERROR=false\n\n"
++            + "case \"$TERMUX_APP_PACKAGE_MANAGER\" in\n"
++            + "\tapt)\n"
++            + "\t\tcase \"$CMD\" in\n"
++            + "\t\t\tf*) dpkg -L \"$@\";;\n"
++            + "\t\t\tsh*|inf*) apt show \"$@\";;\n"
++            + "\t\t\tadd|i*) select_mirror; update_apt_cache; apt install \"$@\";;\n"
++            + "\t\t\tautoc*) apt autoclean;;\n"
++            + "\t\t\tcl*) apt clean;;\n"
++            + "\t\t\tlist-a*) apt list \"$@\";;\n"
++            + "\t\t\tlist-i*) apt list --installed \"$@\";;\n"
++            + "\t\t\trei*) apt install --reinstall \"$@\";;\n"
++            + "\t\t\tse*) select_mirror; update_apt_cache; apt search \"$@\";;\n"
++            + "\t\t\tun*|rem*|rm|del*) apt remove \"$@\";;\n"
++            + "\t\t\tupd*) select_mirror; apt update;;\n"
++            + "\t\t\tup|upg*) select_mirror; apt update; apt full-upgrade \"$@\";;\n"
++            + "\t\t\t*) ERROR=true;;\n"
++            + "\t\tesac;;\n"
++            + "\tpacman)\n"
++            + "\t\tcase \"$CMD\" in\n"
++            + "\t\t\tf*) pacman -Ql \"$@\";;\n"
++            + "\t\t\tsh*|inf*) pacman -Qi \"$@\";;\n"
++            + "\t\t\tadd|i*) pacman -Sy --needed \"$@\";;\n"
++            + "\t\t\tautoc*) pacman -Sc;;\n"
++            + "\t\t\tcl*) pacman -Scc;;\n"
++            + "\t\t\tlist-a*) pacman -Sl \"$@\";;\n"
++            + "\t\t\tlist-i*) pacman -Q \"$@\";;\n"
++            + "\t\t\trei*) pacman -S \"$@\";;\n"
++            + "\t\t\tse*) pacman -Sys \"$@\";;\n"
++            + "\t\t\tun*|rem*|rm|del*) pacman -Rcns \"$@\";;\n"
++            + "\t\t\tupd*) pacman -Sy \"$@\";;\n"
++            + "\t\t\tup|upg*) pacman -Syu \"$@\";;\n"
++            + "\t\t\t*) ERROR=true;;\n"
++            + "\t\tesac;;\n"
++            + "esac\n\n"
++            + "if $ERROR; then\n"
++            + "\techo \"Unknown command: '$CMD' (run 'pkg help' for usage information)\"\n"
++            + "\texit 1\n"
++            + "fi\n";
++    }
++
++    private static String buildEmacshellChangeRepoScript(String repoTag) {
++        String p = TERMUX_PREFIX_DIR_PATH;
++        return "#!" + p + "/bin/bash\n"
++            + "# emacshell: custom-prefix termux-change-repo\n"
++            + "set -eu\n"
++            + "if [ \"${1-}\" = \"--help\" ] || [ \"${1-}\" = \"-help\" ]; then\n"
++            + "\techo \"Usage: termux-change-repo\"\n"
++            + "\techo \"Configures apt to use the emacshell custom-prefix repository.\"\n"
++            + "\texit 0\n"
++            + "fi\n"
++            + "echo \"[*] Emacshell uses its own custom-prefix repository (" + repoTag + ").\"\n"
++            + "pkg --check-mirror update\n";
++    }
++
++    private static void purgeAptArchiveCache(final Context context) {
++        List<File> archiveDirs = new ArrayList<>();
++        archiveDirs.add(new File(TermuxConstants.TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH, "cache/apt/archives"));
++        if (context != null && context.getCacheDir() != null) {
++            archiveDirs.add(new File(context.getCacheDir(), "apt/archives"));
++        }
++        archiveDirs.add(new File(TERMUX_PREFIX_DIR_PATH, "var/cache/apt/archives"));
++        for (File dir : archiveDirs) {
++            if (!dir.isDirectory())
++                continue;
++            File[] entries = dir.listFiles();
++            if (entries == null)
++                continue;
++            for (File entry : entries) {
++                if (entry.isFile() && entry.getName().endsWith(".deb")) {
++                    if (entry.delete()) {
++                        Logger.logInfo(LOG_TAG, "Purged cached archive: " + entry.getAbsolutePath());
++                    }
++                }
++            }
++        }
++    }
++
++    private static String readSmallUtf8File(File file) {
++        if (!file.isFile() || file.length() > 262144)
++            return null;
++        try (BufferedReader reader = new BufferedReader(
++                new InputStreamReader(new FileInputStream(file), "UTF-8"))) {
++            StringBuilder sb = new StringBuilder();
++            char[] buf = new char[4096];
++            int n;
++            while ((n = reader.read(buf)) != -1) {
++                sb.append(buf, 0, n);
++            }
++            return sb.toString();
++        } catch (final Exception e) {
++            return null;
++        }
++    }
++
++    private static void writeExecutableOrTextFile(File dst, String content, boolean executable) throws Exception {
++        Error error = FileUtils.createDirectoryFile(dst.getParentFile().getAbsolutePath());
++        if (error != null)
++            throw new RuntimeException(error.toString());
++        File tmp = new File(dst.getParentFile(), dst.getName() + ".emacshell.tmp");
++        try (FileOutputStream fos = new FileOutputStream(tmp)) {
++            fos.write(content.getBytes("UTF-8"));
++        }
++        //noinspection OctalInteger
++        Os.chmod(tmp.getAbsolutePath(), executable ? 0700 : 0644);
++        if (!tmp.renameTo(dst)) {
++            tmp.delete();
++            throw new RuntimeException("Failed to rename " + tmp + " to " + dst);
++        }
++    }
++
++    private static void deleteRecursively(File file) {
++        if (file.isDirectory()) {
++            File[] children = file.listFiles();
++            if (children != null) {
++                for (File child : children) {
++                    deleteRecursively(child);
++                }
++            }
++        }
++        file.delete();
++    }
++
++    /**
++     * Emacshell: run prefix health checks (apt repository + mirrors/pkg
++     * repair + poisoned cache/subpackages cleanup) once per process in the
++     * background when a prefix already exists on disk (e.g. upgrades from
++     * earlier APKs).
 +     */
 +    public static void ensureExistingPrefixHealthyAsync(final Context context) {
 +        if (!sPrefixHealthChecked.compareAndSet(false, true))
@@ -84,7 +513,10 @@ index 969b906..5dab04b 100644
 +                    || !new File(TERMUX_PREFIX_DIR_PATH, "bin").isDirectory())
 +                return;
 +            synchronized (sPrefixHealthLock) {
-+                fixAptSourcesList();
++                if (fixAptSourcesList()) {
++                    purgeAptArchiveCache(appContext);
++                }
++                ensurePkgToolsAndMirrorsHealthy(appContext);
 +                purgePoisonedDpkgSubpackages(appContext);
 +            }
 +        }, "emacshell-prefix-health").start();
@@ -161,8 +593,6 @@ index 969b906..5dab04b 100644
 +        } catch (final Exception e) {
 +            Logger.logWarnExtended(LOG_TAG, "Failed to check/purge dpkg-scanpackages/dpkg-perl: " + e.getMessage());
 +        }
-+    }
-+
-     public static void showBootstrapErrorDialog(Activity activity, Runnable whenDone, String message) {
-         Logger.logErrorExtended(LOG_TAG, "Bootstrap Error:\n" + message);
+     }
  
+     public static void showBootstrapErrorDialog(Activity activity, Runnable whenDone, String message) {
