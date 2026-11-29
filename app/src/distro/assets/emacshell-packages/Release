@@ -1,0 +1,20 @@
+Codename: emacshell-distro
+Date: Sat, 28 Nov 2026 18:26:25 +0000
+Origin: emacshell
+Suite: stable
+MD5Sum:
+ 9cd9419c01632adb7f6f70b1570c19e8           157115 Packages
+ 95eed90a38d7e9358b84e0d7a107ecef            54670 Packages.gz
+ 418cc0b68dfd0a2cbab9a074e158d1c3               97 Release
+SHA1:
+ bc61409db370ee601f3531dde267a37857317d53           157115 Packages
+ 8710f15b91bbdc3cda85d4b6610df77dfa6c879c            54670 Packages.gz
+ 46d5cf5eb383d306e63135694a1ee665a81e35b7               97 Release
+SHA256:
+ f99139b87f3ae39a6308e8d254f73d3b9c01c065264a0054d8d3231e30aa710e           157115 Packages
+ f5becc991ca477dadfe31f2ab788d744e636233385dbe050306242736f8746a4            54670 Packages.gz
+ cf2c5d763aec99cb98a763ee1ccce1e21f38fe304a3b3432f628b7e90d7cd054               97 Release
+SHA512:
+ 0262528f01ed02e87f26ddf8abc64aeb25bd04c0537bc6b5d5abe9a8cfcfc83866625a7dbccac5a1d70c402f3eae6500d2dce4768d91aa16a0993b32a7dd3c4d           157115 Packages
+ 2929a326ad105d7841e94d87350565c1944f2cbf49bb0b1f0678e20992edc8d80828bf81997e48dd1df89da066386b96b8c7d3325d4b1f15ddec07cbb686d862            54670 Packages.gz
+ edef3798ef728d2921a36e2617d9ae33b82b9266a3c3cc37314fa31431ba5b678a4da609dfb9a5d69b30a5bddfd04aead7ea7864ba267528b941b3d6e4fa8b3d               97 Release

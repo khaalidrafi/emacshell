@@ -25,14 +25,18 @@ import com.termux.shared.termux.TermuxConstants;
 import com.termux.shared.termux.TermuxUtils;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.ByteBuffer;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -271,10 +275,13 @@ public final class TermuxInstaller {
                     }
 
                     // Ensure pkg / termux-change-repo / mirrors never rotate back
-                    // onto upstream com.termux mirrors, and clean up dpkg-scanpackages
-                    // and dpkg-perl if an older bootstrap left them installed.
+                    // onto upstream com.termux mirrors, clean up dpkg-scanpackages
+                    // and dpkg-perl if an older bootstrap left them installed,
+                    // and seed the bundled emacshell-packages index so pkg works
+                    // without fetching when no newer repo release exists.
                     ensurePkgToolsAndMirrorsHealthy(activity.getApplicationContext());
                     purgePoisonedDpkgSubpackages(activity.getApplicationContext());
+                    seedBundledAptRepoIndex(activity.getApplicationContext());
 
                     Logger.logInfo(LOG_TAG, "Bootstrap packages installed successfully.");
                     activity.runOnUiThread(whenDone);
@@ -424,15 +431,17 @@ public final class TermuxInstaller {
             }
 
             boolean purgedCache = false;
-            String pkgMarker = "# emacshell: custom-prefix pkg wrapper";
+            String pkgMarker = "# emacshell: custom-prefix pkg wrapper v2";
             File pkgFile = new File(TERMUX_PREFIX_DIR_PATH, "bin/pkg");
             String pkgContent = pkgFile.exists() ? readSmallUtf8File(pkgFile) : null;
             if (pkgContent == null || !pkgContent.contains(pkgMarker)) {
                 String cacheDir = TermuxConstants.TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH + "/cache";
                 writeExecutableOrTextFile(pkgFile, buildEmacshellPkgScript(repoTag, repoUrl, cacheDir), true);
-                Logger.logInfo(LOG_TAG, "Installed emacshell custom-prefix bin/pkg wrapper");
-                purgeAptArchiveCache(context);
-                purgedCache = true;
+                Logger.logInfo(LOG_TAG, "Installed emacshell custom-prefix bin/pkg wrapper (v2)");
+                if (pkgContent == null || !pkgContent.contains("emacshell-packages")) {
+                    purgeAptArchiveCache(context);
+                    purgedCache = true;
+                }
             }
 
             String tcrMarker = "# emacshell: custom-prefix termux-change-repo";
@@ -453,7 +462,7 @@ public final class TermuxInstaller {
     private static String buildEmacshellPkgScript(String repoTag, String repoUrl, String cacheDir) {
         String p = TERMUX_PREFIX_DIR_PATH;
         return "#!" + p + "/bin/bash\n"
-            + "# emacshell: custom-prefix pkg wrapper (never rotates to upstream com.termux mirrors)\n"
+            + "# emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)\n"
             + "set -eu\n\n"
             + "if [[ \"$(id -u)\" == \"0\" ]]; then\n"
             + "\techo \"Error: Cannot run 'pkg' command as root\"\n"
@@ -463,7 +472,14 @@ public final class TermuxInstaller {
             + "MIRROR_BASE_DIR=\"" + p + "/etc/termux/mirrors\"\n"
             + "REPO_TAG=\"" + repoTag + "\"\n"
             + "REPO_URL=\"" + repoUrl + "\"\n"
-            + "REPO_LINE=\"deb [trusted=yes] ${REPO_URL} ./\"\n\n"
+            + "REPO_LINE=\"deb [trusted=yes] ${REPO_URL} ./\"\n"
+            + "LISTS_DIR=\"" + p + "/var/lib/apt/lists\"\n"
+            + "LIST_PREFIX=\"github.com_khaalidrafi_emacshell_releases_download_${REPO_TAG}_._\"\n"
+            + "RELEASE_FILE=\"${LISTS_DIR}/${LIST_PREFIX}Release\"\n"
+            + "METADATA_FILE=\"${LISTS_DIR}/${LIST_PREFIX}Packages\"\n"
+            + "ETAG_FILE=\"${LISTS_DIR}/.emacshell-${REPO_TAG}.etag\"\n"
+            + "PENDING_ETAG_FILE=\"${LISTS_DIR}/.emacshell-${REPO_TAG}.etag.pending\"\n"
+            + "PKGCACHE_FILE=\"" + cacheDir + "/apt/pkgcache.bin\"\n\n"
             + "show_help() {\n"
             + "\tlocal cache_size\n"
             + "\tlocal cache_dir=\"\"\n"
@@ -505,6 +521,123 @@ public final class TermuxInstaller {
             + "\tmtime=$(date -r \"$1\" '+%s')\n"
             + "\tnow=$(date '+%s')\n"
             + "\techo $((now - mtime))\n"
+            + "}\n\n"
+            + "local_packages_file() {\n"
+            + "\tif [ -s \"$METADATA_FILE\" ]; then\n"
+            + "\t\techo \"$METADATA_FILE\"\n"
+            + "\t\treturn 0\n"
+            + "\tfi\n"
+            + "\tlocal f\n"
+            + "\tfor f in \"${METADATA_FILE}\".*; do\n"
+            + "\t\tif [ -s \"$f\" ]; then\n"
+            + "\t\t\techo \"$f\"\n"
+            + "\t\t\treturn 0\n"
+            + "\t\tfi\n"
+            + "\tdone\n"
+            + "\treturn 1\n"
+            + "}\n\n"
+            + "has_local_repo_index() {\n"
+            + "\t[ -s \"$RELEASE_FILE\" ] && local_packages_file >/dev/null 2>&1\n"
+            + "}\n\n"
+            + "has_extra_apt_sources() {\n"
+            + "\tlocal sources=\"" + p + "/etc/apt/sources.list\"\n"
+            + "\tlocal sources_d=\"" + p + "/etc/apt/sources.list.d\"\n"
+            + "\tif [ -f \"$sources\" ]; then\n"
+            + "\t\twhile IFS= read -r line || [ -n \"$line\" ]; do\n"
+            + "\t\t\tif [[ \"$line\" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [ \"$line\" != \"$REPO_LINE\" ]; then\n"
+            + "\t\t\t\treturn 0\n"
+            + "\t\t\tfi\n"
+            + "\t\tdone < \"$sources\"\n"
+            + "\tfi\n"
+            + "\tif [ -d \"$sources_d\" ]; then\n"
+            + "\t\tlocal list_file\n"
+            + "\t\tfor list_file in \"$sources_d\"/*.list; do\n"
+            + "\t\t\t[ -f \"$list_file\" ] || continue\n"
+            + "\t\t\tif grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' \"$list_file\"; then\n"
+            + "\t\t\t\treturn 0\n"
+            + "\t\t\tfi\n"
+            + "\t\tdone\n"
+            + "\tfi\n"
+            + "\treturn 1\n"
+            + "}\n\n"
+            + "ensure_pkgcache() {\n"
+            + "\thas_local_repo_index || return 0\n"
+            + "\tmkdir -p \"" + cacheDir + "/apt/archives/partial\" \"${LISTS_DIR}/partial\"\n"
+            + "\tlocal pkg_file\n"
+            + "\tpkg_file=\"$(local_packages_file)\" || return 0\n"
+            + "\tif [ ! -s \"$PKGCACHE_FILE\" ] || [ \"$RELEASE_FILE\" -nt \"$PKGCACHE_FILE\" ] || [ \"$pkg_file\" -nt \"$PKGCACHE_FILE\" ] || [ \"" + p + "/etc/apt/sources.list\" -nt \"$PKGCACHE_FILE\" ]; then\n"
+            + "\t\tapt-cache gencaches >/dev/null 2>&1 || true\n"
+            + "\tfi\n"
+            + "}\n\n"
+            + "check_remote_release_status() {\n"
+            + "\trm -f \"$PENDING_ETAG_FILE\"\n"
+            + "\tif ! has_local_repo_index; then\n"
+            + "\t\techo \"changed\"\n"
+            + "\t\treturn 0\n"
+            + "\tfi\n"
+            + "\tlocal ua=\"Termux-PKG/2.0 release-checker (termux-tools) Emacshell (" + TermuxConstants.TERMUX_PACKAGE_NAME + ")\"\n"
+            + "\tif [ -s \"$ETAG_FILE\" ]; then\n"
+            + "\t\tlocal saved_etag head_hdrs remote_etag\n"
+            + "\t\tsaved_etag=\"$(cat \"$ETAG_FILE\" 2>/dev/null || true)\"\n"
+            + "\t\thead_hdrs=\"$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent \"$ua\" \"$REPO_URL/Release\" 2>/dev/null || true)\"\n"
+            + "\t\tremote_etag=\"$(printf '%s\\n' \"$head_hdrs\" | tr -d '\\r' | awk 'tolower($1)==\"etag:\" {val=$0} END{sub(/^[^:]*:[[:space:]]*/, \"\", val); print val}')\"\n"
+            + "\t\tif [ -n \"$saved_etag\" ] && [ -n \"$remote_etag\" ] && [ \"$saved_etag\" = \"$remote_etag\" ]; then\n"
+            + "\t\t\techo \"unchanged\"\n"
+            + "\t\t\treturn 0\n"
+            + "\t\tfi\n"
+            + "\tfi\n"
+            + "\tlocal tmp_rel tmp_hdr new_etag\n"
+            + "\ttmp_rel=\"$(mktemp)\"\n"
+            + "\ttmp_hdr=\"$(mktemp)\"\n"
+            + "\tif timeout 20 curl -fsSL --connect-timeout 10 --max-time 18 --user-agent \"$ua\" -D \"$tmp_hdr\" -o \"$tmp_rel\" \"$REPO_URL/Release\" 2>/dev/null; then\n"
+            + "\t\tnew_etag=\"$(tr -d '\\r' < \"$tmp_hdr\" | awk 'tolower($1)==\"etag:\" {val=$0} END{sub(/^[^:]*:[[:space:]]*/, \"\", val); print val}')\"\n"
+            + "\t\tif cmp -s \"$tmp_rel\" \"$RELEASE_FILE\"; then\n"
+            + "\t\t\t[ -n \"$new_etag\" ] && printf '%s' \"$new_etag\" > \"$ETAG_FILE\" 2>/dev/null || true\n"
+            + "\t\t\trm -f \"$tmp_rel\" \"$tmp_hdr\"\n"
+            + "\t\t\techo \"unchanged\"\n"
+            + "\t\t\treturn 0\n"
+            + "\t\tfi\n"
+            + "\t\t[ -n \"$new_etag\" ] && printf '%s' \"$new_etag\" > \"$PENDING_ETAG_FILE\" 2>/dev/null || true\n"
+            + "\t\trm -f \"$tmp_rel\" \"$tmp_hdr\"\n"
+            + "\t\techo \"changed\"\n"
+            + "\t\treturn 0\n"
+            + "\tfi\n"
+            + "\trm -f \"$tmp_rel\" \"$tmp_hdr\"\n"
+            + "\techo \"offline\"\n"
+            + "}\n\n"
+            + "run_apt_update_with_etag() {\n"
+            + "\trm -f \"$ETAG_FILE\"\n"
+            + "\tapt update\n"
+            + "\tif [ -s \"$PENDING_ETAG_FILE\" ]; then\n"
+            + "\t\tmv -f \"$PENDING_ETAG_FILE\" \"$ETAG_FILE\" 2>/dev/null || rm -f \"$PENDING_ETAG_FILE\"\n"
+            + "\tfi\n"
+            + "}\n\n"
+            + "run_smart_update() {\n"
+            + "\tlocal allow_offline=\"${1:-false}\"\n"
+            + "\tif has_extra_apt_sources; then\n"
+            + "\t\tapt update\n"
+            + "\t\treturn\n"
+            + "\tfi\n"
+            + "\tlocal status\n"
+            + "\tstatus=\"$(check_remote_release_status)\"\n"
+            + "\tcase \"$status\" in\n"
+            + "\t\tunchanged)\n"
+            + "\t\t\tensure_pkgcache\n"
+            + "\t\t\ttouch \"$PKGCACHE_FILE\" 2>/dev/null || true\n"
+            + "\t\t\techo \"[*] emacshell-packages (${REPO_TAG}) is already at the latest release; skipping index fetch.\"\n"
+            + "\t\t\t;;\n"
+            + "\t\tchanged)\n"
+            + "\t\t\trun_apt_update_with_etag\n"
+            + "\t\t\t;;\n"
+            + "\t\toffline)\n"
+            + "\t\t\tif [ \"$allow_offline\" = \"true\" ] && has_local_repo_index; then\n"
+            + "\t\t\t\tensure_pkgcache\n"
+            + "\t\t\t\techo \"[!] Could not reach ${REPO_URL}; using bundled/cached package index.\"\n"
+            + "\t\t\telse\n"
+            + "\t\t\t\tapt update\n"
+            + "\t\t\tfi\n"
+            + "\t\t\t;;\n"
+            + "\tesac\n"
             + "}\n\n"
             + "select_mirror() {\n"
             + "\tlocal sources=\"" + p + "/etc/apt/sources.list\"\n"
@@ -566,16 +699,44 @@ public final class TermuxInstaller {
             + "\tfi\n"
             + "}\n\n"
             + "update_apt_cache() {\n"
-            + "\tlocal metadata_file=\"" + p + "/var/lib/apt/lists/github.com_khaalidrafi_emacshell_releases_download_${REPO_TAG}_._Packages\"\n"
-            + "\tif [ ! -e \"" + cacheDir + "/apt/pkgcache.bin\" ] || [ ! -e \"$metadata_file\" ]; then\n"
-            + "\t\tapt update\n"
+            + "\tif has_extra_apt_sources; then\n"
+            + "\t\tif [ ! -e \"$PKGCACHE_FILE\" ] || ! has_local_repo_index; then\n"
+            + "\t\t\tapt update\n"
+            + "\t\t\treturn\n"
+            + "\t\tfi\n"
+            + "\t\tlocal cache_modified sources_modified\n"
+            + "\t\tcache_modified=$(last_modified \"$PKGCACHE_FILE\")\n"
+            + "\t\tsources_modified=$(last_modified \"" + p + "/etc/apt/sources.list\")\n"
+            + "\t\tif (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then\n"
+            + "\t\t\tapt update\n"
+            + "\t\tfi\n"
+            + "\t\treturn\n"
+            + "\tfi\n"
+            + "\tif ! has_local_repo_index; then\n"
+            + "\t\trun_apt_update_with_etag\n"
+            + "\t\treturn\n"
+            + "\tfi\n"
+            + "\tensure_pkgcache\n"
+            + "\tif [ ! -e \"$PKGCACHE_FILE\" ]; then\n"
+            + "\t\trun_smart_update true\n"
             + "\t\treturn\n"
             + "\tfi\n"
             + "\tlocal cache_modified sources_modified\n"
-            + "\tcache_modified=$(last_modified \"" + cacheDir + "/apt/pkgcache.bin\")\n"
+            + "\tcache_modified=$(last_modified \"$PKGCACHE_FILE\")\n"
             + "\tsources_modified=$(last_modified \"" + p + "/etc/apt/sources.list\")\n"
             + "\tif (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then\n"
-            + "\t\tapt update\n"
+            + "\t\tlocal status\n"
+            + "\t\tstatus=\"$(check_remote_release_status)\"\n"
+            + "\t\tcase \"$status\" in\n"
+            + "\t\t\tunchanged)\n"
+            + "\t\t\t\ttouch \"$PKGCACHE_FILE\" 2>/dev/null || true\n"
+            + "\t\t\t\t;;\n"
+            + "\t\t\tchanged)\n"
+            + "\t\t\t\trun_apt_update_with_etag\n"
+            + "\t\t\t\t;;\n"
+            + "\t\t\toffline)\n"
+            + "\t\t\t\t;;\n"
+            + "\t\tesac\n"
             + "\tfi\n"
             + "}\n\n"
             + "force_check_mirror=false\n"
@@ -593,17 +754,17 @@ public final class TermuxInstaller {
             + "\tapt)\n"
             + "\t\tcase \"$CMD\" in\n"
             + "\t\t\tf*) dpkg -L \"$@\";;\n"
-            + "\t\t\tsh*|inf*) apt show \"$@\";;\n"
+            + "\t\t\tsh*|inf*) ensure_pkgcache; apt show \"$@\";;\n"
             + "\t\t\tadd|i*) select_mirror; update_apt_cache; apt install \"$@\";;\n"
             + "\t\t\tautoc*) apt autoclean;;\n"
             + "\t\t\tcl*) apt clean;;\n"
-            + "\t\t\tlist-a*) apt list \"$@\";;\n"
+            + "\t\t\tlist-a*) ensure_pkgcache; apt list \"$@\";;\n"
             + "\t\t\tlist-i*) apt list --installed \"$@\";;\n"
             + "\t\t\trei*) apt install --reinstall \"$@\";;\n"
             + "\t\t\tse*) select_mirror; update_apt_cache; apt search \"$@\";;\n"
             + "\t\t\tun*|rem*|rm|del*) apt remove \"$@\";;\n"
-            + "\t\t\tupd*) select_mirror; apt update;;\n"
-            + "\t\t\tup|upg*) select_mirror; apt update; apt full-upgrade \"$@\";;\n"
+            + "\t\t\tupd*) select_mirror; run_smart_update false;;\n"
+            + "\t\t\tup|upg*) select_mirror; run_smart_update true; apt full-upgrade \"$@\";;\n"
             + "\t\t\t*) ERROR=true;;\n"
             + "\t\tesac;;\n"
             + "\tpacman)\n"
@@ -735,8 +896,165 @@ public final class TermuxInstaller {
                 }
                 ensurePkgToolsAndMirrorsHealthy(appContext);
                 purgePoisonedDpkgSubpackages(appContext);
+                seedBundledAptRepoIndex(appContext);
             }
         }, "emacshell-prefix-health").start();
+    }
+
+    /**
+     * Emacshell: seed the bundled emacshell-packages apt index (Release
+     * and Packages) into $PREFIX/var/lib/apt/lists/ on fresh installs and
+     * app upgrades so `pkg search', `pkg show', `pkg list-all', and
+     * `pkg upgrade' work immediately without fetching from GitHub when no
+     * newer emacshell-packages release has been published.  Preserves any
+     * same-date or newer index already cached on disk by `apt update'.
+     */
+    private static void seedBundledAptRepoIndex(final Context context) {
+        if (context == null)
+            return;
+        try {
+            String repoTag = getEmacshellRepoTag();
+            String listPrefix = "github.com_khaalidrafi_emacshell_releases_download_"
+                + repoTag + "_._";
+            File listsDir = new File(TERMUX_PREFIX_DIR_PATH, "var/lib/apt/lists");
+            File partialListsDir = new File(listsDir, "partial");
+            if (!partialListsDir.isDirectory() && !partialListsDir.mkdirs()) {
+                Logger.logWarn(LOG_TAG, "Cannot create apt lists partial dir: " + partialListsDir);
+                return;
+            }
+            File archivePartialDir = new File(
+                TermuxConstants.TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH,
+                "cache/apt/archives/partial");
+            archivePartialDir.mkdirs();
+
+            byte[] bundledRelease = readAssetBytes(context, "emacshell-packages/Release");
+            if (bundledRelease == null || bundledRelease.length == 0) {
+                Logger.logWarn(LOG_TAG, "Bundled emacshell-packages/Release asset missing");
+                return;
+            }
+
+            File releaseDst = new File(listsDir, listPrefix + "Release");
+            File packagesDst = new File(listsDir, listPrefix + "Packages");
+            boolean hasPackagesOnDisk = hasAptPackagesIndex(listsDir, listPrefix);
+
+            if (releaseDst.isFile() && hasPackagesOnDisk) {
+                long bundledDate = parseAptReleaseDateMillis(
+                    new String(bundledRelease, "UTF-8"));
+                String diskReleaseText = readSmallUtf8File(releaseDst);
+                long diskDate = diskReleaseText != null
+                    ? parseAptReleaseDateMillis(diskReleaseText) : -1L;
+                if (diskDate >= 0 && (bundledDate < 0 || diskDate >= bundledDate)) {
+                    return;
+                }
+            }
+
+            File[] existing = listsDir.listFiles();
+            if (existing != null) {
+                String pkgPrefix = listPrefix + "Packages.";
+                for (File entry : existing) {
+                    if (entry.isFile() && entry.getName().startsWith(pkgPrefix)) {
+                        entry.delete();
+                    }
+                }
+            }
+            new File(listsDir, ".emacshell-" + repoTag + ".etag").delete();
+            new File(listsDir, ".emacshell-" + repoTag + ".etag.pending").delete();
+
+            copyAssetToFileAtomic(context, "emacshell-packages/Packages", packagesDst, 0644);
+            writeBytesToFileAtomic(bundledRelease, releaseDst, 0644);
+
+            File aptCacheDir = new File(
+                TermuxConstants.TERMUX_INTERNAL_PRIVATE_APP_DATA_DIR_PATH, "cache/apt");
+            new File(aptCacheDir, "pkgcache.bin").delete();
+            new File(aptCacheDir, "srcpkgcache.bin").delete();
+            Logger.logInfo(LOG_TAG, "Seeded bundled " + repoTag + " apt index into " + listsDir);
+        } catch (final Exception e) {
+            Logger.logWarnExtended(LOG_TAG, "Failed to seed bundled apt index: " + e.getMessage());
+        }
+    }
+
+    private static boolean hasAptPackagesIndex(File listsDir, String listPrefix) {
+        if (new File(listsDir, listPrefix + "Packages").isFile())
+            return true;
+        File[] entries = listsDir.listFiles();
+        if (entries == null)
+            return false;
+        String pkgPrefix = listPrefix + "Packages.";
+        for (File entry : entries) {
+            if (entry.isFile() && entry.getName().startsWith(pkgPrefix) && entry.length() > 0)
+                return true;
+        }
+        return false;
+    }
+
+    private static byte[] readAssetBytes(Context context, String assetPath) {
+        try (InputStream in = context.getAssets().open(assetPath);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                baos.write(buf, 0, n);
+            }
+            return baos.toByteArray();
+        } catch (final Exception e) {
+            return null;
+        }
+    }
+
+    private static long parseAptReleaseDateMillis(String releaseText) {
+        if (releaseText == null)
+            return -1L;
+        for (String line : releaseText.split("\n")) {
+            if (line.startsWith("Date:")) {
+                String raw = line.substring("Date:".length()).trim();
+                try {
+                    SimpleDateFormat fmt = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US);
+                    Date parsed = fmt.parse(raw);
+                    if (parsed != null)
+                        return parsed.getTime();
+                } catch (final Exception ignored) {
+                    return -1L;
+                }
+            }
+        }
+        return -1L;
+    }
+
+    private static void copyAssetToFileAtomic(Context context, String assetPath, File dst, int mode) throws Exception {
+        Error error = FileUtils.createDirectoryFile(dst.getParentFile().getAbsolutePath());
+        if (error != null)
+            throw new RuntimeException(error.toString());
+        File tmp = new File(dst.getParentFile(), dst.getName() + ".emacshell.tmp");
+        try (InputStream in = context.getAssets().open(assetPath);
+             FileOutputStream fos = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                fos.write(buf, 0, n);
+            }
+        }
+        //noinspection OctalInteger
+        Os.chmod(tmp.getAbsolutePath(), mode);
+        if (!tmp.renameTo(dst)) {
+            tmp.delete();
+            throw new RuntimeException("Failed to rename " + tmp + " to " + dst);
+        }
+    }
+
+    private static void writeBytesToFileAtomic(byte[] data, File dst, int mode) throws Exception {
+        Error error = FileUtils.createDirectoryFile(dst.getParentFile().getAbsolutePath());
+        if (error != null)
+            throw new RuntimeException(error.toString());
+        File tmp = new File(dst.getParentFile(), dst.getName() + ".emacshell.tmp");
+        try (FileOutputStream fos = new FileOutputStream(tmp)) {
+            fos.write(data);
+        }
+        //noinspection OctalInteger
+        Os.chmod(tmp.getAbsolutePath(), mode);
+        if (!tmp.renameTo(dst)) {
+            tmp.delete();
+            throw new RuntimeException("Failed to rename " + tmp + " to " + dst);
+        }
     }
 
     /**

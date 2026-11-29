@@ -1,0 +1,3533 @@
+Package: apt-ftparchive
+Architecture: aarch64
+Version: 2.8.4
+Maintainer: @termux
+Installed-Size: 316
+Depends: libdb, apt (= 2.8.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/apt-ftparchive_2.8.4_aarch64.deb
+Size: 96052
+MD5sum: 68caa9022c0f4ebdbf99a27adda74c4d
+SHA1: 86145ce84d1298744e797a6206b4b6e5e34152cc
+SHA256: 24d0afaf5430fdc4251b47e36079b6808c7ed63b2010e313791102db7fd30f0b
+SHA512: 353760ad3f02d1ac16c111c5811b46a4fbb5b975ae712e771cdded365ff6bcfed81b875dc3ebf57b6b78b8a24fc30a09ea378f833c9455e65515f690102d7b7f
+Homepage: https://packages.debian.org/apt
+Description: apt-ftparchive is the command line tool that generates the index files that APT uses to access a distribution source
+
+Package: apt-transport-tor
+Architecture: all
+Version: 2.8.4
+Maintainer: @termux
+Installed-Size: 44
+Depends: tor, apt (= 2.8.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/apt-transport-tor_2.8.4_all.deb
+Size: 936
+MD5sum: 0e9312cb9680a278244cb919e3d7bf3e
+SHA1: b0e77f933aab6ba33866a3085b114fbfa865a2c2
+SHA256: 982a1fe5bb13d0eb5b64cd9b5295c9f1c6be554f7f020bb05bc649977462d673
+SHA512: e8369fbc3ec4cfb703beb649bac03a4f4c8523f81d07dc564b71d15c797f061b1515dc4f4c561c6de9dc8b0404f1498296eb00e2be1d26066c33279a46f3ca97
+Homepage: https://packages.debian.org/apt
+Description: APT transport for anonymous package downloads via Tor
+
+Package: apt
+Architecture: aarch64
+Version: 2.8.4
+Essential: yes
+Maintainer: @termux
+Installed-Size: 4064
+Provides: unstable-repo, game-repo, science-repo
+Depends: coreutils, dpkg, findutils, gpgv, grep, libandroid-glob, libbz2, libc++ (>= 30), libiconv, libgcrypt, libgnutls, liblz4, liblzma, sed, termux-keyring, termux-licenses, xxhash, zlib, zstd
+Suggests: gnupg
+Conflicts: apt-transport-https, libapt-pkg, unstable-repo, game-repo, science-repo
+Replaces: apt-transport-https, libapt-pkg, unstable-repo, game-repo, science-repo
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/apt_2.8.4_aarch64.deb
+Size: 1045828
+MD5sum: aa53317fa338faae436c56c1f74c7453
+SHA1: 98d38f8e94a78cd24518e6777da3dd0265c0e83d
+SHA256: 2ee9045b56f10b38d3cd2f835aabbfdcdf0af517a8c45a0b028293363d943ea6
+SHA512: a50841d39d342bbcb4f344a324bcf7ccb71f5c8d67bc89fbaa10680a1458dacf6f94a3deb86abcb08e0c1803210f0cf7fb14f9613f5048c25441bcb3b88d2bde
+Homepage: https://packages.debian.org/apt
+Description: Front-end for the dpkg package manager
+
+Package: attr-static
+Architecture: aarch64
+Version: 2.6.0
+Maintainer: @termux
+Installed-Size: 60
+Depends: attr (= 2.6.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/attr-static_2.6.0_aarch64.deb
+Size: 7020
+MD5sum: 147517a3515741ae4a710aa7acaa58ba
+SHA1: a76d1c53aa118f2118c95be98e8862ff6583f47d
+SHA256: c66db036c9ee7a6bed2ec4d8291422a46c7cbaf4e8633f54e856af5f2648a7f9
+SHA512: 6832f7bd264150ee5b3f312a86a9cf9ca295d45f2b98a1406bb3a1e41de0498f2d65165d8f823bd2ccee7387ed1b8af783888e85ed767b6d68184ffaad2c82d1
+Homepage: http://savannah.nongnu.org/projects/attr/
+Description: Static libraries for attr
+
+Package: attr
+Architecture: aarch64
+Version: 2.6.0
+Maintainer: @termux
+Installed-Size: 264
+Breaks: attr-dev
+Replaces: attr-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/attr_2.6.0_aarch64.deb
+Size: 56264
+MD5sum: c17b11a124347f18a8e68030076e68f6
+SHA1: 9b0837d39c7938d93fc733653711e3bb99aedc89
+SHA256: a1a0ebfa94ea0bf1b8243b835d8a16e93e3e05540b3806c41a3fb0dddecccc4e
+SHA512: 4a84280f0c701cca276ef403331ff64e04489bc3b7acd51537ff77a29ae74e0dc62a866bcc01d570afeda2b5e5b2c7ea51bb0082dd751966667c425721e64133
+Homepage: http://savannah.nongnu.org/projects/attr/
+Description: Utilities for manipulating filesystem extended attributes
+
+Package: bash-completion
+Architecture: all
+Version: 2.18.0
+Maintainer: Joshua Kahn <tom@termux.dev>
+Installed-Size: 2724
+Depends: bash
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/bash-completion_2.18.0_all.deb
+Size: 202352
+MD5sum: d3f1e64e4f1d116284027a419b1b3d88
+SHA1: 97c111fb5c3080f7279d82f22fe60f4d7310b5ae
+SHA256: bafc709e0475a4b8b1e74b8150d2c2bcd78b9b789f47343c5ff197b6b3f3e6c3
+SHA512: 45508e5a27c9bbb0cf29c65e97b891bfcbcfd6345d51b24526b95dfe15573a57019bf4e910db6d49ff4ec3481821364ee9ee13ee62fbde648a23ba537baf190a
+Homepage: https://github.com/scop/bash-completion
+Description: Programmable completion for the bash shell
+
+Package: bash
+Architecture: aarch64
+Version: 5.3.20
+Essential: yes
+Maintainer: Joshua Kahn <tom@termux.dev>
+Installed-Size: 4736
+Depends: libandroid-support, libiconv, readline (>= 8.3), termux-tools
+Recommends: command-not-found, bash-completion
+Breaks: bash-dev
+Replaces: bash-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/bash_5.3.20_aarch64.deb
+Size: 956652
+MD5sum: 76ee8b2631fad450e5e92e7dcda9741d
+SHA1: 14a18f402c21724ab1cafeacdb4258b9ecbdc8a3
+SHA256: f60f11085eaaeaf937808882f5c3b17b514b51290cfe77c0f1102b6f56c8d4d6
+SHA512: e6258eabc4caeb61fef45eb5c7ac12cbce03cbedb2f464d8ab54dd6a6ffd95d655043fe2e19886bbcb179cf5e7c5173e5fa37309240d2744c7ff187a96ff6af2
+Homepage: https://www.gnu.org/software/bash/
+Description: A sh-compatible shell that incorporates useful features from the Korn shell (ksh) and C shell (csh)
+
+Package: blk-utils
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 932
+Depends: libblkid, libmount, libsmartcols, libuuid
+Breaks: util-linux (<< 2.38.1-1)
+Replaces: util-linux (<< 2.38.1-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/blk-utils_2.42.4_aarch64.deb
+Size: 185064
+MD5sum: 67dc2628edd95a43d54d2a13ef0819bb
+SHA1: 670c403ecc0f0eecf4f38f63f333030ed91df4eb
+SHA256: c0bef71c649df150e98ec96e1ec33560487a7c210240931501b63ae223bedeab
+SHA512: e1a603be4ddfd62fc42ec77e2158519e24c652138a06f4bfe1dce1a10a9ec982a44cccce7cc5a93ab41122f77cba3ade8d3fe51597fbebeb5baa461cf5a97ece
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Utilities for handling block device attributes
+
+Package: brotli
+Architecture: aarch64
+Version: 1.2.1
+Maintainer: @termux
+Installed-Size: 1052
+Breaks: brotli-dev
+Replaces: brotli-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/brotli_1.2.1_aarch64.deb
+Size: 342928
+MD5sum: 53b458f1e02128c83d3e0cc6d3a10536
+SHA1: 84a08c1c073e0f49c950409a31992033ede499b3
+SHA256: c2a98b14955bdef93552b18dc7deca67d233d7aa6f35b4a88bb53615b588a6a7
+SHA512: e5017514db1978e57704119cee71acd5f37f92f91b51942e2d028b7bde28125a180e5b61c4f3ca96f80363f044185d01f48f128e5800b4fe11783a1f7ca7c252
+Homepage: https://github.com/google/brotli
+Description: lossless compression algorithm and format (command line utility)
+
+Package: bzip2
+Architecture: aarch64
+Version: 1.0.8-8
+Essential: yes
+Maintainer: @termux
+Installed-Size: 132
+Depends: libbz2 (= 1.0.8-8)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/bzip2_1.0.8-8_aarch64.deb
+Size: 26388
+MD5sum: 08a407d0a737087b2545b885c3b19b8e
+SHA1: 34d557757521998886c9281281c974a55e245d68
+SHA256: bf444e28218762fc4d4af12726cfe2280b64b42842b7165272ac8a2bb6c098ec
+SHA512: 3d0d6d03db390243d88c0cb146caabc02077ef06f7d7e83be514a9e2a843f21bb798e94bbe8436fa152e53ce6d109d5dfd7dd412bdbf0c10afa1ab380ee451c2
+Homepage: http://www.bzip.org/
+Description: Tools for working with bzip2 compression
+
+Package: ca-certificates-java
+Architecture: all
+Version: 1:2026.11.05-1
+Maintainer: @termux
+Installed-Size: 176
+Depends: ca-certificates (= 1:2026.11.05-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ca-certificates-java_1.2026.11.05-1_all.deb
+Size: 95032
+MD5sum: b88618f582c984ae15bdefa6aa421d3d
+SHA1: 51e437635ecc16b50ba96cac5e4bb9accb967b29
+SHA256: a065e14bd37e847c331bc7e45146778a62091b8de1b5505e8bbff3df9b4b1754
+SHA512: a86c364c226c1bd3e433bc4d4ae097b6b35769ab494caa706ebfbfab5c4ed5c960427a99fb26c1ceee5ddc818c68faf11fdbcc65d77c6fae68a3892526343c7e
+Homepage: https://curl.se/docs/caextract.html
+Description: Common CA certificates (java keystore format)
+
+Package: ca-certificates
+Architecture: all
+Version: 1:2026.11.05-1
+Maintainer: @termux
+Installed-Size: 240
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ca-certificates_1.2026.11.05-1_all.deb
+Size: 110164
+MD5sum: 75d8bac909caa7f99f1bf26ee68b2701
+SHA1: c967cee584d571782018522062750259610f7524
+SHA256: 0c62b5e9299aa56d9e911203d172fc203b93de7856ce0dce1987aaa5a12181e0
+SHA512: 3b66ff7c0fb61956e4b2fda877d6f0e63896b78ea4b73cb1a3106226a058e1fa6327f4a9dce326d4242d5e705bd1f0654af8f1933330ebcec63202c67d643518
+Homepage: https://curl.se/docs/caextract.html
+Description: Common CA certificates
+
+Package: command-not-found
+Architecture: aarch64
+Version: 3.5.0-19
+Maintainer: Yaksh Bariya <thunder-coding@termux.dev>
+Installed-Size: 88
+Depends: libc++
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/command-not-found_3.5.0-19_aarch64.deb
+Size: 16996
+MD5sum: a89c177e901c3188e22c3cfa6c69d40b
+SHA1: 4bb1e0970da125c2e35473e73c2c506d245e06f7
+SHA256: 6f912d600c7c208884e65b33b7bf4b465672d67319d769f424759de4eb7817ff
+SHA512: adcfc557b00c29a51a03aa7063576d8cd53e3f22f06a03256723ffe043525cd290172a2e07d63953a0769140c410d50a038cdb36ba7a36fdddb44af0d6897d4e
+Homepage: https://github.com/termux/command-not-found
+Description: Suggest installation of packages in interactive shell sessions
+
+Package: coreutils
+Architecture: aarch64
+Version: 9.12
+Essential: yes
+Maintainer: @termux
+Installed-Size: 2860
+Depends: libandroid-selinux, libandroid-support, libgmp, libiconv, openssl (>= 1:3.5.0-1)
+Breaks: chroot, busybox (<< 1.30.1-4)
+Replaces: chroot, busybox (<< 1.30.1-4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/coreutils_9.12_aarch64.deb
+Size: 825980
+MD5sum: 3f44ede2aedfda6d7cdaa1f61a47d879
+SHA1: 07b7ad11b5c127d5029b3f47fae89af8d12333a7
+SHA256: aeab905770f140a02bfe15724e8e84a0fcd07e2785ec4a1fb1f4096c606d0cba
+SHA512: 81304b941d1a35281d0fff61131ee62f3be6b871f48ffc6bc13ddd4213e431762934e1ebb838e0fc1fba426765b8c03b285cabbd7e5ae85b1ea1b93d9ddb8f2a
+Homepage: https://www.gnu.org/software/coreutils/
+Description: Basic file, shell and text manipulation utilities from the GNU project
+
+Package: curl
+Architecture: aarch64
+Version: 8.23.0
+Essential: yes
+Maintainer: @termux
+Installed-Size: 428
+Depends: libcurl (= 8.23.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/curl_8.23.0_aarch64.deb
+Size: 246272
+MD5sum: 5f03cfeb5dee334b4f3661b37b23fd81
+SHA1: a1a830d1184f185b5646d0147653e7d99968ed31
+SHA256: 5774122cae515af7b3ef7f907b0da59adb5fe663477c78815ef35a1569fc43c0
+SHA512: e4107d2b7ceffb26dd076e6616fbba5d99a165f1b2b16c0dabc72df925ebe04749cd85d6526aeba455627067838420922cbc211b0929e8482ab9dba990647d55
+Homepage: https://curl.se/
+Description: Command line tool for transferring data with URL syntax
+
+Package: dash
+Architecture: aarch64
+Version: 0.5.13.5
+Essential: yes
+Maintainer: @termux
+Installed-Size: 192
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dash_0.5.13.5_aarch64.deb
+Size: 70656
+MD5sum: 46592e642e33e0bb5f696a6e927ffc9c
+SHA1: 0323778b0135e983c1c1c6640c4e5516afc069e7
+SHA256: f995a05847271b5eccdadf95433adb88027d5ceec331a36af15b0572e8884fe0
+SHA512: 6e025c56de799842dff1596d673c309086c0a0fc34bd7bc252fc07c001360bcfb0f3a429683e79834d97f71c77f414aeef67ebae4df75f6ed0512fc6a13f0bfa
+Homepage: http://gondor.apana.org.au/~herbert/dash/
+Description: Small POSIX-compliant implementation of /bin/sh
+
+Package: db
+Architecture: aarch64
+Version: 18.1.40-6
+Maintainer: @termux
+Installed-Size: 260
+Depends: libdb (= 18.1.40-6)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/db_18.1.40-6_aarch64.deb
+Size: 40188
+MD5sum: 7b52cdd9ca5f7435ac6d726c416a148e
+SHA1: e5b4b52d75cc7932eee4a0f72c51ec581c2b0d49
+SHA256: 3479c89e290fc47665e8ffc77dd0aea23f9fc4a3d9c3223af0199a2ee05d4a25
+SHA512: 211e2ec4a38d2394048e5adb3d8eb6293a0b0cd92eaf6ad75fd2af2241737023f27abefbfd1410ad4e6e5b8d360a74c65f504a032b5cf3650bf133761da02c18
+Homepage: https://www.oracle.com/database/berkeley-db
+Description: The Berkeley DB embedded database system
+
+Package: debianutils
+Architecture: aarch64
+Version: 5.24
+Maintainer: @termux
+Installed-Size: 116
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/debianutils_5.24_aarch64.deb
+Size: 17292
+MD5sum: 198385dece72f7a622e0887e2b33e5e9
+SHA1: 36af80359506a5914f38c9504448562869d0a521
+SHA256: 0ae08b0d967f2d76607dba09588fc3e6d090b91b43d83c5b43ab141c02a3bf95
+SHA512: 45c73170ea29126f5d5bfa227bf04040662c53e9a5e55f0f1043f4b132237b7da46f4feb67959bae8b92657c6e868987e260818c13a37e1fe643b26a3656070f
+Homepage: https://packages.debian.org/debianutils
+Description: Small utilities which are used primarily by the installation scripts of Debian packages
+
+Package: dialog-static
+Architecture: aarch64
+Version: 1.3-20260721-0
+Maintainer: @termux
+Installed-Size: 448
+Depends: dialog (= 1.3-20260721-0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dialog-static_1.3-20260721-0_aarch64.deb
+Size: 93512
+MD5sum: c5e3b6ba8916a747136d042887819ab1
+SHA1: 3c82cc3325bc6117c19a4201986941fcf1c26ad8
+SHA256: e9cdf9a6bb554eff74694604acff74242404ccc28a421a707899ea5152dbe987
+SHA512: b214dd5c0734f872aa3f6b864afed2498282d09763ba5f2d7bacc05ed837cb56e4238b632c6c538bc8419778f6eec3ee76bebb37c679af52b532248e003552ac
+Homepage: https://invisible-island.net/dialog/
+Description: Static libraries for dialog
+
+Package: dialog
+Architecture: aarch64
+Version: 1.3-20260721-0
+Maintainer: @termux
+Installed-Size: 276
+Depends: libandroid-support, ncurses
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dialog_1.3-20260721-0_aarch64.deb
+Size: 101092
+MD5sum: 42a3c8f7c2eaa610787d07a92405c064
+SHA1: 061c2d7ac5cf404bdce39771df29c64ee3c29850
+SHA256: c5aed3698e26637d84170cc0b2110a0ea42fb49cb1a8066e36c3b34f6a5b981c
+SHA512: f39a0080711497ed166c2fc192060a8d6bf774ddb35798093dd94194e71c859ec81b7581e69bb2f7a7add29fafb270263df828fc8256ab01143fe0851cd0e6ff
+Homepage: https://invisible-island.net/dialog/
+Description: Application used in shell scripts which displays text user interface widgets
+
+Package: diffutils
+Architecture: aarch64
+Version: 3.12-2
+Essential: yes
+Maintainer: Joshua Kahn <tom@termux.dev>
+Installed-Size: 668
+Depends: libiconv
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/diffutils_3.12-2_aarch64.deb
+Size: 163132
+MD5sum: be36f7f7fcac1fc5dbc47ec43ede51a0
+SHA1: 98b3b26f8e812be0ec408cc2e24d1fdd6416852c
+SHA256: 1673161a91c111d73e6fc6146fcdf6a36dd5be97e5b9230cc33dc231367a88ec
+SHA512: 8f75572041265c16a69eb2d50f4b1dd66e9ac59d8db214aa2d4d55411ec218cfb6d6a55b0c4ecb8f5caeccbd758c8d53fdc7523984722b3784f4f5b79f45a640
+Homepage: https://www.gnu.org/software/diffutils/
+Description: Programs (cmp, diff, diff3 and sdiff) related to finding differences between files
+
+Package: docbook-xml
+Architecture: all
+Version: 5.1-1
+Maintainer: @termux
+Installed-Size: 2412
+Depends: libxml2-utils
+Breaks: docbook-xsl (<= 1.79.2-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/docbook-xml_5.1-1_all.deb
+Size: 78644
+MD5sum: e53f47cb5edace52c308c70f903da91e
+SHA1: f33a9d8545d0b3480b4bfbf37d69a5cc5e1fb395
+SHA256: 441b70b3743dc2a4fcc7a677961afc76b64a3be72ad7caa30a63172131f90b2d
+SHA512: c56d8d1ce81c2af2b066db9a3a95812d74dd8dbb781478f49192d6db4c94de58714fc7e72df56cef8d12e86f9e514e3bb1dfa6a01f7d76e81a4ca7ac1259c972
+Homepage: https://www.oasis-open.org/docbook/
+Description: A widely used XML scheme for writing documentation and help
+
+Package: docbook-xsl
+Architecture: all
+Version: 1.79.2-4
+Maintainer: @termux
+Installed-Size: 33404
+Depends: docbook-xml (>= 5.1), libxml2-utils, xsltproc
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/docbook-xsl_1.79.2-4_all.deb
+Size: 1406104
+MD5sum: 5914d09ba4c18792525abf45c169e3a3
+SHA1: 5e30bbb71c02e83c72488b3fb4d1377f43afbec1
+SHA256: b85017d4dd1ddb350bfad5fb9184aba115baa21a7a3299d6111298048ab9fed7
+SHA512: cce36e2a943799c700ab0b9ab22b26dab1e062b2d915a60ce607592f894a450db75c9671164f2ffe8ec5a4c9ef4613d9a18b7275615005872a9813eda74199eb
+Homepage: https://docbook.org/
+Description: XML stylesheets for Docbook-xml transformations
+
+Package: dos2unix
+Architecture: aarch64
+Version: 7.5.7
+Maintainer: @termux
+Installed-Size: 352
+Depends: libandroid-support
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dos2unix_7.5.7_aarch64.deb
+Size: 65964
+MD5sum: 61fe0110a45855f03290d8d8d47d258e
+SHA1: b5abe480fb86cdc477642b091ab499695d45277b
+SHA256: b4d9ba944dd6aafb8fb0d7aaf80c74d59fcc7aed9e467134b0a489cacd4af1ed
+SHA512: 4891507746805dc7f5eec5104ac1e603616269277cf72f9c27eb5f85ca7cd4141092f514fc0e7f1fc1ddf3624f8990e6196440adda2700ec238713dd00ce246e
+Homepage: https://waterlander.net/dos2unix/
+Description: Converts between DOS and Unix text files
+
+Package: doxygen
+Architecture: aarch64
+Version: 1.18.0
+Maintainer: @termux
+Installed-Size: 48972
+Depends: libc++, libiconv
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/doxygen_1.18.0_aarch64.deb
+Size: 10698536
+MD5sum: 3480ce7ec3ecd116406a54fdc9a5420e
+SHA1: 6d358219cbc1e24295da3e95cf11777077d31c0b
+SHA256: be89a808d6e8bbcf4b19cf2ccf83efdd4261f85da6f3227db8fdae207309935d
+SHA512: cb97e967f9e8624f01c00464dcba3f5b2cf4a0f5263cda978803772afe2d9e0186513c8d420569615d87dfdad5c081df98bba3f786fdfe3ff5fe10e47772ccf2
+Homepage: http://www.doxygen.org
+Description: A documentation system for C++, C, Java, IDL and PHP
+
+Package: dpkg-perl
+Architecture: all
+Version: 1.22.6-5
+Maintainer: @termux
+Installed-Size: 940
+Depends: perl, clang, make, dpkg (= 1.22.6-5)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dpkg-perl_1.22.6-5_all.deb
+Size: 126316
+MD5sum: 5bb975764781a67b5b70c31d6d5ea30a
+SHA1: ec752e7c7293fc80b136f9e1064f935cc44c9b6d
+SHA256: 2678b90ff66db12b6b40863983b3bbcc61c06221f1d49742e0407f0d2bff6da6
+SHA512: df93966c4a3dfb182ae0d2aa2e6c93f0ebacd3c7c13a25a9d94f0155de2587a380a8ec3eef8e868f70d7300b6db4a80a89580fdc68da189a9271759fd9378446
+Homepage: https://packages.debian.org/dpkg
+Description: Perl modules for dpkg
+
+Package: dpkg-scanpackages
+Architecture: all
+Version: 1.22.6-5
+Maintainer: @termux
+Installed-Size: 56
+Depends: dpkg-perl, dpkg (= 1.22.6-5)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dpkg-scanpackages_1.22.6-5_all.deb
+Size: 6524
+MD5sum: 54ef0ee49c28d8dab6e3c1bdef15af2e
+SHA1: a91e114548a45e83df3c43eb7c4c2ac5cee8eba9
+SHA256: fc97f3aa035cb778692d6d107903a6c525303ea07952c05153a972a49395026a
+SHA512: 52160f402e303d0a5dbde63759b2fcd648d87bcb0b82fba58275893bc81844e4ade63fa1513201e7ba9425a6d1d5c78eaffd5bb92464df586f6719f4f31e0b18
+Homepage: https://packages.debian.org/dpkg
+Description: Creates Packages index files
+
+Package: dpkg
+Architecture: aarch64
+Version: 1.22.6-5
+Essential: yes
+Maintainer: @termux
+Installed-Size: 1492
+Depends: bzip2, coreutils, diffutils, gzip, less, libbz2, liblzma, libmd, tar, xz-utils, zlib, zstd
+Breaks: dpkg-dev
+Replaces: dpkg-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/dpkg_1.22.6-5_aarch64.deb
+Size: 392708
+MD5sum: f77ba8e12ebdf9c12987500e1e930355
+SHA1: 5713fd382f9ebd43c8cb88cb5ea8ce511eb6c9f2
+SHA256: ef98a34dd21787f4779caed4cdad6f084a52db49c22a63f59906ff53214b4fb0
+SHA512: 7a6a67de5094843727e449538c114a7012bb56502a52eb430ed3c1865f411f97631e4ffe8e394c383016c154852862eae4d82128347decf9a4a7740afe7cad99
+Homepage: https://packages.debian.org/dpkg
+Description: Debian package management system
+
+Package: ed
+Architecture: aarch64
+Version: 1.22.6
+Maintainer: Oliver Schmidhauser @Neo-Oli
+Installed-Size: 180
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ed_1.22.6_aarch64.deb
+Size: 43108
+MD5sum: f6e977ad85f7921ca6ebd2eea13f1405
+SHA1: 03372fa693b2a732a5a0db2188ad442528ad105b
+SHA256: 0eacd54882d56d7ba05b3d1954df2961e163b9d232754651c1d7005e2a89190d
+SHA512: 9352bf6b5a36f45b49695f5587d0e6916f76ce7256dd34ede920eeaa90ba4f8810e9d5711ba57832b77f0dc7013a9246f7ccd974716527175cc852e4ba86c57c
+Homepage: https://www.gnu.org/software/ed/
+Description: Classic UNIX line editor
+
+Package: fdisk
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 476
+Depends: libfdisk, libmount, ncurses, readline, libsmartcols
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/fdisk_2.42.4_aarch64.deb
+Size: 117272
+MD5sum: 30ab869d9a606905267f016c4e19b047
+SHA1: 584dce259d1577184c33a87024149c2249066eb0
+SHA256: 346b688c85a22ce99cf1dcb25246168d80863b74363976a3cee7e8ebcbb730a4
+SHA512: 688c7e5bb41bee21d2c71954f4288afa516c6ddf3fc27e795005df113eea3d46085db49d30b35c56987880bd6f2a91df6fdfd0c876bc18c97e225ad7dcb49194
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Utilities to manipulate disk partition tables
+
+Package: file
+Architecture: aarch64
+Version: 5.48-3
+Maintainer: @termux
+Installed-Size: 76
+Depends: libmagic (= 5.48-3)
+Breaks: file-dev
+Replaces: file-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/file_5.48-3_aarch64.deb
+Size: 17624
+MD5sum: 1e30ce7739f9139617de9dda4c94cbd1
+SHA1: 64a5bef5fee5c6cbadf5eae58f613bbd33afb281
+SHA256: c55aea212dc133d070d9d5f71dd350861a33b580030710e4740846ef4911b448
+SHA512: 192faf0176614f863cf24a2fa3053428399fbc0137206ba88e399494c55329353d15626bbc4e5a8a876eaa88b1124acc9e2b3f806a1df95c350723e5027bd770
+Homepage: https://darwinsys.com/file/
+Description: Command-line tool that tells you in words what kind of data a file contains
+
+Package: findutils
+Architecture: aarch64
+Version: 4.11.0
+Essential: yes
+Maintainer: @termux
+Installed-Size: 968
+Depends: libandroid-support
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/findutils_4.11.0_aarch64.deb
+Size: 261644
+MD5sum: 42b066e4a6be3c89e2644a29bec7a03e
+SHA1: 866bd5152ba92bdcd911b641c5b4fa52e12d04be
+SHA256: 76ebdb97341db54ca82b215113c7635db6708174bbeab6554e30d507992e0b1b
+SHA512: 882e6051ea93213368538e08f88049fa62004914bad538bd51ac55f3d9b8c891a1fddd4e99b714c7b9ed8361ee08f35ad368edd41935794ab0b2ec8b7187d90d
+Homepage: https://www.gnu.org/software/findutils/
+Description: Utilities to find files meeting specified criteria and perform various actions on the files which are found
+
+Package: fontconfig-static
+Architecture: aarch64
+Version: 2.18.3
+Maintainer: @termux
+Installed-Size: 688
+Depends: fontconfig (= 2.18.3)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/fontconfig-static_2.18.3_aarch64.deb
+Size: 135608
+MD5sum: 4a803cade772572f2b536578e5990e3c
+SHA1: 3975dc65e6ae21964e857a67eadd6e400fe911f0
+SHA256: 1e492046748e6509c2b9eaa60a6f650d757013269685706e0eaf37d1aba2afb9
+SHA512: 162d91a7accaff075b3601e5f0edbe191cc7a4be1a32439416511028b40a7890b9b0be6f39b7111c685a1ba9ccf99ba475b9b0961a64d83edbdc15336542897a
+Homepage: https://www.freedesktop.org/wiki/Software/fontconfig/
+Description: Static libraries for fontconfig
+
+Package: fontconfig-utils
+Architecture: aarch64
+Version: 2.18.3
+Maintainer: @termux
+Installed-Size: 136
+Depends: fontconfig (= 2.18.3)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/fontconfig-utils_2.18.3_aarch64.deb
+Size: 14580
+MD5sum: 2bf2ee4f9e1cd059504925f10209ddac
+SHA1: 1645536c92cc3ca8cefdfa3cc182d65de4433710
+SHA256: c6545593b9a048d8a6f1bd3d6c2cb4ea1b50995f48f0fc7977747062585c1d67
+SHA512: d91d72d810039e8b6c4abaaf0aa7c2d8e8c4082733cabc6a8a8ac3810daba4250c8f0d945651eb607115196564e08d85e72876b250982db6548fe9c7a743f5b2
+Homepage: https://www.freedesktop.org/wiki/Software/fontconfig/
+Description: Fontconfig binaries
+
+Package: fontconfig
+Architecture: aarch64
+Version: 2.18.3
+Maintainer: @termux
+Installed-Size: 888
+Depends: freetype, libexpat, ttf-dejavu
+Breaks: fontconfig-dev
+Replaces: fontconfig-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/fontconfig_2.18.3_aarch64.deb
+Size: 140696
+MD5sum: 17b04d3d0c3cca3316f285dd34553600
+SHA1: db6a2990c3f1648cf905b6a924ab37823d0db1e5
+SHA256: 29f2c9e988bc4b3dafba463927311223cd6c8c7982928c4e7e23c73c57b43284
+SHA512: 09dbd101d3be6ef337eb8723915208ba8aa9d75f4a743a3523911cf9af85fc28fffa540a7483a90676fb59b0ba698814e49c21afe60a11a28f56551f98d26b7a
+Homepage: https://www.freedesktop.org/wiki/Software/fontconfig/
+Description: Library for configuring and customizing font access
+
+Package: freetype-static
+Architecture: aarch64
+Version: 2.15.0
+Maintainer: @termux
+Installed-Size: 1004
+Depends: freetype (= 2.15.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/freetype-static_2.15.0_aarch64.deb
+Size: 312400
+MD5sum: 4be76b75c5d90b2933190994ac565b68
+SHA1: aad9e694474eee9e0cce2cc8a3e8cf307b12ced9
+SHA256: d8b5ec574538b2314864221cc371ecb13daf6126a7efab1f9fd4b89fc82a2071
+SHA512: f11990484f89d097f2fa3a6920a0394ab5987019d50e835ce5e0a8c6cc3705bd97371431ce49abfe32d1e26e800ed06351f5aaa236856bc45286f8e95d93f2be
+Homepage: https://www.freetype.org
+Description: Static libraries for freetype
+
+Package: freetype
+Architecture: aarch64
+Version: 2.15.0
+Maintainer: @termux
+Installed-Size: 1728
+Depends: brotli, libbz2, libpng, zlib
+Breaks: freetype-dev
+Replaces: freetype-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/freetype_2.15.0_aarch64.deb
+Size: 421824
+MD5sum: c50051f32c5fa9a6b9c1926b04de25bf
+SHA1: afda766128444dcab7726c08129e23303a4aa348
+SHA256: 1b8c0585a221eb3909af4de7f5dad40b76c5d3605a048d4c55cf63d41b0547b8
+SHA512: c4973932a1076fc4a35c252a4717557516c49923de5e763fed2e983f8faf1c71369c7552cc0763cdf044be4cb75139610375b4cf8e7c9d6184eaff98143ec13b
+Homepage: https://www.freetype.org
+Description: Software font engine capable of producing high-quality output
+
+Package: gawk-static
+Architecture: aarch64
+Version: 5.4.1
+Maintainer: @termux
+Installed-Size: 172
+Depends: gawk (= 5.4.1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gawk-static_5.4.1_aarch64.deb
+Size: 25864
+MD5sum: 6670638fb4c27cc2eb16eb36db487df0
+SHA1: d2d91a0bd6c85cd73c517893ef5e2c4f2f9e125a
+SHA256: 6a263e6b702c935586eac221a9926b31d317d695b5fc1b0c366d5ecad220fde7
+SHA512: d5a8813c69d72edca595484886ad4e23bf6dc2baa95ba94fc98dbe68f7219c20edc188991c698db9d2a0d778a5a4dae66d94c7b157c280600150776f0ad43496
+Homepage: https://www.gnu.org/software/gawk/
+Description: Static libraries for gawk
+
+Package: gawk
+Architecture: aarch64
+Version: 5.4.1
+Essential: yes
+Maintainer: @termux
+Installed-Size: 3848
+Depends: libandroid-support, libgmp, libmpfr, readline
+Breaks: gawk-dev
+Replaces: gawk-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gawk_5.4.1_aarch64.deb
+Size: 929392
+MD5sum: f6bb63246c4884affb2692cd189f907b
+SHA1: 6720ae9990903a372306a4857380fb45fc3ecef9
+SHA256: 077b638f8587671bbb1ffb91846046c5a283ca0421ba212fd876b9d4bf18267f
+SHA512: 2210efa8f1d9775567ce30270034cb6ee35f7b1f1d0df93a149c2db4197cd95f13406047af590fbc35b0e74de0f85dbf4dd10fc769f99a49a30918b7f60b9f25
+Homepage: https://www.gnu.org/software/gawk/
+Description: Programming language designed for text processing
+
+Package: gdbm-static
+Architecture: aarch64
+Version: 1.26-1
+Maintainer: @termux
+Installed-Size: 188
+Depends: gdbm (= 1.26-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gdbm-static_1.26-1_aarch64.deb
+Size: 32020
+MD5sum: 2bf7440ba5581b781f670ee516159f06
+SHA1: ce8557afe0848214519de8c0c2a5442a985553c8
+SHA256: c8f09f8b8dfa6fe8ba4dda038f9a2c4ba8ffb1a691f21d34aa4c65f9b7b6c3ca
+SHA512: a466129ff980b4ab9b2e7b2acdffa29ec6781ec787feece537e3a10a20649f73df4d1ce29326f50aa3b463e70736546247973db5829e67634de4c2e6de5cafc5
+Homepage: https://www.gnu.org.ua/software/gdbm/
+Description: Static libraries for gdbm
+
+Package: gdbm
+Architecture: aarch64
+Version: 1.26-1
+Maintainer: @termux
+Installed-Size: 584
+Depends: readline
+Breaks: gdbm-dev
+Replaces: gdbm-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gdbm_1.26-1_aarch64.deb
+Size: 150048
+MD5sum: 54184aea0a74667b5b8d251cc20ed7cf
+SHA1: a8d87c6372eae0fb632fa85a87f55c6991ee3726
+SHA256: 9f698472983b74d6bbdc1017b1b0225cb9dfabc1077366d590da761e32f63700
+SHA512: 31d7decc9312efeb3d3deee70c5cabe02443797d1acc128eb461e8834a0f280300385d67d060e004e9f5440f800bfa6887c4a27b2422796bc18e78851e11f488
+Homepage: https://www.gnu.org.ua/software/gdbm/
+Description: Library of database functions that use extensible hashing
+
+Package: gnupg
+Architecture: aarch64
+Version: 2.5.24
+Maintainer: @termux
+Installed-Size: 5620
+Depends: libassuan, libbz2, libgcrypt, libgnutls, libgpg-error, libksba, libnpth, libsqlite, readline, pinentry, resolv-conf, zlib
+Suggests: scdaemon
+Conflicts: gnupg2 (<< 2.2.9-1), dirmngr (<< 2.2.17-1)
+Replaces: gnupg2 (<< 2.2.9-1), dirmngr (<< 2.2.17-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gnupg_2.5.24_aarch64.deb
+Size: 1431052
+MD5sum: a7a25aea612dba96dcdcab0d1f25fa38
+SHA1: 77d7ad43d89ed5b444c3c79e172b98940e5b9cd0
+SHA256: 634d6cf00d4a8a222e6c578d44a8e198d2da2bb48d7066e72e20211dd2a06924
+SHA512: ca002f26c9c068adc6fb2ba4d616ded2b1f71903bcb0ae5cdf1188c3c6123de5a4967b74ee59e26b6e497c01d389b99bfc815c7cd4f12d915e87ed2bc2b1c715
+Homepage: https://www.gnupg.org/
+Description: Implementation of the OpenPGP standard for encrypting and signing data and communication
+
+Package: gnutls
+Architecture: aarch64
+Version: 3.8.13-1
+Maintainer: @termux
+Installed-Size: 1156
+Depends: libgnutls (= 3.8.13-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gnutls_3.8.13-1_aarch64.deb
+Size: 185588
+MD5sum: 2dc98b337e53b75d13abbb364fdd4d61
+SHA1: e9b5bb81063a42765028f5cac304baa03cff421c
+SHA256: 37cedefff3112371e17367b79b534b91e37252111e51c72c5c954af9fd7d0d8f
+SHA512: c165aa0465b5fee32f264aac36f85b1218966a244ad8116348d725a8766ba37dd12f032cb4a59ad8a2c0d5f232d58c8f0188ce2e80b8bd3da6b75feaafc16f99
+Homepage: https://www.gnutls.org/
+Description: Commandline utilities for interfacing with the gnutls library
+
+Package: gpgv
+Architecture: aarch64
+Version: 2.5.24
+Maintainer: @termux
+Installed-Size: 528
+Depends: libassuan, libbz2, libgcrypt, libgpg-error, libnpth, zlib
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gpgv_2.5.24_aarch64.deb
+Size: 196592
+MD5sum: 241c91444b731a83ab75f711fcfefffe
+SHA1: 99cbcf8fb8de1b6baf5fd308a95502cc9a99a6e2
+SHA256: f9b204804786f1bb3804adf70563b8b82e2679cddb8e1da38ce017bb504400e4
+SHA512: 6ccbed40d1de03c952eb0da0874cbd1774d3441d4ff7239c2b49c0f8be896162514e5b9680d8b879d01715250dfe664a8c740e4318839724a179ea8e2c3ad0c8
+Homepage: https://www.gnupg.org/
+Description: GNU privacy guard - signature verification tool
+
+Package: grep
+Architecture: aarch64
+Version: 3.12-3
+Essential: yes
+Maintainer: Joshua Kahn <tom@termux.dev>
+Installed-Size: 456
+Depends: libandroid-support, pcre2
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/grep_3.12-3_aarch64.deb
+Size: 128436
+MD5sum: cb994e67db025288e827c940291f6d65
+SHA1: 2d8ef2b60bfc1466791cdc668eb174a448201ee3
+SHA256: 478409c28cf3a0cc54d64f82b8f2e429837a5e574d5ee0db4de5babe52ee72e4
+SHA512: fd3f35511f6cc2e9881df76c5cb4697d946afe3fe04fd6725d2eedaa55da6563c9ace6983a5675d42d3f4b9b7d686facdaa4c803417d8f848564e93ad482ec37
+Homepage: https://www.gnu.org/software/grep/
+Description: Command which searches one or more input files for lines containing a match to a specified pattern
+
+Package: gzip
+Architecture: aarch64
+Version: 1.15
+Essential: yes
+Maintainer: @termux
+Installed-Size: 300
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/gzip_1.15_aarch64.deb
+Size: 75548
+MD5sum: 8202bb652daf7282afd0bca3d81f7067
+SHA1: 76d0bff2f009a6830f43791f43498a1c1696b717
+SHA256: 82294373f30bb8b86bf95d8dff3a6ea7637887b8c77b967edd4c4ec256f7d721
+SHA512: 827ba078ee28e7a7d73ea6f88888c99416dccac10fa640e54e34a285c2c9bbfb2f626c1c54c802a263a5d0559158d67e87519688bdf1301ece9490515ef594ea
+Homepage: https://www.gnu.org/software/gzip/
+Description: Standard GNU file compression utilities
+
+Package: iconv
+Architecture: aarch64
+Version: 1.19.1
+Maintainer: @termux
+Installed-Size: 60
+Depends: libiconv (= 1.19.1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/iconv_1.19.1_aarch64.deb
+Size: 10224
+MD5sum: 8983e7047bbf33c38caf0af3ffc39e9e
+SHA1: 79bd96a2a11bf91c72219a4910c1b6e246b460a1
+SHA256: f463e6537e1d63d7822bddb8a41961392809be3a38d30f7b66f9f72c6a472d02
+SHA512: 0684b542b414dcccdbabbfdb813ad468f671f2b21bc3523aeffd697710128dce670c0d3646eebcb6deec222951019056f93ca62771dc1986d2261665aeeb048d
+Homepage: https://www.gnu.org/software/libiconv/
+Description: Utility converting between different character encodings
+
+Package: inetutils
+Architecture: aarch64
+Version: 2.8-1
+Maintainer: @termux
+Installed-Size: 1136
+Depends: readline
+Suggests: whois
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/inetutils_2.8-1_aarch64.deb
+Size: 239136
+MD5sum: 9e3ab47d7dfb8bdb72d7581f0a5505c8
+SHA1: 7222ef7fa3ba4235cfc68a37bbb4079beab30bf4
+SHA256: 5d28b736c0252b47b2fd71ce4d60c70831e4ee3e6dde61bf8b9e461c7828662f
+SHA512: 93917ea584773a1a0e38544cde94e24cf3d30e3a08fba385114d208e9f15e7a4efb7ff7960acf245517a6a6bcb54ce1ffb998b035eb71449c462f8ec853adc4d
+Homepage: https://www.gnu.org/software/inetutils/
+Description: Collection of common network programs
+
+Package: less
+Architecture: aarch64
+Version: 710
+Essential: yes
+Maintainer: Joshua Kahn <tom@termux.dev>
+Installed-Size: 420
+Depends: ncurses, pcre2
+Replaces: lazyread
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/less_710_aarch64.deb
+Size: 143468
+MD5sum: 51d9c6ce263b4103bf152a633f1aac2c
+SHA1: 8c32e291e7ad8a277972e429419d1eb2038bbdfa
+SHA256: 4c2edb9b43184f453ebcd86cc24adc662be83418e86f51158c47732e5df10971
+SHA512: feac55b23fb73238064c77335d49466e7d4764f402d8901b06b774ee369b359df0965ac6d32b04b3cdc646b99256cb5a7e6a390b274d07ac10fb3efe43efcc24
+Homepage: https://www.greenwoodsoftware.com/less/
+Description: Terminal pager program used to view the contents of a text file one screen at a time
+
+Package: libacl-static
+Architecture: aarch64
+Version: 2.4.0
+Maintainer: @termux
+Installed-Size: 168
+Depends: libacl (= 2.4.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libacl-static_2.4.0_aarch64.deb
+Size: 20236
+MD5sum: ffb6b9cc0d470da29db0264c56d6a4e5
+SHA1: 64d9c39bce6c2c7678fc33ff0f9e08a4faea468e
+SHA256: 2e59bf255d18067fddba306ee4b70bb411e426c0d1720dc177b5f23123203ca5
+SHA512: 3bf349eae10d5f310215a56df17ab95898fd80eaa618684a76f3f16fa635c1e132cc55275c565f32e1740122ebb033f88fe42941ffc4137f4d2d1c747ee7a954
+Homepage: http://savannah.nongnu.org/projects/acl
+Description: Static libraries for libacl
+
+Package: libacl
+Architecture: aarch64
+Version: 2.4.0
+Maintainer: @termux
+Installed-Size: 468
+Depends: attr
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libacl_2.4.0_aarch64.deb
+Size: 123616
+MD5sum: 6df55a53051d591f4d0651dffbb4d318
+SHA1: f578ad74a11f79defb2caa2df9df17f5ab57067b
+SHA256: 75bb0034cca2853eb7fd1932340df3c11db01315d70c9408a53d596bcda79d75
+SHA512: 3062b34382e37c650b63c439cf34a334f7f93a23bfb3f155905bf362e90990bf14370484b88abd04f827b342610a2c15b462cad903700a70ee8ef629a2d5011c
+Homepage: http://savannah.nongnu.org/projects/acl
+Description: Access control list shared library
+
+Package: libandroid-glob-static
+Architecture: aarch64
+Version: 0.6-3
+Maintainer: @termux
+Installed-Size: 40
+Depends: libandroid-glob (= 0.6-3)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-glob-static_0.6-3_aarch64.deb
+Size: 4640
+MD5sum: 25f04c3e0d614d7cc1886b03b19b56c9
+SHA1: 45065e610f9adf8e47cb5d15b707caae6dd9b6e8
+SHA256: 905a528a2461e2e8dd2a8eb7167bbe3491271c1852591687275b21ae89004d7d
+SHA512: dff84b5ba48f4c5a0069284668f6688086c043c937f88fd6e45de7be97425ef80b2c5372a48ed99e77f3d850e391fb7318f78249835b355ffb271fee508d5530
+Homepage: https://man7.org/linux/man-pages/man3/glob.3.html
+Description: Static libraries for libandroid-glob
+
+Package: libandroid-glob
+Architecture: aarch64
+Version: 0.6-3
+Maintainer: @termux
+Installed-Size: 64
+Breaks: libandroid-glob-dev
+Replaces: libandroid-glob-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-glob_0.6-3_aarch64.deb
+Size: 7084
+MD5sum: b31599a53224d929e3ac0e9fa5e3b3d6
+SHA1: 2f9ea2d3693f9ec023f49a066aec729655d09cc9
+SHA256: cc4e94978801af0b3fce8cc0d3c13b318884d3b7c376ef00945262c9062cf40e
+SHA512: 5912983a9007482d1a9cbed7e2c1eba7351b083706ce6cb0d0a1c38a0e0f7a0eddecd3f6178156f572edc70826396643af98a40ec7a79bb72b7278a8d9bb40b2
+Homepage: https://man7.org/linux/man-pages/man3/glob.3.html
+Description: Shared library for the glob(3) system function
+
+Package: libandroid-posix-semaphore-static
+Architecture: aarch64
+Version: 0.1-4
+Maintainer: @termux
+Installed-Size: 36
+Depends: libandroid-posix-semaphore (= 0.1-4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-posix-semaphore-static_0.1-4_aarch64.deb
+Size: 2904
+MD5sum: 2bf6ff80ad2d77edf32104006746c832
+SHA1: 6e50b0727f25106825a2a7a68945cce3e819980f
+SHA256: 1bf00a00145a4147a173a885728f7b9cf7c09c754d332a43913ffbb13aa3458a
+SHA512: 474c11ba2c638cd259d05a52da3b628180a2d01d6d23b61dccd45ae6b6429647a7b1431857dec6f71856abfa8291d386a4ce7becf80a27f8bdf4332e423328d3
+Homepage: https://man7.org/linux/man-pages/man7/sem_overview.7.html
+Description: Static libraries for libandroid-posix-semaphore
+
+Package: libandroid-posix-semaphore
+Architecture: aarch64
+Version: 0.1-4
+Maintainer: @termux
+Installed-Size: 52
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-posix-semaphore_0.1-4_aarch64.deb
+Size: 4204
+MD5sum: eacce222ad0864dce442b6d1e897e9b4
+SHA1: a3b0c285594ebd32fd05137060667650a01e0500
+SHA256: eafdc1ccabf2d159e3321db0a4f6429ce09990d567df89abb4c220eaca4e72e7
+SHA512: d7c2b0ae4497a1cbdd470844f7e7351eee657325637f8ce09e92d8bc925379b8741d91b534132f9ce8e5eb3e7a0d60165ca220fa5fcb20e8e3c4a7035f7435bd
+Homepage: https://man7.org/linux/man-pages/man7/sem_overview.7.html
+Description: Shared library for the posix semaphore system function
+
+Package: libandroid-selinux
+Architecture: aarch64
+Version: 14.0.0.11-1
+Maintainer: @termux
+Installed-Size: 308
+Depends: pcre2
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-selinux_14.0.0.11-1_aarch64.deb
+Size: 59328
+MD5sum: 0c3a8f44c002c8531364308a78575006
+SHA1: bbcd75c1ac3bd0400b45cc403f321a7c4816e613
+SHA256: 31de30c1727268122fc342768643cc90ce9b677c3d5a645e0cd0e71315eab343
+SHA512: 764ac867035ccbc89dd9a7405a24b054c37102469738c8f841985690e8acc384ef3fcc968cf4d4cd0f2ded6b25b92f4a240458e1d86f2111e5f99fe826b91c65
+Homepage: https://selinuxproject.org
+Description: Android fork of libselinux, an SELinux userland library
+
+Package: libandroid-shmem-static
+Architecture: aarch64
+Version: 0.7
+Maintainer: @termux
+Installed-Size: 48
+Depends: libandroid-shmem (= 0.7)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-shmem-static_0.7_aarch64.deb
+Size: 6076
+MD5sum: 09c016405e6d97c7eaf2e89e40367674
+SHA1: 6a0801b5e5737438908d6b163dd5a14ca12df40f
+SHA256: 368e5ff6ce263ba6effb7377d799e042a6b6ebcd0346b519de9ecf69e2a949d0
+SHA512: 5e7af24f980541b26eac4773b826e8d1246ebfa21fa386b9d0baf22413ee2f49be9eebf2b6495cd629c9e89e98c34a6ad20fd513439d8d24f586f3f186de0bec
+Homepage: https://github.com/termux/libandroid-shmem
+Description: Static libraries for libandroid-shmem
+
+Package: libandroid-shmem
+Architecture: aarch64
+Version: 0.7
+Maintainer: @termux
+Installed-Size: 72
+Breaks: libandroid-shmem-dev
+Replaces: libandroid-shmem-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-shmem_0.7_aarch64.deb
+Size: 7284
+MD5sum: 569b80a3e10aa89b6f03998d057cd9f2
+SHA1: bce2a019f647e89d84fc3c6d1441305bd7ce8d6a
+SHA256: facc6dae865d23328bbaea5bbf803b1b3ddc31a26633aafa382c2467a814caea
+SHA512: 42fc9e8f9e1f51edd83c0e21a158255dcfb1e434e7daf7937fb14463ced3b5d3bbb9df0800dd318ee1ec679f141336102ee84b142589dc6cdd6ae7421dcf62dd
+Homepage: https://github.com/termux/libandroid-shmem
+Description: System V shared memory emulation on Android using ashmem
+
+Package: libandroid-support-static
+Architecture: aarch64
+Version: 29-1
+Maintainer: @termux
+Installed-Size: 72
+Depends: libandroid-support (= 29-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-support-static_29-1_aarch64.deb
+Size: 8652
+MD5sum: ac130d1020e891f7032021dacefc76a6
+SHA1: ad140058ffd5e68d073af848b30b53767e772030
+SHA256: 33949f10ca9a442b117bd2cc04bbbb03907daaa404a2493807291b453dff84e9
+SHA512: 2abf8c9174012c789507b3074f8f0b50b1ff20348bea9b70ed49c4a9f97f31709c8da73a80a2d184cb40f767221511de77e936b37378c15b32160cabc713362a
+Homepage: https://github.com/termux/libandroid-support
+Description: Static libraries for libandroid-support
+
+Package: libandroid-support
+Architecture: aarch64
+Version: 29-1
+Essential: yes
+Maintainer: @termux
+Installed-Size: 76
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-support_29-1_aarch64.deb
+Size: 11008
+MD5sum: a3f82961ee7661cbc61fef5685346b1e
+SHA1: c2ec2c57847c7b74585e9b6555bea54162eff3a1
+SHA256: d3a28e5aa4568854dfbc7e86ab4c01097cbef50bcb7939ad36016d2fb364f877
+SHA512: 9b7dbea61de26fa595894f123c724c1df8b55b8f3f898e4c29b2d24129bc17e80d9e8d836517a9b585d4823f5f4f0a560da2e20d0a6c7381190f72e252cb932a
+Homepage: https://github.com/termux/libandroid-support
+Description: Library extending the Android C library (Bionic) for additional multibyte, locale and math support
+
+Package: libandroid-utimes-static
+Architecture: aarch64
+Version: 0.4
+Maintainer: @termux
+Installed-Size: 32
+Depends: libandroid-utimes (= 0.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-utimes-static_0.4_aarch64.deb
+Size: 1704
+MD5sum: afb5fdc8d506444efbbfa211a5f81ff3
+SHA1: dde13036a5031b76c1fe37cb9db53635b2962cd1
+SHA256: 42879af18aca92184d6277738ff436d92873439c6656aa9011be843e52cdb048
+SHA512: ee1c39ecea991242049b3077c48f7c5f60de7b17e7f0d0d9fab45191ac98e45548995d28b995b3b9fe932001914df96ede714314db39de5428b1c66d3021ab63
+Homepage: https://github.com/termux/libandroid-utimes
+Description: Static libraries for libandroid-utimes
+
+Package: libandroid-utimes
+Architecture: aarch64
+Version: 0.4
+Maintainer: @termux
+Installed-Size: 52
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libandroid-utimes_0.4_aarch64.deb
+Size: 3188
+MD5sum: 0239f39e0e5e87813915a73fa05b02e6
+SHA1: cd55a2b70e0b56b54aa873a9d6b7e39a67e0474e
+SHA256: e9c1ef683d623338d2634a27f939d4e73696e64f32674c9fd01a7aa3dac1c04b
+SHA512: 3201f37a20dda3d480735321a419572bab7d4c6688c23a9f30f45ec10997af7ba94553965c6c50c3ee7b210c8a1f44b08ed9e06405634160c65d7351a0fdc0c9
+Homepage: https://github.com/termux/libandroid-utimes
+Description: futimes, futimesat and lutimes from bionic
+
+Package: libassuan-static
+Architecture: aarch64
+Version: 3.0.2-1
+Maintainer: @termux
+Installed-Size: 180
+Depends: libassuan (= 3.0.2-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libassuan-static_3.0.2-1_aarch64.deb
+Size: 33496
+MD5sum: 64d6f79b7cef1976cb85a25c220a557d
+SHA1: 7f39f39afd79e44311dbf07b315ce691c5c19df5
+SHA256: d094fcdae81a4da34762e3142b3a212fc572e43497e2ccd93892c32d80c4e173
+SHA512: 57f2d16d2e7061753c0d113d392d556d6772a034e1afcb50ea7cd7ec6d01b3e0ed8530450be88c6814502aff02aa5b089b3f22606a7727f0136b6c1edd5d27e4
+Homepage: https://www.gnupg.org/related_software/libassuan/
+Description: Static libraries for libassuan
+
+Package: libassuan
+Architecture: aarch64
+Version: 3.0.2-1
+Maintainer: @termux
+Installed-Size: 332
+Depends: libgpg-error
+Breaks: gnupg (<< 2.4.5-3), gpgv (<< 2.4.5-3), gpgme (<< 1.23.2-3), pinentry (<< 1.3.1-1), pinentry-gtk (<< 1.3.1), profanity (<< 0.14.0-3)
+Replaces: libassuan-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libassuan_3.0.2-1_aarch64.deb
+Size: 73908
+MD5sum: a0be89a3a3ccb7ed0fab738bc11f0d1e
+SHA1: 7ad16ac14d7e9114bfe730d5990a5ef7e1f19c28
+SHA256: 3abf06e475045b5a365ecb5f57aee6312068f325309e7bd2313bad40ccd8748d
+SHA512: c57e218a01e0b575519cd716d91f38e4d174a8869803b44d2397795f43117b921ef00b1d22eb4421daf3a697f88cf4189ec0c7cc0992bf3b8cd23d6dc5b6fbbf
+Homepage: https://www.gnupg.org/related_software/libassuan/
+Description: Library implementing the Assuan IPC protocol used between most newer GnuPG components
+
+Package: libblkid
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 412
+Depends: libandroid-posix-semaphore
+Breaks: util-linux (<< 2.38.1-1)
+Replaces: util-linux (<< 2.38.1-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libblkid_2.42.4_aarch64.deb
+Size: 128848
+MD5sum: 10b8709d9d75ffabcb13c698152dc6cb
+SHA1: 2c075371193c9f8727d9073b8e9e3d87edcc7277
+SHA256: 884892ce4055f321a102bae0928c3a1777aa90c8b64150b08e9f049f72fbbcdb
+SHA512: d9bb2c2fd8b83b185e387dd6fa2a18c4ebf2b018d42fcc730ef5e65977343f11c77e360d6e6c4decb1e4518ed6f3ccee9f0860a8c1729ec9862e306b949efe6a
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Block device identification library
+
+Package: libbz2
+Architecture: aarch64
+Version: 1.0.8-8
+Essential: yes
+Maintainer: @termux
+Installed-Size: 108
+Breaks: libbz2-dev
+Replaces: libbz2-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libbz2_1.0.8-8_aarch64.deb
+Size: 26160
+MD5sum: 22e126c2a6f6338b8bf606c6fc7154ba
+SHA1: 989e4b3f5f74ccfd99d5d03aefdd977fc91855a6
+SHA256: a59ace2b0a6652f817183524add0ed057611fb8f905d4406c75b6eb221945bd8
+SHA512: 49c48caccaa12ff2d9fdf52ceaebe54c03df635fe00f4dc387203bfa8d71f2173a20ac8949a7e479b3798c4167e9d8576617bd5001fe7110b820584c960ede41
+Homepage: http://www.bzip.org/
+Description: BZ2 format compression library
+
+Package: libc++
+Architecture: aarch64
+Version: 30
+Essential: yes
+Maintainer: @termux
+Installed-Size: 1432
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libc++_30_aarch64.deb
+Size: 341716
+MD5sum: 87c5fbfbe35ba38460a5625ddb0dd9da
+SHA1: 7c7f0694645e4fa705c12345e773c137e78b3ce3
+SHA256: 7700b9240039e426e04b0c630e95c7a457641b17e8b455c260df2829f5fa41ca
+SHA512: 9be16c695a8033a2e0481b201fb4a7f9c084edc8ea2ee2407abcbe1d5d2050e9776a9c86f155c00bbea811a97fc17fa80d3dc392d48452ebec49e0aa102b5e74
+Homepage: https://libcxx.llvm.org/
+Description: C++ Standard Library
+
+Package: libcap-ng-static
+Architecture: aarch64
+Version: 2:0.9.6
+Maintainer: @termux
+Installed-Size: 72
+Depends: libcap-ng (= 2:0.9.6)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libcap-ng-static_2.0.9.6_aarch64.deb
+Size: 9932
+MD5sum: 9a080c74d0bb3e57d79584f918eb2099
+SHA1: 29c0b6ef5918c0c49e29ec20b7228ed84880538c
+SHA256: c9635f8b42fe7263ae63ed6275a51068c4d04cb899069af77011f85c9a337019
+SHA512: 7e460c49373925249902109ecc7e3f266ba222e7e97be857b4a1eeedcc62dc6c2218f675179b05dd93cb4c8c485b9fcc01158fe653b8dc9f7bd37eaaa5b3c8d4
+Homepage: https://people.redhat.com/sgrubb/libcap-ng/
+Description: Static libraries for libcap-ng
+
+Package: libcap-ng
+Architecture: aarch64
+Version: 2:0.9.6
+Maintainer: @termux
+Installed-Size: 316
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libcap-ng_2.0.9.6_aarch64.deb
+Size: 57764
+MD5sum: d54d4856b699f7e05e5680b3fe151722
+SHA1: d9cdac9e95af4baca8d76fe42cb4f66549034864
+SHA256: e28b37f4077a739b62062a3e8ba944f7962e43c7b468e64671411a4ed70d622a
+SHA512: 54219bb5013b3a4d384d7a2637bdc88a431044b12fe7295fb44e62ad901ab79ad085ad9c569f133b18551378cbd2ba3b516266ead01b572c4b527c80fdf1227c
+Homepage: https://people.redhat.com/sgrubb/libcap-ng/
+Description: Library making programming with POSIX capabilities easier than traditional libcap
+
+Package: libcrypt
+Architecture: aarch64
+Version: 0.2-6
+Maintainer: @termux
+Installed-Size: 72
+Depends: openssl
+Breaks: libcrypt-dev
+Replaces: libcrypt-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libcrypt_0.2-6_aarch64.deb
+Size: 8876
+MD5sum: 21324c433072de3f1e4f0064321bf1ae
+SHA1: 8d68ab1c5c3e248ea474b8b47169098f8ff012a1
+SHA256: e5bdd26d04479614af8544e4579a4b0210231054b17ec8d0bfe9920eadaea452
+SHA512: e8d5f041c36b55f554fe2f56ac474a4746007078cf2754a39440a8eab4cbe33346b240ad1b2061d76a3d8831c8755aa2117117a809c20b8184aaba6de7006341
+Homepage: http://michael.dipperstein.com/crypt/
+Description: A crypt(3) implementation
+
+Package: libcurl-static
+Architecture: aarch64
+Version: 8.23.0
+Maintainer: @termux
+Installed-Size: 2092
+Depends: libcurl (= 8.23.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libcurl-static_8.23.0_aarch64.deb
+Size: 435372
+MD5sum: a1f5190aadc91d68657202b5c5978c60
+SHA1: d991e2a5b3294b3f4b4ded159af778e516e58e4a
+SHA256: bb7fa931e4351bac0625f20f5c4b11569316133a91097ead751f42a66fd4c1ac
+SHA512: d750c6b271281487f4973d681e4834c0707e445621df879118746ac8ad59ce32dcacf3bf60d30e7d671d0e8ca5c4e11700f1bb7a2c2ba4d1c17055fc3134f2da
+Homepage: https://curl.se/
+Description: Static libraries for libcurl
+
+Package: libcurl
+Architecture: aarch64
+Version: 8.23.0
+Essential: yes
+Maintainer: @termux
+Installed-Size: 3560
+Depends: libnghttp2, libnghttp3, libngtcp2, libssh2, openssl (>= 1:3.2.1-1), zlib
+Conflicts: apt (<< 1.4.8-8)
+Breaks: libcurl-dev
+Replaces: libcurl-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libcurl_8.23.0_aarch64.deb
+Size: 1044524
+MD5sum: e081d82c6dcf89b805a86f39ef0f4d69
+SHA1: 867bcc173c6467b89760265e3a72e51a751a45b7
+SHA256: 9f93cd891601b9487a5c791f50a5aa14e83b2e2966724592ce93450ff5e93a3d
+SHA512: c080c4b3cd8aa16d5edfcd28572f4261df1b940a86abd557d975d24c0c738bdc13d82848018325a0ca1c94c233fa35a4147bc22a260a74aab4a1c2f8c0e1f6f7
+Homepage: https://curl.se/
+Description: Easy-to-use client-side URL transfer library
+
+Package: libdb-static
+Architecture: aarch64
+Version: 18.1.40-6
+Maintainer: @termux
+Installed-Size: 9460
+Depends: libdb (= 18.1.40-6)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libdb-static_18.1.40-6_aarch64.deb
+Size: 482872
+MD5sum: a4a77ca9710d592b5a81895357ead707
+SHA1: a6dad263edd16ea57a2462e4e3b975b783904d57
+SHA256: d100a92cff982babb634416d5bb4aff12a1b8a686c8872e313b20d9c6c172699
+SHA512: 9cd4ba08ae7d414e3bcde3a6614c4cbdf021a6ace1fd341fa75da14289bd206fddbec8a9f63fa31e0b4ec48bd94dbf814bd137c9cc8a2262f237d9867e33103c
+Homepage: https://www.oracle.com/database/berkeley-db
+Description: Static libraries for libdb
+
+Package: libdb
+Architecture: aarch64
+Version: 18.1.40-6
+Maintainer: @termux
+Installed-Size: 2296
+Depends: libc++
+Breaks: libdb-dev
+Replaces: libdb-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libdb_18.1.40-6_aarch64.deb
+Size: 498444
+MD5sum: 274d9cc2bf7fdf60fd29f83db1fc0342
+SHA1: 8eeaa42274fd659202844d8818691e5ced475046
+SHA256: 8b9c7c2cdc7e359d28f014fad5682f62d788c0eae9b76ffa866f7d4cb23a1f55
+SHA512: 2ad26208e2198e1311ecafa136b88506ce8ae33a7e5f181f7aa5c5345f5e21e97949b2288afeb01ceb9d1d414b012c31988e82135c08d736b2895b45b8358db7
+Homepage: https://www.oracle.com/database/berkeley-db
+Description: The Berkeley DB embedded database system (library)
+
+Package: libevent
+Architecture: aarch64
+Version: 2.1.13
+Maintainer: @termux
+Installed-Size: 1168
+Breaks: libevent-dev
+Replaces: libevent-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libevent_2.1.13_aarch64.deb
+Size: 203184
+MD5sum: 9b4b7f8ebcbe47355ea7a205de3c84ce
+SHA1: a7573e6e822a1d36dc555c5ac794d7ade242d3c4
+SHA256: e63b5d08143fca779ada31623d273f9c0506086f5a4fb6c616b24cb901eb848f
+SHA512: 03e4fafcb0eb94106e47016c913de5bd009c8f83aab9481228af6928e50a1a6950e342074b6f692e332923128ee549015b8a46148f1a18878fcac289352ec1b8
+Homepage: https://libevent.org/
+Description: Library that provides asynchronous event notification
+
+Package: libexpat-static
+Architecture: aarch64
+Version: 2.10.0
+Maintainer: @termux
+Installed-Size: 268
+Depends: libexpat (= 2.10.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libexpat-static_2.10.0_aarch64.deb
+Size: 62392
+MD5sum: 757dc33116daae1dfa930d46475a64ba
+SHA1: 2994803e10342d45752ddfc0dbc087903e9d6e01
+SHA256: 8118cf9f76a76ab36376fa02be15e4ea93b78a5e2ddacf3687c38a97f4f9db0c
+SHA512: b80723746ac0bba1f4bbb4930d593b2282090edda4cee7eb50c22878a585a5cf195a5504796791e3483783bc37350046f0a8b6a55b21c5fad01e0b0e5333a8aa
+Homepage: https://libexpat.github.io/
+Description: Static libraries for libexpat
+
+Package: libexpat
+Architecture: aarch64
+Version: 2.10.0
+Maintainer: @termux
+Installed-Size: 424
+Breaks: libexpat-dev
+Replaces: libexpat-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libexpat_2.10.0_aarch64.deb
+Size: 102296
+MD5sum: e4111736895864e3399d573d3e80b459
+SHA1: 214381b9387092604d222a84cb2ffd3570ef9a5e
+SHA256: beaa01a624a284ef360d054ebf1d2a3652d594de737defc3742bd8794cbb4987
+SHA512: bbf03a34120baf78cb9ea8c9721ab68f550bbabde88b06851bb05964992fbeb45c73dfba3877e7111fffd9cedee7a4c350363cd27217bdb258541d93d0bf5b63
+Homepage: https://libexpat.github.io/
+Description: XML parsing C library
+
+Package: libfdisk
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 508
+Depends: libblkid, libuuid
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libfdisk_2.42.4_aarch64.deb
+Size: 160168
+MD5sum: 943cd439acd63bd1cdf42e89b00d4a10
+SHA1: 74e36ed5258558be4bad74ddf7b19cfefe5f4799
+SHA256: 84f8629312d7e4310ab7dae587615a2f4d5c2af862bf11321f4854e65d2d16fa
+SHA512: a0a8e68fa1a1a89a03e92bc0072c069364b53897d0d972110e74ef1999aeaef3c44b85b10944d5ccf46c089b6c957a884cd10367e3d96c25e550c067ecc16374
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Library for manipulating disk partition tables
+
+Package: libffi-static
+Architecture: aarch64
+Version: 3.8.0
+Maintainer: @termux
+Installed-Size: 144
+Depends: libffi (= 3.8.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libffi-static_3.8.0_aarch64.deb
+Size: 19588
+MD5sum: d75f27ec40d34089ec9557c1ce7333aa
+SHA1: e91e6619fc84da21cf826b0b46424b7c8613cdce
+SHA256: 5db18b1aac26bb71b9790fcdf238c369c369d43992dbfe941c9dbb57e911fa61
+SHA512: 4308cf42d1bc20674df88dc8b9a1240a9e933be769d92523636bac45cf842476b965d8294bfe5898062817044a959d58d7c9ac158e1e34a600f83234b9ce6fc7
+Homepage: https://sourceware.org/libffi/
+Description: Static libraries for libffi
+
+Package: libffi
+Architecture: aarch64
+Version: 3.8.0
+Maintainer: @termux
+Installed-Size: 240
+Breaks: libffi-dev
+Replaces: libffi-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libffi_3.8.0_aarch64.deb
+Size: 37684
+MD5sum: f34e4b1bf5ea893ce4c909fb9951e8f7
+SHA1: 02e0a7fae2194eaf2af88305ec7c219837668929
+SHA256: 830f33c3d459e01bd16378a226dc1b3f624eca57bf4c94b9bc0631ce85945aa0
+SHA512: dffca1277b33f063d8d3eb139cf177b41bf4ab36848663d88607067cf7dcec8bfa2e58d4cee5eae8188aa19bb4547ebfa0995b46680ecd478dc64cfd565f899c
+Homepage: https://sourceware.org/libffi/
+Description: Library providing a portable, high level programming interface to various calling conventions
+
+Package: libgcrypt-static
+Architecture: aarch64
+Version: 1.12.4
+Maintainer: @termux
+Installed-Size: 1888
+Depends: libgcrypt (= 1.12.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgcrypt-static_1.12.4_aarch64.deb
+Size: 483872
+MD5sum: f62f604e27c62848ab7c203807acbe1a
+SHA1: 0b8db4edfc39b093a52313e855cfa73de1563279
+SHA256: 69d0b22cf53141441d65dfa4dfddbe88bcc8adb71ca53f3a4edf6674fc18216d
+SHA512: 0a781cc11ca31a3af2ae9a93b1a5841a4c613bf241368558a563d93c63ac336ba175e358b0c967dfa07777f3d7bb5f3a719046fbb91f21957dc18687a18f8b5e
+Homepage: https://www.gnu.org/software/libgcrypt/
+Description: Static libraries for libgcrypt
+
+Package: libgcrypt
+Architecture: aarch64
+Version: 1.12.4
+Maintainer: @termux
+Installed-Size: 1688
+Depends: libgpg-error
+Breaks: libgcrypt-dev
+Replaces: libgcrypt-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgcrypt_1.12.4_aarch64.deb
+Size: 513600
+MD5sum: e60d1d38b2e3d3c395d0b8d3f1329028
+SHA1: 8c340787726d53ef0d5b2f0dca753c5018ddf992
+SHA256: e41700879b1b629919d7bb17f0f2ec887baab93afcd2438692dda142d68e75ab
+SHA512: 74ea73798f91ab2baa8ffdf26d8ce8b3a80847b48f4021c996629cf092a70b992be62b33af20afc21b21ab2c29e54351e6912dc2dd04d302088a7a99b98cd167
+Homepage: https://www.gnu.org/software/libgcrypt/
+Description: General purpose cryptographic library based on the code from GnuPG
+
+Package: libgmp-static
+Architecture: aarch64
+Version: 6.3.0-2
+Maintainer: @termux
+Installed-Size: 1276
+Depends: libgmp (= 6.3.0-2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgmp-static_6.3.0-2_aarch64.deb
+Size: 226560
+MD5sum: f35db6d9680e86a2846875104e5810b8
+SHA1: 228a749210d319da19dee6e27a34d8ebc404052f
+SHA256: 3f40866d8586e1db1ba9c2dd6d44ddf211a7ca15b3a3fe9b51093f8e538f38af
+SHA512: 2125c78152701420516c3076457506356030fc361352f965abbea6a43b4a9932e8692289dca146e0e11864bebb161a247325564fcd09cb90ee0f1a6dca722fc7
+Homepage: https://gmplib.org/
+Description: Static libraries for libgmp
+
+Package: libgmp
+Architecture: aarch64
+Version: 6.3.0-2
+Maintainer: @termux
+Installed-Size: 1240
+Depends: libc++
+Breaks: libgmp-dev
+Replaces: libgmp-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgmp_6.3.0-2_aarch64.deb
+Size: 328276
+MD5sum: 510f37b094438a04d43741d5df9eba5e
+SHA1: de3590b81fd060dd45c54592b27fa549c59f6d4a
+SHA256: b896115007f20b6b77cb3dbe24a958447f1d0bac6d36d582b3ff6ffb68057ed7
+SHA512: 69a8697765be7aaa10a115f0921fc701b51aff0f282212594f757631fe2c7d3a7ad3f4dcd9921fbfd3c32e3d3e63262a715555f1113f1f1cc02b11946eccbfb7
+Homepage: https://gmplib.org/
+Description: Library for arbitrary precision arithmetic
+
+Package: libgnutls-static
+Architecture: aarch64
+Version: 3.8.13-1
+Maintainer: @termux
+Installed-Size: 4128
+Depends: libgnutls (= 3.8.13-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgnutls-static_3.8.13-1_aarch64.deb
+Size: 839476
+MD5sum: 857e76d2f4a77a1b7bb856c69d5d06b5
+SHA1: ec9cf9ce90fb28df06514e58389f706d0296ebfb
+SHA256: 6812b4c0527af891ad6890928859a060d5aa02a63b0e84bc3d5c08c081e5c9d8
+SHA512: 0896541e39fe0b9f442a2c54dc0c637bdf515d96b8bfe34e8ded2d6d30630aa371d8a5e7f6e1afb3cdb6b95456d2e227a0805a23bc9675b6b20f03ae6da5f536
+Homepage: https://www.gnutls.org/
+Description: Static libraries for libgnutls
+
+Package: libgnutls
+Architecture: aarch64
+Version: 3.8.13-1
+Maintainer: @termux
+Installed-Size: 2664
+Depends: libc++, libgmp, libnettle, ca-certificates, libidn2, libtasn1, libunbound, libunistring, p11-kit, zlib
+Breaks: libgnutls-dev
+Replaces: libgnutls-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgnutls_3.8.13-1_aarch64.deb
+Size: 778220
+MD5sum: 157233e504b86de04df8ae93ef56a1d1
+SHA1: e4d280b2a144fa7aea9c54953bc08b8fa94da9cb
+SHA256: f101578f6a5c4c23354649cda5c84264c4e3470f457afeca6fe361c4ddb14693
+SHA512: 906e57a5423402bc034268983269d0553b62832d428207bee744580930d830aca130f3e1fd28318d81a28c2a6368ccf2838012141d531ad4c676d55ed39443d0
+Homepage: https://www.gnutls.org/
+Description: Secure communications library implementing the SSL, TLS and DTLS protocols and technologies around them
+
+Package: libgpg-error-static
+Architecture: aarch64
+Version: 1.61
+Maintainer: @termux
+Installed-Size: 304
+Depends: libgpg-error (= 1.61)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgpg-error-static_1.61_aarch64.deb
+Size: 65928
+MD5sum: c2e1be47a56777912470ea9084cc7d7d
+SHA1: cecefeeffe59637aed18065378c240435496ca15
+SHA256: d533e7e9271c10448b1d0376598d43960d11714275d7206c9086146036595a83
+SHA512: 18e5e519f9e8873091cf115cde735cbb56400ad874b4feaa41463ce76f16197b59d4caeda7e5b239f21444d371db83d82a764b3d2b83825695595823d61f7f49
+Homepage: https://www.gnupg.org/related_software/libgpg-error/
+Description: Static libraries for libgpg-error
+
+Package: libgpg-error
+Architecture: aarch64
+Version: 1.61
+Maintainer: @termux
+Installed-Size: 604
+Breaks: libgpg-error-dev
+Replaces: libgpg-error-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libgpg-error_1.61_aarch64.deb
+Size: 121548
+MD5sum: 9d62db7fc79227e7b6d3b0300895a8fe
+SHA1: 5c54a395c10dbeb611e97b3fb6360d2c8def8207
+SHA256: c9890adc060805f73f7d2103f88199e0d52324d8716b1aa75791625bb5d92f4c
+SHA512: 5991cab41b459420943a7d0dbf50a27eda12d87d1d191edfe7c2ec1addfb755ba5007ea674c5a71ead21bdf7cb758ccf5ac889ad9a8728fa246907f9e98f110e
+Homepage: https://www.gnupg.org/related_software/libgpg-error/
+Description: Small library that defines common error values for all GnuPG components
+
+Package: libiconv-static
+Architecture: aarch64
+Version: 1.19.1
+Maintainer: @termux
+Installed-Size: 1228
+Depends: libiconv (= 1.19.1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libiconv-static_1.19.1_aarch64.deb
+Size: 558000
+MD5sum: c85d0cabbd424c40b1940fa5ec326a23
+SHA1: 149cf46960953201623dbdad96dfeaa5ddb9f9c4
+SHA256: 5f8bac27dc98f04fe782bb6b27511a1ac2164d97bf3ac19ca89a1e5d53732611
+SHA512: 2becabd574fc6c343c3762ba90e369a6cacc3daeefb7300cbe3b5455cae1c08d5c5cc73e7088f05f891b30bb7ce82ccc03069b4ab8234340d5657e18e5670ebc
+Homepage: https://www.gnu.org/software/libiconv/
+Description: Static libraries for libiconv
+
+Package: libiconv
+Architecture: aarch64
+Version: 1.19.1
+Maintainer: @termux
+Installed-Size: 1220
+Breaks: libandroid-support (<= 24), libiconv-dev, libandroid-support-dev
+Replaces: libandroid-support (<= 24), libiconv-dev, libandroid-support-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libiconv_1.19.1_aarch64.deb
+Size: 562432
+MD5sum: edeaf8fc80b0adbac14283168b8386f8
+SHA1: 9afbc8a850074041923c9c004df0033378c6a0be
+SHA256: 2b1d983a10ad3c194e299500344b73dc3fa8b55d3bb9fb25ef4b674f8a7f9033
+SHA512: 4d0227ef70ddb399ddd9e4cf9fd778610766eeea426dee8522d44faf6c6d1f463cd55d0e37ab221a6b06564c633d015081ff27ffe948e05028197aa995847308
+Homepage: https://www.gnu.org/software/libiconv/
+Description: An implementation of iconv()
+
+Package: libidn2-static
+Architecture: aarch64
+Version: 2.3.8-1
+Maintainer: @termux
+Installed-Size: 296
+Depends: libidn2 (= 2.3.8-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libidn2-static_2.3.8-1_aarch64.deb
+Size: 73032
+MD5sum: ec49769335a663c3d321edbe0afb9ee1
+SHA1: 827d1dcb11e6d4e664e2c9c76742130c7475a997
+SHA256: c7e1db16d55e6ad36336ea162aa498fbe419f655ee37857260210f407eb18326
+SHA512: 073fd63c090860a352e474851bfb6dc5567bc0a31a2cdf43b649fc7956c42abc821ef0e088207570599edaad72d0455116a36ec0c976ae27aff0e1138104905a
+Homepage: https://www.gnu.org/software/libidn/#libidn2
+Description: Static libraries for libidn2
+
+Package: libidn2
+Architecture: aarch64
+Version: 2.3.8-1
+Maintainer: @termux
+Installed-Size: 428
+Depends: libandroid-support, libiconv, libunistring
+Breaks: libidn2-dev
+Replaces: libidn2-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libidn2_2.3.8-1_aarch64.deb
+Size: 104716
+MD5sum: 5fc865191502d6c0b32106cb5ad695eb
+SHA1: cb32d49afccc63d8c2d22744fbb233bdfcc51bbc
+SHA256: c95c6d40415bdce54f58cbcfa661b15fc7f5678482d8fa4458ce74836a418b0e
+SHA512: 2583edc804e50ffeb857e4d1f272a58791a7d99ef833d080a017ee1d1ab5dc650ef46b63083b352419871317c40ade064bdd319af5849a8470460403526f8622
+Homepage: https://www.gnu.org/software/libidn/#libidn2
+Description: Free software implementation of IDNA2008, Punycode and TR46
+
+Package: libksba-static
+Architecture: aarch64
+Version: 1.8.1
+Maintainer: @termux
+Installed-Size: 424
+Depends: libksba (= 1.8.1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libksba-static_1.8.1_aarch64.deb
+Size: 92708
+MD5sum: de272c67142066b17ff6b5cfd8ed4e6e
+SHA1: 48b52c2cf64b25a09d4ae6b722ce1c7e7b8f0701
+SHA256: de2c64977f4fd3402e68b16a79587b77c0f560d71e0d5ed21a81caae32c166b1
+SHA512: 915ba7a65c1521c4ef8ee47968ea6ad778597cc8f6575c6ae57ff79afb316d32d989c20b78f340b0f389422fade1661e9397ea79350f8d6829cb9584a2b61b85
+Homepage: https://gnupg.org/related_software/libksba/
+Description: Static libraries for libksba
+
+Package: libksba
+Architecture: aarch64
+Version: 1.8.1
+Maintainer: @termux
+Installed-Size: 408
+Depends: libgpg-error
+Breaks: libksba-dev
+Replaces: libksba-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libksba_1.8.1_aarch64.deb
+Size: 107136
+MD5sum: 7548ae6d27150e6cba135ff94da731ce
+SHA1: 6fee0bfe99b81019ff53365b8c7dbbcca22d3a8e
+SHA256: ff91eeab99a10e5ca61153033f4037dffe335716d2720be09864244537254ba3
+SHA512: fdd8bf1ed5eb70c196e8999f0529adf05f8773ff604d7c6d5f038bf2018c4e0e02cb67bfc760dceb72c3cc9b26123a48ed71728264d2c378f160a09bc7e9fbd4
+Homepage: https://gnupg.org/related_software/libksba/
+Description: Library for using X.509 certificates and CMS (Cryptographic Message Syntax) easily accessible
+
+Package: liblz4
+Architecture: aarch64
+Version: 1.11.1
+Maintainer: @termux
+Installed-Size: 372
+Breaks: liblz4-dev
+Replaces: liblz4-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/liblz4_1.11.1_aarch64.deb
+Size: 93896
+MD5sum: cecf1b0cd7a81c1f29e4d3622cbe854c
+SHA1: 75bb43b92327515bbcaeeb515db74e973f7dc609
+SHA256: ed096f4ea12b0556d3dd3736a1b1b3fcc61ec1261dd19f14c41706b0b1a17480
+SHA512: 000fd13dc94e0d619885aff3bc7c0f1f536c35005cb99ebbb4c553248892071247797496daada55dd837b3b08a8735685f12862789e71762d3fd999fd62a5457
+Homepage: https://lz4.github.io/lz4/
+Description: Fast LZ compression algorithm library
+
+Package: liblzma-static
+Architecture: aarch64
+Version: 5.8.4
+Maintainer: @termux
+Installed-Size: 360
+Depends: liblzma (= 5.8.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/liblzma-static_5.8.4_aarch64.deb
+Size: 89856
+MD5sum: 4312bf418e9e6c52b203387159ff0b04
+SHA1: 0cbbfdb9c75013150fa2631822079dc7a2973428
+SHA256: e1b3bee4e5a87535384f5c91406c976592097eb1179056b91b758761c06fd19a
+SHA512: 00912b09d4fd09ddbb2c238817dc0bdee5f46b6afb13d9d40132ccc4f3d6099a716ea7c8dad6178229367c379d973684df487b21109406b5015e454c377fe29b
+Homepage: https://tukaani.org/xz/
+Description: Static libraries for liblzma
+
+Package: liblzma
+Architecture: aarch64
+Version: 5.8.4
+Essential: yes
+Maintainer: @termux
+Installed-Size: 872
+Breaks: liblzma-dev
+Replaces: liblzma-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/liblzma_5.8.4_aarch64.deb
+Size: 194784
+MD5sum: 98e1f2bbd5e54d2beb494b3b888c09e6
+SHA1: 09b21acc9bdef36817b2d44a98538ff439bc6df5
+SHA256: c54206549ec0d4947c99ad0f06c31a17aa0eee13fb82a560e2b69475d002ac60
+SHA512: 73c09d4f3d3f5553dbe0321743e3f40871185d7828e1e42733439b4f017bc58d765a4fac85c3079ed6dd8c6d1dc9527af5d2abc776136fb759933d8c3c72f7a4
+Homepage: https://tukaani.org/xz/
+Description: XZ-format compression library
+
+Package: libmagic-static
+Architecture: aarch64
+Version: 5.48-3
+Maintainer: @termux
+Installed-Size: 284
+Depends: libmagic (= 5.48-3)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmagic-static_5.48-3_aarch64.deb
+Size: 69756
+MD5sum: 14000cf32188519dec640693f3511d75
+SHA1: cc0bccd560c14123e0d5c4b5aa6ed408133a3fd7
+SHA256: 6b9db6b3a5b701ae1c95a160f4e7773f369c7cfa4be413139dd3b826ec9edaea
+SHA512: d8b65da8e526db480a633c6cc4774928fb313ca375a3d89e99f59011808462cc5d1708a11854af6d32687db2fc629b42dc40d6ca4042e02b7b99741d2c8a952d
+Homepage: https://darwinsys.com/file/
+Description: Static libraries for libmagic
+
+Package: libmagic
+Architecture: aarch64
+Version: 5.48-3
+Maintainer: @termux
+Installed-Size: 10780
+Depends: zlib
+Breaks: file (<< 5.48-2)
+Replaces: file (<< 5.48-2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmagic_5.48-3_aarch64.deb
+Size: 396812
+MD5sum: 7701171df59748635634e39395a10f85
+SHA1: 3ae7624f488ec486c86fb32a653577b0a32dd8b7
+SHA256: 32ebbb836368af20916c49c1b55ff7fa078f70a3343c1388b40db2fa577d2521
+SHA512: 4ed2d549802b895459e31be6eed873816bad60b16025edd2e64f4244b5b27232668a67f6a07951ef3abf61e2de4e7a4f903aa55f3d45710c13bb8b3f73fc6f4e
+Homepage: https://darwinsys.com/file/
+Description: File type identification library
+
+Package: libmd-static
+Architecture: aarch64
+Version: 1.3.0
+Maintainer: @termux
+Installed-Size: 128
+Depends: libmd (= 1.3.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmd-static_1.3.0_aarch64.deb
+Size: 22772
+MD5sum: 3439c337caedddff581f72e3b46c0291
+SHA1: f117b76bc20da46225acf09599c1ea5d9c77af36
+SHA256: 7f68ea4d25dc9ecfa0650a841bf17650a3fb73ed7eb407d8e054a8a74d8e8284
+SHA512: 4ea97e2cd475253394f4abbe4c97c94490fd4e36fa76f664b0e12f935cb1a39ba3b463322b10002c9367a3df17f7e9c9f1ffc98beda13369d9a49d7046c75876
+Homepage: https://www.hadrons.org/software/libmd/
+Description: Static libraries for libmd
+
+Package: libmd
+Architecture: aarch64
+Version: 1.3.0
+Maintainer: @termux
+Installed-Size: 220
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmd_1.3.0_aarch64.deb
+Size: 50764
+MD5sum: 44f43228dcfd77a2f64a79a78ec119a7
+SHA1: 17ccda84b04be90d3ccbddb2ff5e28d871e56d99
+SHA256: 6d3dca320fe8482d6baf3129f5658424ebfc99f992ab8fa70c4267285b416bad
+SHA512: ff4101f28980c887b3ffe27a2c63453b60c62b2906ccb8fcff3f972439faa6d183c3d9867746afbdf5a8b6ebd248e1ed51975d2fae91535f7b802c8bc73ef075
+Homepage: https://www.hadrons.org/software/libmd/
+Description: Message Digest functions from BSD systems
+
+Package: libmount
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 504
+Depends: libblkid, libsmartcols
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmount_2.42.4_aarch64.deb
+Size: 158908
+MD5sum: 7e887825579bcebed8b9e9a9e75f5d7d
+SHA1: d459b1419a0683f5de5aac5aed37279da2ee7da2
+SHA256: 1543fd91f4d67cd19c8580c4a1ddbcda757b8a619a96b758e4bfe8e801e189c9
+SHA512: d0e7abaf02bc776aeee58b3c84afe46b2b6f205cf7718c313fd6adcd6d201d64a15a596dc7353e4cc4c4291e3e9a641ca2cd8e9c047a76b1227a9817c79d2247
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Library for (un)mounting filesystems
+
+Package: libmpfr-static
+Architecture: aarch64
+Version: 4.2.2
+Maintainer: @termux
+Installed-Size: 1120
+Depends: libmpfr (= 4.2.2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmpfr-static_4.2.2_aarch64.deb
+Size: 208228
+MD5sum: ee9f485529bc98d419e3a2abf7be0ccd
+SHA1: 63f18409b576c4091322c0288640f9381586d39f
+SHA256: e7c89e145490e6b7ede83934044a0df913344d3953638a93398215a27c31c313
+SHA512: 2fb2885373da8dda6b10128a5a44b60e2bfdfb3673170c80733379eaa5935b3b946673fe5f75f54f5f1a125152e6c9047cceb4b43de9cc3298d2b6bdb07a7ce3
+Homepage: https://www.mpfr.org/
+Description: Static libraries for libmpfr
+
+Package: libmpfr
+Architecture: aarch64
+Version: 4.2.2
+Maintainer: @termux
+Installed-Size: 1004
+Depends: libgmp
+Breaks: libmpfr-dev
+Replaces: libmpfr-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libmpfr_4.2.2_aarch64.deb
+Size: 273252
+MD5sum: f390afc8c9337ebfd2be4e31b87789a4
+SHA1: 49e9f09a0a8e8b5343f1d20131b48ef7b33057a4
+SHA256: bc63dd496371c5df4aacde1563fbde6c83241763226dce4fdea6576a331428b0
+SHA512: 6b830efe00a451961b38a498d24cb4e405c933759f93d257ac8dd3d653bd72cb8e80014dfbefbd8dd7b0c372cc1d047576897571c73317668b72b078c66b7568
+Homepage: https://www.mpfr.org/
+Description: C library for multiple-precision floating-point computations with correct rounding
+
+Package: libnettle-static
+Architecture: aarch64
+Version: 4.0+really3.10.2
+Maintainer: @termux
+Installed-Size: 3832
+Depends: libnettle (= 4.0+really3.10.2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnettle-static_4.0+really3.10.2_aarch64.deb
+Size: 683592
+MD5sum: 5be1a0bc704171dcfe5f1524b0b30e7a
+SHA1: 212f97f74af2a8678ade86909e20792d4c26fbf8
+SHA256: 2d3391e23b6548184df38729048bd07f6a1ffc278a5e92fffb7b4a81d42315d8
+SHA512: 914e9591679ed797538badc66e9f8b534d5cc92aef7eb2cdb6dd8d00ed9e0cc1826914c38872f0f0993b195e9eb6097b966fbd38e56667e4ee8c2a52a500e26d
+Homepage: https://www.lysator.liu.se/~nisse/nettle/
+Description: Static libraries for libnettle
+
+Package: libnettle
+Architecture: aarch64
+Version: 4.0+really3.10.2
+Maintainer: @termux
+Installed-Size: 1420
+Depends: libgmp
+Breaks: libnettle-dev
+Replaces: libnettle-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnettle_4.0+really3.10.2_aarch64.deb
+Size: 406340
+MD5sum: d753318801a23021d4141a08e890885a
+SHA1: 2af1ccd17f4783f4c52d6ba6c7e81b1560a1cd18
+SHA256: 025cd137539715bc531c7ee8ede42a0593c00d061e79da9d9419b3a4d9940c2b
+SHA512: 87685b4d9e4ca5afc5ced65277787e7883ee33a8bb886dcd29191ca3d7b496918ba96251e1c9b688e6cd5078f5c6347e200749904536744e75a91a8f8ebc4f54
+Homepage: https://www.lysator.liu.se/~nisse/nettle/
+Description: Cryptographic library that is designed to fit easily in more or less any context
+
+Package: libnghttp2-static
+Architecture: aarch64
+Version: 1.71.0
+Maintainer: @termux
+Installed-Size: 324
+Depends: libnghttp2 (= 1.71.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnghttp2-static_1.71.0_aarch64.deb
+Size: 64652
+MD5sum: 79fa11f3f561c9d6bb5d6e37ece50c4d
+SHA1: 25b34170a310be46d324fce859f10070b0fdd547
+SHA256: fb0ba1c108104721c971b4baeb7989604a0941dd7277c65e2ac1e11cec8247c8
+SHA512: 94ba3c52d986886ffb5a7e62f195fb7a98859c30d5227d79d78fb0212d646e370bfefd424c1cc9a93df58966279212870d7c730f5351107678a0ba49da8e2e4d
+Homepage: https://nghttp2.org/
+Description: Static libraries for libnghttp2
+
+Package: libnghttp2
+Architecture: aarch64
+Version: 1.71.0
+Maintainer: @termux
+Installed-Size: 520
+Breaks: libnghttp2-dev
+Replaces: libnghttp2-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnghttp2_1.71.0_aarch64.deb
+Size: 96360
+MD5sum: 133fed7db2a389c59965776cca85c02f
+SHA1: 3857ed5dc7789865f9e992e474efda3da7998943
+SHA256: 0e7f7ad3e911343a44576a0d9b7ffbeab9bdbb70fed41df1db1ac2fe16928427
+SHA512: 660dd05a2f5f299fa7157d0ba524e990fe240d82e083128e11146869dd4736828b47ce9c004a71af15e632178e8296c8bcb69ff507f5e3e5d7e483e3a461535f
+Homepage: https://nghttp2.org/
+Description: nghttp HTTP 2.0 library
+
+Package: libnghttp3-static
+Architecture: aarch64
+Version: 1.19.0
+Maintainer: @termux
+Installed-Size: 336
+Depends: libnghttp3 (= 1.19.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnghttp3-static_1.19.0_aarch64.deb
+Size: 64272
+MD5sum: 79408d431920c503e52a33e043de5c74
+SHA1: 53394f489fc8779b3b224caba62e9fde2c1d5c09
+SHA256: 7a2145325b0e6a0114303f3af56a7c0fdd7a4e82c3bbe782677a59549b6225a6
+SHA512: 20ce2acae7f620aecbb65bebdba475360e2be70b39e0eb57389390425b7d26c4c83aae15f6848c10fc0067ae1b536f9eef33295be231d42762ea145f24264dc1
+Homepage: https://nghttp2.org/nghttp3/
+Description: Static libraries for libnghttp3
+
+Package: libnghttp3
+Architecture: aarch64
+Version: 1.19.0
+Essential: yes
+Maintainer: @termux
+Installed-Size: 348
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnghttp3_1.19.0_aarch64.deb
+Size: 69812
+MD5sum: d3d932437be983403fc915968d65bdb7
+SHA1: ba123680ff8a1646e47278572a33118d150bbd3f
+SHA256: c675f964ea20938db6f7453256da782498738a696b9aec131879a0d9d426c590
+SHA512: 6cb4c19de07450c0c062fd7a3e0534224b5153b85d5c8a4a85e1a9f90cbc14336499c8ce78b057c89e1e4ad91f479f8106fe55880055bdfaa30f691b6ee74ad9
+Homepage: https://nghttp2.org/nghttp3/
+Description: HTTP/3 library written in C
+
+Package: libngtcp2-static
+Architecture: aarch64
+Version: 1.26.0
+Maintainer: @termux
+Installed-Size: 852
+Depends: libngtcp2 (= 1.26.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libngtcp2-static_1.26.0_aarch64.deb
+Size: 155000
+MD5sum: d59cedabe5b9fe2890e8a633cc00fdeb
+SHA1: 32fd0bc9f5127adf57b25a815614bd1c09ab5531
+SHA256: 06f286f96877670fdf5a0f8906e3f3e284a085607a3911275fca213b90f433f3
+SHA512: 734869e0326ca79bfcf675192cf4982f1baf045ed06e6fe90b06b343886ded81f01aff14f4c7518e3001351a4a9e2e91b0e9820a331a18e8c39a2122028260c8
+Homepage: https://github.com/ngtcp2/ngtcp2
+Description: Static libraries for libngtcp2
+
+Package: libngtcp2
+Architecture: aarch64
+Version: 1.26.0
+Maintainer: @termux
+Installed-Size: 796
+Depends: openssl
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libngtcp2_1.26.0_aarch64.deb
+Size: 175092
+MD5sum: 469ba80e6426e3b5fffb476464c2fdc4
+SHA1: a9b2bfc7a34014b13e7534caf8c70db44a54fde0
+SHA256: a9d245b3a2052a98096700d2773a7d2096d5244133923de7fdf8f7cf0b3f513e
+SHA512: 97429678cb7471df09e7a328ce15fc270afc57c370d612180f3e076340160cf97e4b0bbd14e11bf052a68d56d9c80168c21984a60e6f42e4a1453c72550c420f
+Homepage: https://github.com/ngtcp2/ngtcp2
+Description: Implementation of IETF QUIC protocol
+
+Package: libnpth-static
+Architecture: aarch64
+Version: 1.8
+Maintainer: @termux
+Installed-Size: 52
+Depends: libnpth (= 1.8)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnpth-static_1.8_aarch64.deb
+Size: 5048
+MD5sum: 31edcb864d159fec1f034faaf0d00ad0
+SHA1: 067063b1f843fd92b4f6453c503322569a8d0b19
+SHA256: bd91bd7792d8b2ef518fd5db49ae195fa6c556ca96ea73ebe12f986b83d8cf78
+SHA512: 5fe45733a4f21989c96f30ccdec875efff432d6207afce869ba56c62aedb3bd47c436c37ed4f91108505369e1063d6d5bcf20fd356f9bba56446035ac956079b
+Homepage: https://www.gnupg.org/related_software/npth/
+Description: Static libraries for libnpth
+
+Package: libnpth
+Architecture: aarch64
+Version: 1.8
+Maintainer: @termux
+Installed-Size: 96
+Breaks: libnpth-dev
+Replaces: libnpth-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libnpth_1.8_aarch64.deb
+Size: 11344
+MD5sum: 0b61757f4a0c3b78cb4782d904df4fd2
+SHA1: 30b32fe41d7054aa3798cce646002341ab0da189
+SHA256: 7c6c2934f4cfb015ec3a2b4ccd208f30a91043f835003a6a69dddc00bcc8f667
+SHA512: 9e35eda5b728ec75a36d3e03b17088801bf4b519557a3ef900f2330517c439462ea47fc24503abbf06924a8c5767b098529076904db387c6bb9b14cc34b4314b
+Homepage: https://www.gnupg.org/related_software/npth/
+Description: New GNU Portable Threads Library
+
+Package: libpng-static
+Architecture: aarch64
+Version: 1.6.59
+Maintainer: @termux
+Installed-Size: 336
+Depends: libpng (= 1.6.59)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libpng-static_1.6.59_aarch64.deb
+Size: 87120
+MD5sum: 5a351fcbbba80f9dceb57ded7afc3cfb
+SHA1: 0c15088d0616b1bc3b93dc3b763d00533598e022
+SHA256: f979984fd53af67bdc2f45473525c1edd1c4d59988d975bc6aa80f4d5dd96672
+SHA512: 40c7955b11d6837f0ff4804d960aaff0e0229378b670ad44ed4c5b7c2ae58ec3ff3bbabf91a586f168ffe83fc62c1e2d8207b30eae611b707f1408165423ab55
+Homepage: http://www.libpng.org/pub/png/libpng.html
+Description: Static libraries for libpng
+
+Package: libpng
+Architecture: aarch64
+Version: 1.6.59
+Maintainer: @termux
+Installed-Size: 524
+Depends: zlib
+Breaks: libpng-dev
+Replaces: libpng-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libpng_1.6.59_aarch64.deb
+Size: 195908
+MD5sum: 2e4f9c2ede6c21cba8b20ac65aca3f67
+SHA1: 58555656ba73fe23bcc5a2733ad9b738b27473a5
+SHA256: 78f1632255384944af5b96374138c929857a5a3a24182510e6c217b2a7f85ac2
+SHA512: de02300a884af40def3a536dddc90ea1804fce87264a91f6ff949735e655ab01c28d759072b2c3ae0ad22c7dfc328fcebe9cf7c6fcb1e9f136229a1221438ec6
+Homepage: http://www.libpng.org/pub/png/libpng.html
+Description: Official PNG reference library
+
+Package: libsmartcols
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 336
+Depends: libandroid-posix-semaphore
+Breaks: util-linux (<< 2.38.1-1)
+Replaces: util-linux (<< 2.38.1-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libsmartcols_2.42.4_aarch64.deb
+Size: 103808
+MD5sum: d881c0ecd53e977fec34429ee9e97b0c
+SHA1: 3a6939d612f480e85143fc9155c854dfac41960c
+SHA256: 075f2e42fc8037c95c6719af9070747dbebce4346bd458e0e294bec13da83d1a
+SHA512: 8518aeaf5cd26d4f8967154e78e0800561b154b9637670f772187cee68a37822526bf34eb2d1f87ca6bbd66e6d8865a99c4100e4c8fd0ce5aa946c49c08da541
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Library for smart adaptive formatting of tabular data
+
+Package: libsqlite-static
+Architecture: aarch64
+Version: 3.54.1-1
+Maintainer: @termux
+Installed-Size: 1784
+Depends: libsqlite (= 3.54.1-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libsqlite-static_3.54.1-1_aarch64.deb
+Size: 581768
+MD5sum: aac5f90a5ea51d240a7917279cc6bb3c
+SHA1: 03d44a54b804e4633edbc481585d2221b5ba1095
+SHA256: fb1c1b1221fa4f7a10af4f0fc4859f3f8b8d32a9f73ce96470f67b3b0dc2a23a
+SHA512: 48b0db9b169137a0325a7f85e81d98ee75c53cbe1325d17382baec3e99139d7bf63e0e1639581557de19086916b7c4cb64e44cc3b3b271733a47683897700c54
+Homepage: https://www.sqlite.org
+Description: Static libraries for libsqlite
+
+Package: libsqlite-tcl
+Architecture: aarch64
+Version: 3.54.1-1
+Maintainer: @termux
+Installed-Size: 1300
+Depends: tcl, libsqlite (= 3.54.1-1)
+Breaks: sqlcipher (<< 4.4.2-1), tcl (<< 8.6.10-4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libsqlite-tcl_3.54.1-1_aarch64.deb
+Size: 558596
+MD5sum: 21b66b4b4cec872801f65008db8e9614
+SHA1: a9d6298647273ab26e47159bac3f6ac0d9f75913
+SHA256: 266ff2f2ed60269e993841e3064d9553d7e0a5028777309cd490ba945c056fd6
+SHA512: c2f2dfbbcaf8a721683bfa5fb2aa45bd8cca0bc177261183415feb9ce1cc7a848a132ecc7c8c59131fc415a83a57b1dd1cba00d061a62885e96cd5a4edfbd5e7
+Homepage: https://www.sqlite.org
+Description: tcl bindings for SQLite
+
+Package: libsqlite
+Architecture: aarch64
+Version: 3.54.1-1
+Maintainer: @termux
+Installed-Size: 3236
+Depends: zlib
+Breaks: libsqlite-dev
+Replaces: libsqlite-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libsqlite_3.54.1-1_aarch64.deb
+Size: 768456
+MD5sum: 0ed51843f460dc83dfe4a762ec12fb24
+SHA1: 8b1782e00632786eddf5c5b915c9291490f504df
+SHA256: 04d4b98ea70f11c9c2e02ee69b9e22c063f56e2fac997631a3fea137fa1dbeb2
+SHA512: b16e453155e6c4d205b3b02721e2263f6d1117477885a2fd4050ae489f93f47afb792a0ce6d45d0acd5c93f68699ea74d7f89a2eb0ddaedd67487c8edc1ef39e
+Homepage: https://www.sqlite.org
+Description: Library implementing a self-contained and transactional SQL database engine
+
+Package: libssh2-static
+Architecture: aarch64
+Version: 1.11.1-2
+Maintainer: @termux
+Installed-Size: 488
+Depends: libssh2 (= 1.11.1-2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libssh2-static_1.11.1-2_aarch64.deb
+Size: 111768
+MD5sum: 9983dc3f479974c0012960fc60e287e1
+SHA1: da66e8e4d211ba9db08d053d25b3d3d9b47d2023
+SHA256: 1c13b83190bf28e5e5153640e884b28b913e090ba289f1fca88c4e8bf05142b8
+SHA512: 0f9082012fe3e00f31a417a175744f87938289113cbf34fbf358e1a7182921881741c6db2db1ffa5c341622d4a2219c7e6961806c5e6b99222a91e4b0b11eabf
+Homepage: https://www.libssh2.org
+Description: Static libraries for libssh2
+
+Package: libssh2
+Architecture: aarch64
+Version: 1.11.1-2
+Maintainer: @termux
+Installed-Size: 1156
+Depends: openssl, zlib
+Breaks: libssh2-dev
+Replaces: libssh2-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libssh2_1.11.1-2_aarch64.deb
+Size: 219944
+MD5sum: c7bcb2997cca7e6ec8d4a1d7925c3684
+SHA1: 612fa4feb6c2c4ba948840a30314b4bbf1c7f550
+SHA256: 42f37c3da2e11d63ba44dd9fd4a11d66becc04cd23370be9d5883095865d16ce
+SHA512: f200f9290272f13fa46d1a868be4f880d14766ad0bd60cefd36de253009a85d91b9890e7e3fcd868de0f782689b68eb51fda589debdfc9e8f87d7a542c6c61b8
+Homepage: https://www.libssh2.org
+Description: Client-side library implementing the SSH2 protocol
+
+Package: libtalloc-static
+Architecture: aarch64
+Version: 2.5.0
+Maintainer: @termux
+Installed-Size: 108
+Depends: libtalloc (= 2.5.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libtalloc-static_2.5.0_aarch64.deb
+Size: 11560
+MD5sum: e1d4004269b97528ad458ca5594dbfe5
+SHA1: a753fab7a7131e68e35e3695676f837378286215
+SHA256: 4316d112d11db2085508c8a8ca2b1a97ca0ce7a4f87597e41a62fa70b28b39fa
+SHA512: 3d3e0dd64b560a6e448b1676fe65db53b8a7ca09b6075f9cf7a8e1c5412e7b46fc0f8a75244139be2d3e83d1b2a2beb3965ad50a542ae462dbe279ca6f9e3bc6
+Homepage: https://talloc.samba.org/talloc/doc/html/index.html
+Description: Static libraries for libtalloc
+
+Package: libtalloc
+Architecture: aarch64
+Version: 2.5.0
+Maintainer: @termux
+Installed-Size: 172
+Breaks: libtalloc-dev
+Replaces: libtalloc-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libtalloc_2.5.0_aarch64.deb
+Size: 34092
+MD5sum: ede9486ac76a6d8cd2ab52efc456fb88
+SHA1: 16b5ca14be61f2e143e39d8f096ea12e605f85c3
+SHA256: 3e85b556f59147130bc99c766dbd0fb1cc0e399906a6709aab88a2ada87a06ea
+SHA512: 3329b96e96573db98465068897bc1c5a932a34559c9bf6d98162a409e88d3a28c0cf69c5fb3f1f385609f73d39491018a067de22ee6c316d28b86d1e8cf8df6b
+Homepage: https://talloc.samba.org/talloc/doc/html/index.html
+Description: Hierarchical, reference counted memory pool system with destructors
+
+Package: libtasn1-static
+Architecture: aarch64
+Version: 4.21.0
+Maintainer: @termux
+Installed-Size: 148
+Depends: libtasn1 (= 4.21.0)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libtasn1-static_4.21.0_aarch64.deb
+Size: 32472
+MD5sum: fdc6c1a45298e812d0d20f4a6abcf345
+SHA1: c619cefe7bd198bb9c444fcb5c0eb536aed122e8
+SHA256: 048962afec92ec98cb70b15fe08bd530f49542e101a9c55b96f2e37192a40a50
+SHA512: dfedc137131b70fe887300e724bc7937ab2c90b877f614cfe281b88ab33434217fe692238ada0ae35afa1589e08724eb0f97bb6669799888db556d85c7330efd
+Homepage: https://www.gnu.org/software/libtasn1/
+Description: Static libraries for libtasn1
+
+Package: libtasn1
+Architecture: aarch64
+Version: 4.21.0
+Maintainer: @termux
+Installed-Size: 472
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libtasn1_4.21.0_aarch64.deb
+Size: 101472
+MD5sum: 74ac8e73dee0336fa137b4200da023f5
+SHA1: 1a867399700748936b1ea4dcbaa358da2a66f474
+SHA256: 4e18e19cc3df2fccaa0ba1a96115185c2e77dfca0339ad361af565630426e4d1
+SHA512: 648059b2014510d4504b8ffdc1b656c175df049a5a32bdc240bfe62c697c1de11037ca7635dfe48f8ed03a658e057199ff217b2bf92e0aecbf7edccd4afd788a
+Homepage: https://www.gnu.org/software/libtasn1/
+Description: This is GNU Libtasn1, a small ASN.1 library
+
+Package: libtirpc-static
+Architecture: aarch64
+Version: 1.3.8
+Maintainer: @termux
+Installed-Size: 384
+Depends: libtirpc (= 1.3.8)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libtirpc-static_1.3.8_aarch64.deb
+Size: 69580
+MD5sum: 558d041876e61680b91b65d0ff13c72c
+SHA1: 48baa65c5e0968d06de26345f7851105d87b241d
+SHA256: ad529aa4b9f786fe9ce527939892590da076950cc9ff93c845d6ad8941f38280
+SHA512: dcb9397f6f7ca20a2933b2f57e2d9f12f830cb787b424a57dcc255dedb2120140122322bfd67c848e7a30519e5275b89e33d742d0ac18425e4f630d43d978bb8
+Homepage: http://git.linux-nfs.org/?p=steved/libtirpc.git
+Description: Static libraries for libtirpc
+
+Package: libtirpc
+Architecture: aarch64
+Version: 1.3.8
+Maintainer: @termux
+Installed-Size: 548
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libtirpc_1.3.8_aarch64.deb
+Size: 124092
+MD5sum: 3f4167fc3cf9961b0e5c7fb3dc0e936b
+SHA1: e2230b09bb79c532bda8d2be9f5628c9da7fc4c2
+SHA256: db5caf260f53f6582ed595ca8acee739f12a69c2861b1b7787096c18c1891b9e
+SHA512: 3a34f385b5f8477c7799af34644e9961e05768f51dbee950e5d17b5d21c5453ffd6f70f21dfb23aa75b4ae94767f5d9c994904d44f18171a25c85994fb8e68d8
+Homepage: http://git.linux-nfs.org/?p=steved/libtirpc.git
+Description: Transport Independent RPC library
+
+Package: libunbound-static
+Architecture: aarch64
+Version: 1.26.2
+Maintainer: @termux
+Installed-Size: 2104
+Depends: libunbound (= 1.26.2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libunbound-static_1.26.2_aarch64.deb
+Size: 467256
+MD5sum: da249e32788e7edd8c5fa143874270ab
+SHA1: 00707215990116e74675e00945c8037bb2ce9b5e
+SHA256: e8df014637049e4aec887df034805de81f7e2d950fa51ced3e425c5e5b6e13ee
+SHA512: 387931b5d214f133efde3087eb4095ec5feb8c4427ddfeaccdae0f726b340b7582320fd797abf1477a45d515b41ecd20aab382ee5675cf7cc661cf6fd93f283e
+Homepage: https://unbound.net/
+Description: Static libraries for libunbound
+
+Package: libunbound
+Architecture: aarch64
+Version: 1.26.2
+Maintainer: @termux
+Installed-Size: 1264
+Depends: libevent, libnghttp2, libngtcp2, openssl, resolv-conf
+Breaks: unbound (<< 1.17.1-1)
+Replaces: unbound (<< 1.17.1-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libunbound_1.26.2_aarch64.deb
+Size: 388212
+MD5sum: 4dbba80d07c6a9acd05a42acc6bebdf7
+SHA1: 2ff34600b18106604091289a663fb03d6dce1de8
+SHA256: 5d41cdb55dc8526ca7b6016894f3fcf5d2bc124cf81df5d64259c9656c622246
+SHA512: 582baa431beda9539c0bf3ee3e0c3c8525ab4154342c6ac93b13b2a9f814d8cfd8626e8be1e078e2609678633fd5d5048f9f6248c4406fe417f6228bb9cda6f2
+Homepage: https://unbound.net/
+Description: A validating, recursive, caching DNS resolver
+
+Package: libunistring-static
+Architecture: aarch64
+Version: 1.5
+Maintainer: @termux
+Installed-Size: 3076
+Depends: libunistring (= 1.5)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libunistring-static_1.5_aarch64.deb
+Size: 491792
+MD5sum: 1651eddaaa52a2b38fcaecfa9e493602
+SHA1: dc8c557e4275f801341b2d2508e9e078990eb046
+SHA256: 5ea88ac8df43d8af0e2d80250f2ffffed41a2fcd2a27064fa9ba47deafb18dbb
+SHA512: 00871f6d6609ad518009a621253c17ab58fdd795fc5d94be4e1f3f2aa7220cc8ea8c3790a98ce80bd6959be47c1c4ef35ba0375676e33f8aed4bc8a41bbf9d66
+Homepage: https://www.gnu.org/software/libunistring/
+Description: Static libraries for libunistring
+
+Package: libunistring
+Architecture: aarch64
+Version: 1.5
+Maintainer: @termux
+Installed-Size: 3320
+Depends: libandroid-support, libiconv
+Breaks: libunistring-dev
+Replaces: libunistring-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libunistring_1.5_aarch64.deb
+Size: 560384
+MD5sum: 34a5220876d63d44b2ca753c90d53bf9
+SHA1: 100db1e25a1bb0d22575414f4f5bbbb98b0079a4
+SHA256: ae22b53baafeff52cb8f57fb37a2100765ce1ea7bfabac4d2d982abdd4c2c02b
+SHA512: 16bffbaafe1426faa57fc0f7d822b2957f38af49595a302244af4e20f25e51f9b49b16fb68391beb63cf3f645fcda3791b86c2ca76ac941248ba52722a1aea36
+Homepage: https://www.gnu.org/software/libunistring/
+Description: Library providing functions for manipulating Unicode strings
+
+Package: libusb-static
+Architecture: aarch64
+Version: 1.0.30
+Maintainer: @termux
+Installed-Size: 236
+Depends: libusb (= 1.0.30)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libusb-static_1.0.30_aarch64.deb
+Size: 48084
+MD5sum: e400db4cceedecd733c5ed72c261f4a6
+SHA1: 4f6de5cfce31a0a63ef94eef594d15477c947f1f
+SHA256: b4e82579ea0d893b3d54f6ae4e8494cbe99dc677dd6c96b72b9e10043cff807f
+SHA512: 8e1189f8a47b17c98c2a21d3c94ee9ee03b3f7172eda9c93f08c24f2c889fce5ffab31b01f81eb9cc58c99c750c71d911f4821b936b2dce274c2dec8cbf558f1
+Homepage: https://libusb.info/
+Description: Static libraries for libusb
+
+Package: libusb
+Architecture: aarch64
+Version: 1.0.30
+Maintainer: @termux
+Installed-Size: 256
+Breaks: libusb-dev
+Replaces: libusb-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libusb_1.0.30_aarch64.deb
+Size: 59892
+MD5sum: 3949dade8af56a6b04ed0bd09f2b927f
+SHA1: b23c396ed5d3399634f519a3c81f6e8d48fc8b2b
+SHA256: 6ddaaa86cbf713156cba5cdfabcc19f6a5dc8449f183600d52282dd9b36494c3
+SHA512: 3096fb615f48756f376360d258f252400433bc0a0f126e5cf20c24ecb275055f67000a49ade94c5e1fd1633aa0a100f62fa1fa5dc6ac621390c4d262871291da
+Homepage: https://libusb.info/
+Description: A C library that provides generic access to USB devices
+
+Package: libuuid
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 84
+Depends: libandroid-posix-semaphore
+Breaks: libuuid-dev
+Replaces: libuuid-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libuuid_2.42.4_aarch64.deb
+Size: 15524
+MD5sum: aa9edc0b20ec54c9601294d5ef37f2d1
+SHA1: c38a839f3d376f57e83f523a6e2a9b95e2dae290
+SHA256: 1ed47bd4d08780ce9b01bc45cc634dfabee29ff4ac93789372001b6a12777b15
+SHA512: ff0a29494fbe94c2bba1ffdf079540851dd37ac7e6a07906609c6a10ce05086d5d1dcaca304b1b85fa72da371ef1b6951e5c54d75f45aee8458da380dd232aab
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Library for handling universally unique identifiers
+
+Package: libx11-static
+Architecture: aarch64
+Version: 1.8.14
+Maintainer: @termux
+Installed-Size: 2136
+Depends: libx11 (= 1.8.14)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libx11-static_1.8.14_aarch64.deb
+Size: 568048
+MD5sum: 235b8e4530387fe0168e110deab1246e
+SHA1: 351970dd08205dd3bfee39d39ccce30c58ebed3a
+SHA256: 8fd9f361516e0e146139ca4eaedbb9dabaf4432b2b20a240e2cd381dc3e1b614
+SHA512: eff021189a533306cad4f1522f5743ba2e072a54dbbbf76d181338d6c6d4c3c42d5a7d4c30a0960f588221988ab20ade240a98d5fecd657c5177264aead7c5da
+Homepage: https://xorg.freedesktop.org/
+Description: Static libraries for libx11
+
+Package: libx11
+Architecture: aarch64
+Version: 1.8.14
+Maintainer: @termux
+Installed-Size: 13704
+Depends: libandroid-support, libxcb, xorgproto
+Recommends: xorg-xauth
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libx11_1.8.14_aarch64.deb
+Size: 1909824
+MD5sum: 5969207a4a2df40c9262e5918d7f6693
+SHA1: 7a4c3f7d0aa217a7d1141fb11788b79371955ca2
+SHA256: 288d0d58d9dd590da275ebcaf653cb81b37265ddd2bfd460a468b98e401f5f67
+SHA512: 1b81c804f0687d3641a8641b9f4bb0557657cc1522f1a5e7c56b231297d224bde4cf07b13ed56836723337ceb6e5353548bba075b625d7eb441afc324050ad73
+Homepage: https://xorg.freedesktop.org/
+Description: X11 client-side library
+
+Package: libxau
+Architecture: aarch64
+Version: 1.0.12-2
+Maintainer: @termux
+Installed-Size: 128
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxau_1.0.12-2_aarch64.deb
+Size: 9216
+MD5sum: 30c4d174713d81520717054b403ba3af
+SHA1: efeff86c888da271ab1bae2927dbfb350208c008
+SHA256: 249265636f60ccd8c88e42f861dc8f33c38dde58650f4cd145ab8a9537641b9d
+SHA512: 7c0b95210e5a93d6f774d438c73d6463050e25c418618c0473d70aa3d169e8ceb98ead44d44b89593a974d820e63dc57dd4811606469e2460620c46d7c743e8e
+Homepage: https://xorg.freedesktop.org/
+Description: X11 authorisation library
+
+Package: libxcb-static
+Architecture: aarch64
+Version: 1.17.0-1
+Maintainer: @termux
+Installed-Size: 1340
+Depends: libxcb (= 1.17.0-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxcb-static_1.17.0-1_aarch64.deb
+Size: 161676
+MD5sum: 69cba820970350d8a29559ec41d58020
+SHA1: e0d04743787520cafd92c79c5c9ae4fe8240ba8b
+SHA256: 8f16a0e80ad93ac3f095bbd67690f23e5dbaf5dbdbffbd2f5a9c9055dd666a08
+SHA512: 6e404750df8cd48fc025e6a0dcee139fb80e54ebf2121a24e17f07ef2c39aae12d9f78552542301e310834225382030b4fdff5768e12f9d22544322f2e86b6cd
+Homepage: https://xcb.freedesktop.org/
+Description: Static libraries for libxcb
+
+Package: libxcb
+Architecture: aarch64
+Version: 1.17.0-1
+Maintainer: @termux
+Installed-Size: 12768
+Depends: libxau, libxdmcp
+Recommends: xorg-xauth
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxcb_1.17.0-1_aarch64.deb
+Size: 924924
+MD5sum: ddf4a14223f88ee0c1527d2e186e484b
+SHA1: 3ddbc1ea3efb69aa75c90013135c1c55f6d65bc0
+SHA256: 653c8c8822639b8fecb1e4aaff8b3abb4cb76712c60029c9d42dfa3371922516
+SHA512: 23939c812d09eef99bd72b4e071a6981cbec91f5e44c4b8c8a1557b5792e0ac4a145c420608d5394a517be9690f01798a52cb08986183c36838bd9a01f4da4c8
+Homepage: https://xcb.freedesktop.org/
+Description: X11 client-side library
+
+Package: libxdmcp-static
+Architecture: aarch64
+Version: 1.1.5-2
+Maintainer: @termux
+Installed-Size: 60
+Depends: libxdmcp (= 1.1.5-2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxdmcp-static_1.1.5-2_aarch64.deb
+Size: 7960
+MD5sum: 49a9adf56bbc789f0419f6c962e17321
+SHA1: 623c905d7bb24f23f029271467b30c40e8a78750
+SHA256: 8a6f37a016db75e60cdcce2367f29ac3f8373a2bc1b31aac7a493e9aa783b47c
+SHA512: f2c9bbbb269772e2e71af4258bda3a03453c8d67daa2f5155d395bee82fb9a731772d4329c0fc39ad4559f6ab07e2d611193711f7d17393d8888729b8c2d1dbe
+Homepage: https://xorg.freedesktop.org/
+Description: Static libraries for libxdmcp
+
+Package: libxdmcp
+Architecture: aarch64
+Version: 1.1.5-2
+Maintainer: @termux
+Installed-Size: 196
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxdmcp_1.1.5-2_aarch64.deb
+Size: 24484
+MD5sum: 66f80332c1d2e9af5eb80b5c7cd72467
+SHA1: 7e486f4d37fa35d5ba86ad6ca9eca0b13985244c
+SHA256: bbef46ce5af8f11c7e7a52beb4a52ffe541a2568e50bb28807a07d6c25422e34
+SHA512: a9ca49e37d3a0ad5156150547bbf4f027a9fd57af873afbd1f50e810bf07a3ec72ea9fc103bfbaa1c98fae51e4459a9e8900bddd797b6d1e050a927ed8aa0e2c
+Homepage: https://xorg.freedesktop.org/
+Description: X11 Display Manager Control Protocol library
+
+Package: libxext-static
+Architecture: aarch64
+Version: 1.3.7
+Maintainer: @termux
+Installed-Size: 156
+Depends: libxext (= 1.3.7)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxext-static_1.3.7_aarch64.deb
+Size: 25980
+MD5sum: da6df432d5c902cac9b6bcbcf097a631
+SHA1: c13306793b7ee0d6a0d4632fc5ad6f75ebef06e7
+SHA256: 46c3fcfafe73932aa12117b070915575e612166f53232a49b05cf07315af5e67
+SHA512: 13106ad408577e0a09bb4dab6331eba0cc09220b106d3f7d0db07d85170063c9a31754a84c75f7413941fdde71485b317165427ce356dad4e7892f14fa0c8d1b
+Homepage: https://xorg.freedesktop.org/
+Description: Static libraries for libxext
+
+Package: libxext
+Architecture: aarch64
+Version: 1.3.7
+Maintainer: @termux
+Installed-Size: 616
+Depends: libx11
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxext_1.3.7_aarch64.deb
+Size: 98276
+MD5sum: 51877ac960e34eb4f40b5a5ac65304db
+SHA1: 5f07099d60a9e4eb1b0786fd417574635c01f1c1
+SHA256: 37189d5247122a5129baacd92d24fb1824d6c3c1d156dbc0fb88ca480ea8383f
+SHA512: 07a41aa285eb746b16d4a0e1deb957a8e8276e4b7d5abffd4371693a1feaf44e6f1109f696c5152ee1722f499f5fda15dcd2ecac622ecbf9835e4f912195c88a
+Homepage: https://xorg.freedesktop.org/
+Description: X11 miscellaneous extensions library
+
+Package: libxft-static
+Architecture: aarch64
+Version: 2.3.9-1
+Maintainer: @termux
+Installed-Size: 164
+Depends: libxft (= 2.3.9-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxft-static_2.3.9-1_aarch64.deb
+Size: 36480
+MD5sum: 4f68c3500e36b222950086ff4a8744ef
+SHA1: 2c53faeb1fe15bd68ece05801b70e5ba576812db
+SHA256: 14f7e394bb0cdc76c888040619022151c73b3a8ffac363b09361ec92dca3cf31
+SHA512: 256e6acae6455950f896ff12b409879e83acc57be59656149633b02f15fccf58262e7032eef523f6d7539647b7d9bdb87da10deae5702aaf1f65f22384d44460
+Homepage: https://xorg.freedesktop.org/
+Description: Static libraries for libxft
+
+Package: libxft
+Architecture: aarch64
+Version: 2.3.9-1
+Maintainer: @termux
+Installed-Size: 496
+Depends: fontconfig, freetype, libx11, libxrender
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxft_2.3.9-1_aarch64.deb
+Size: 48072
+MD5sum: 099154ecd3878d8cc331218a8ba35d7d
+SHA1: 331e492e90ee31e7b180e307056dcfd2998d0582
+SHA256: ed696a1926120920973c3e376eacdb7ac1a9ee15375750cde36082342b05fffa
+SHA512: 421a386172677507c720b233f61612a9c00ccd678bee152079ffaf49f4d61442953dacd7a3f419fca49c2b71e7cd7999a2e5e1ccda9638cd8ad9f3e3b575270b
+Homepage: https://xorg.freedesktop.org/
+Description: FreeType-based font drawing library for X
+
+Package: libxml2-python
+Architecture: aarch64
+Version: 2.15.4-1
+Maintainer: @termux
+Installed-Size: 620
+Depends: python, libxml2 (= 2.15.4-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxml2-python_2.15.4-1_aarch64.deb
+Size: 95288
+MD5sum: b5d3767b8b7b062e88b869598ea530eb
+SHA1: 493b0748f3023b08575d3b67beea3cd9f9f7aaa1
+SHA256: b2a8fa6fa088c7864d56688fdc1eb2b396a6ba0d9c87830a82ec201d79a94be8
+SHA512: 1aabe8e0493645f0aead4ee66e3a3f6b4fb8b2d7e47eab3ec5d7dab28d05bde39541ab6eb853ef7228b1895a1d53acd30b77b62ea7d0b8183d5ef7f22845e5f1
+Homepage: https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home
+Description: Python bindings for libxml2
+
+Package: libxml2-utils
+Architecture: aarch64
+Version: 2.15.4-1
+Maintainer: @termux
+Installed-Size: 136
+Provides: xmllint
+Depends: readline, libxml2 (= 2.15.4-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxml2-utils_2.15.4-1_aarch64.deb
+Size: 34268
+MD5sum: ac75388c51821c720a44b80ec0ed02c3
+SHA1: fbeea668d01bd08e4dbc74b5d318188b0c06365a
+SHA256: 1006d91814d213b9050e5d291a2c81dd4e7b5e4aacee2a98a35b7a7d2ef42f13
+SHA512: 2a55f8873c02091200cb9dc6dc8e7d7e2f783e436a2a358168f429e116a5a98b5a5b32c14e23ff5e60cdda7ebc11b4964700615416b78a797b8e329094b044b6
+Homepage: https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home
+Description: XML utilities
+
+Package: libxml2
+Architecture: aarch64
+Version: 2.15.4-1
+Maintainer: @termux
+Installed-Size: 1648
+Depends: libandroid-glob, libiconv, zlib
+Breaks: libxml2-dev
+Replaces: libxml2-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxml2_2.15.4-1_aarch64.deb
+Size: 442816
+MD5sum: c02a088bafe2cfe1e3e14093bb022557
+SHA1: 3c246bfcfb6e904c5b456ca1ddbb6bcff07ca8bb
+SHA256: f3b7d44def48fd85556f95b17479b27b438c50a59bcd3dcd227628d2a6897b18
+SHA512: 6b3e41b8422601252e42d658d8842146c5f7efa8c8977916a13379aa72ed7252d874b0480ac863d388c5bf564f0261dce3df5f25b9ced37d02b567b12d4d0a89
+Homepage: https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home
+Description: Library for parsing XML documents
+
+Package: libxrender
+Architecture: aarch64
+Version: 0.9.13
+Maintainer: @termux
+Installed-Size: 164
+Depends: libx11
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxrender_0.9.13_aarch64.deb
+Size: 24752
+MD5sum: 6235428ec3c8833793f6009e41638759
+SHA1: 13fa5ccb8a0e5493ca7b29393b0fc23986cd3678
+SHA256: 6d93b71cc23526abcfb00593cd5b2506fa7afad08bf68f7a1948c227da3a2a19
+SHA512: 6f5679414fbb5df3bad6c19294dae614edf03d5f0751d1bc8b338ee48e987422a121ae92a30e13d48db07aaa15273d9ee027352f526565b2c1b68efa558b0a86
+Homepage: https://xorg.freedesktop.org/
+Description: X Rendering Extension client library
+
+Package: libxslt
+Architecture: aarch64
+Version: 1.1.45-1
+Maintainer: @termux
+Installed-Size: 1788
+Depends: libgcrypt, libgpg-error, libxml2, libandroid-glob
+Breaks: libxslt-dev
+Replaces: libxslt-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxslt_1.1.45-1_aarch64.deb
+Size: 225444
+MD5sum: a453ded9f6b48c699098528421662f4b
+SHA1: c40b9cf919c1fa6eabc9e8e13d1968e4de8318cb
+SHA256: 7972c77a672c890d5fca8791e054d25e536a5b7744ecdbe9c4dffd54ba0b4856
+SHA512: ed00ab7e80c135772760db421c7e7e6582a68893a02a583c6a57d0c47ec9a60543ce396efce25248831ccef6cadedf76225eb33aa46039410f85d1008256e256
+Homepage: http://xmlsoft.org/libxslt/
+Description: XSLT processing library
+
+Package: libxss-static
+Architecture: aarch64
+Version: 1.2.5
+Maintainer: @termux
+Installed-Size: 44
+Depends: libxss (= 1.2.5)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxss-static_1.2.5_aarch64.deb
+Size: 4424
+MD5sum: d98b78de90a43e0bbfee3309ea9280d1
+SHA1: 84be143b144704160680aeff16c55210c46e6e3b
+SHA256: a20aa35c0f2e5859110f669166a38a8f2d3ed278de01b6e1c4f01653de3da573
+SHA512: 9dbb89ab41dcb40e0e8e21d1096176a9e7a335591c93abbec5f8afc09b6981731699159f60d09404e300bdfbc61ca25b19df965c318206f4c9799447059a0512
+Homepage: https://xorg.freedesktop.org/
+Description: Static libraries for libxss
+
+Package: libxss
+Architecture: aarch64
+Version: 1.2.5
+Maintainer: @termux
+Installed-Size: 144
+Depends: libx11, libxau, libxcb, libxdmcp, libxext
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/libxss_1.2.5_aarch64.deb
+Size: 12096
+MD5sum: 2a05dfecdd9138194ed9e2abff88e185
+SHA1: d20880bb6a909523d96f36751f867268d428c6e7
+SHA256: 2496d52673d296b2523c571f4199ed3ab07e26d7e127bf36b6c2e6ce14b66104
+SHA512: c1d40e814351579f6c0f7cc3d1e456f4172c260448c4b9b554019c55be7a979aec9a8dcc3d972fb7b41731f6d2679a2a1bb64f5e8e249c49be1089989c5e6887
+Homepage: https://xorg.freedesktop.org/
+Description: X11 Screen Saver extension library
+
+Package: lsof-static
+Architecture: aarch64
+Version: 4.99.7
+Maintainer: @termux
+Installed-Size: 260
+Depends: lsof (= 4.99.7)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/lsof-static_4.99.7_aarch64.deb
+Size: 54528
+MD5sum: 3b0063cec9846d08acc433c8db98a562
+SHA1: 43ac8d33335a9249f935ba6e6ede018565cd9c36
+SHA256: 15f0a9afb2f3fcb7b8f9217b2c9fbe2704a266450e48125c60cf9c37bd8b2820
+SHA512: 9acd98b4a8a51c18efd286870559ccf9ae72e73401a5711febcb2c8225ebba244d5bbbe0e7d65e558a9383250dabe591903fa644f5ef1356f4f112709d591aa9
+Homepage: https://github.com/lsof-org/lsof
+Description: Static libraries for lsof
+
+Package: lsof
+Architecture: aarch64
+Version: 4.99.7
+Maintainer: @termux
+Installed-Size: 396
+Depends: libandroid-support, libtirpc
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/lsof_4.99.7_aarch64.deb
+Size: 124192
+MD5sum: 1af31bb01b101e2e340681ec50ef7919
+SHA1: aa4389cccd7ccca5d6adb0f31269a8f74685d823
+SHA256: fe4163312623fa6985384d0ac72ba16062f571b5335b39b1178de4caf66ed2d6
+SHA512: 6827527a13b9d2a4b3b36ed0850ad2737fa1fd1b4b09b70d19227b849d5edcb9824537acacb4744681b1f5ae0c272e858b2ea081d58f6f84c339d57e927aad40
+Homepage: https://github.com/lsof-org/lsof
+Description: Lists open files for running Unix processes
+
+Package: lz4
+Architecture: aarch64
+Version: 1.11.1
+Maintainer: @termux
+Installed-Size: 312
+Depends: liblz4 (= 1.11.1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/lz4_1.11.1_aarch64.deb
+Size: 102304
+MD5sum: 74d5e991bfc092360793b935dbe8fbdb
+SHA1: 28f6f5a8139404e478533eb150987c3d14ee6d94
+SHA256: 5c74ee8f4fc748843950ef714dbf1bb6bf43dd96405daeace896348106ab9c51
+SHA512: df70e5168842bc1a6577b750309417c92cab2c4c81c1453eeee25a8fe04165d3bb89e9f3c58fd82c507d6bd418afb729a67eefa55bb585b9e7c575939cf29efc
+Homepage: https://lz4.github.io/lz4/
+Description: Fast LZ compression algorithm tool
+
+Package: make
+Architecture: aarch64
+Version: 4.4.1-1
+Maintainer: @termux
+Installed-Size: 944
+Conflicts: make-guile
+Breaks: make-dev
+Replaces: make-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/make_4.4.1-1_aarch64.deb
+Size: 240996
+MD5sum: 82e07df17c4f25da4a1bcdc686d9a0fd
+SHA1: 966a904e07d57a475000f22c94bb34dc2b0e4704
+SHA256: 5d25bfff521d488acf38c28117364882c010a9abc142084e80517744b2552fde
+SHA512: 69cc6510a884a4bd1c48dd146ef501edc0a40bfb9c8eac9571aee68223466d9997c9bcdd38459df9004289d53daf2d20191669328a4d9baab5305317f77c6e62
+Homepage: https://www.gnu.org/software/make/
+Description: Tool to control the generation of non-source files from source files
+
+Package: mount-utils
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 612
+Depends: libblkid, libsmartcols, libmount
+Breaks: termux-tools (<= 1.34.1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/mount-utils_2.42.4_aarch64.deb
+Size: 152560
+MD5sum: 6167fdaa45d40991ca0a867a8ad194e3
+SHA1: 9a4e495ee86d666227e87ddb6b16bd08792a3305
+SHA256: e07b1e92b626acb92fcf4e75b44e44ba361bbe6c4bf0e4432b82165ce140ff78
+SHA512: b0984e1f8212d46bf66c1be3912aa8d6f00927714dd6a8b967fd60470f8d57bd079618bf40e4d9444dec84eb52e1842c5d44480985fc01ee6979c85a6de46ad7
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Utilities for (un)mounting filesystems
+
+Package: nano
+Architecture: aarch64
+Version: 9.3
+Maintainer: @termux
+Installed-Size: 1040
+Depends: libandroid-support, ncurses, libmagic
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/nano_9.3_aarch64.deb
+Size: 242308
+MD5sum: f705db599f0d09ba10e153bb6c586c3a
+SHA1: 250939f3c28bbed73ae2080fa3ed37c896b42152
+SHA256: 889f8ec7ad59207c9ac0509ff9102cd20bc90f84e431f6b9d3b8695588a915e3
+SHA512: 2f9e0ba1e3ad5de48aa5ce8749528fed608c4485f68405fa705ae11de40436fede2a63d1bd6f697a9cd192709a172054392f5f0cff59270fba1400ff89ca854e
+Homepage: https://www.nano-editor.org/
+Description: Small, free and friendly text editor
+
+Package: ncurses-static
+Architecture: aarch64
+Version: 6.6.20260307+really6.5.20250830
+Maintainer: @termux
+Installed-Size: 784
+Depends: ncurses (= 6.6.20260307+really6.5.20250830)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ncurses-static_6.6.20260307+really6.5.20250830_aarch64.deb
+Size: 154220
+MD5sum: 9774831cf5fe4e18af3dee92053b1a45
+SHA1: bbd14b4cd4d6fde5a39e8cb82b2ae5a5673e1a7e
+SHA256: 7da406f01ef750470dc0cc07660598f17276721d4abc9455f63026c13f376d78
+SHA512: 8a931263d0d3b3606a494f08ca548213e005a12a893963fcb60cb95325adfddf6b54e8c42a3ec72d3cb10c96b771f63610ef2790172711f16ecdf28aa136d4ac
+Homepage: https://invisible-island.net/ncurses/
+Description: Static libraries for ncurses
+
+Package: ncurses-ui-libs-static
+Architecture: aarch64
+Version: 6.6.20260307+really6.5.20250830
+Maintainer: @termux
+Installed-Size: 260
+Depends: ncurses-ui-libs, ncurses (= 6.6.20260307+really6.5.20250830)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ncurses-ui-libs-static_6.6.20260307+really6.5.20250830_aarch64.deb
+Size: 39528
+MD5sum: 3a24e86feacc7716cd3dc3b6c4c1ebdd
+SHA1: b95c38724eedd7132fe31944e6db1caef7050f93
+SHA256: 2b1bf5c68cc1489020ea46e60ea3a53dd6775e15ef0988c740f253283c0f7d83
+SHA512: b917c89cd395e4cfc7352ff003fe8d56b496e264e30aed53fe4b53a0a78af61579ccae82f0d12692a200e01863ea40d295d245c54cde308c672bacf2231cd632
+Homepage: https://invisible-island.net/ncurses/
+Description: Static libraries for terminal user interfaces based on ncurses
+
+Package: ncurses-ui-libs
+Architecture: aarch64
+Version: 6.6.20260307+really6.5.20250830
+Maintainer: @termux
+Installed-Size: 148
+Depends: ncurses (= 6.6.20260307+really6.5.20250830)
+Breaks: ncurses (<< 6.4)
+Replaces: ncurses (<< 6.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ncurses-ui-libs_6.6.20260307+really6.5.20250830_aarch64.deb
+Size: 33032
+MD5sum: 05d1b4a42ecd52b2314eed3a0b623267
+SHA1: 51c9d2a9a0cf6db4164ad2e5c6226368d10d930f
+SHA256: b44d0f5222cf5b404e9e0a028ac2190a4b7c330a6f51d0bee3419e1c3a417f05
+SHA512: 94e2e434d5f356d73f792a72e24899f0bb737079cee1f5cae5bb33af6d9853508f4bfcc3e451aebda3305d05d69cd3f3793cf07c8f29f8a56b53230fe08c5872
+Homepage: https://invisible-island.net/ncurses/
+Description: Libraries for terminal user interfaces based on ncurses
+
+Package: ncurses-utils
+Architecture: aarch64
+Version: 6.6.20260307+really6.5.20250830
+Maintainer: @termux
+Installed-Size: 272
+Depends: ncurses (= 6.6.20260307+really6.5.20250830)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ncurses-utils_6.6.20260307+really6.5.20250830_aarch64.deb
+Size: 89052
+MD5sum: 82c2d26a688403de0fa51e4b7ed6bc49
+SHA1: 71f926cf9946cb2244e05f0b517d0b6bcbe8fb64
+SHA256: 3912697e0a7d20aeea95d3278dbf33b9435bd08e85b37ef56c68e75cec321d0a
+SHA512: cfddf2bcb866f43c664a22e8ad34fa7362437054c7859f48988ef1f3d65eb20dc65404899a30672031b7937c51488439938e02839f16af941823db29a08f45c3
+Homepage: https://invisible-island.net/ncurses/
+Description: Tools for working with terminals
+
+Package: ncurses
+Architecture: aarch64
+Version: 6.6.20260307+really6.5.20250830
+Maintainer: @termux
+Installed-Size: 1608
+Breaks: ncurses-dev, ncurses-utils (<< 6.1.20190511-4)
+Replaces: ncurses-dev, ncurses-utils (<< 6.1.20190511-4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ncurses_6.6.20260307+really6.5.20250830_aarch64.deb
+Size: 558188
+MD5sum: 014ead35a5ef5358c580913db6c4f421
+SHA1: 784cffb6b0c2f68cb2e5c3981ad8897366492b7e
+SHA256: 4145a2e517026c055a2431260d0f18865d86d65f077ed9a9b68d4efb5e873415
+SHA512: f93b882243bda1a2d27c63ff6b64e14fb9975b74822b72c46f0d3c241d4eb00d11f9100c02de02d354fd0fbc3a11ccd3d43f9191bcf38e4732f66eb53d53a767
+Homepage: https://invisible-island.net/ncurses/
+Description: Library for text-based user interfaces in a terminal-independent manner
+
+Package: net-tools
+Architecture: aarch64
+Version: 2.10.0-1
+Maintainer: @termux
+Installed-Size: 568
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/net-tools_2.10.0-1_aarch64.deb
+Size: 118432
+MD5sum: b1a8fcd8cf7935d3b8eca67a85d65861
+SHA1: 3c4d0c17082d850386295b7023f22e457573301e
+SHA256: 008cd5a1e4f9aa5ffc21aa8466bc1ee22136bee045ee94e9b61ec752811ae312
+SHA512: a0ceb429d3e13f71f03655c34c2a9833450a6e6b72e85b359406cb4faf121bd4b1d90e2dba82707b373d3f933f5c8580baf81f539e059de578ac12dee51287fa
+Homepage: http://net-tools.sourceforge.net/
+Description: Configuration tools for Linux networking
+
+Package: nettle
+Architecture: aarch64
+Version: 4.0+really3.10.2
+Maintainer: @termux
+Installed-Size: 112
+Depends: libnettle (= 4.0+really3.10.2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/nettle_4.0+really3.10.2_aarch64.deb
+Size: 18216
+MD5sum: 2b3918393c1c1c833a9803cb805ccaf4
+SHA1: a65de506491ade7155396ced5567109a6a11d425
+SHA256: bf3a7135b11cefddd8a6792e30773f778681fd9f3e63edc99ae77fc4678eaa10
+SHA512: a887d0c4906096b46881db7e2cd4cbf5b148cc873df20c46c6c199b9841a508cd918eafd3cadf5532445348dec8731feca7f6fe5bcebbb01a70a8e08cef9c6f3
+Homepage: https://www.lysator.liu.se/~nisse/nettle/
+Description: Low level cryptographic tools
+
+Package: openssl-static
+Architecture: aarch64
+Version: 1:3.6.5
+Maintainer: @termux
+Installed-Size: 12104
+Depends: openssl (= 1:3.6.5)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/openssl-static_1.3.6.5_aarch64.deb
+Size: 2644568
+MD5sum: 532ed1a445439f709c782bfd17d56ead
+SHA1: cf0e5490343996bfcf6ee4107efec3b4c498e04a
+SHA256: 558428d4bf726735ba452a5c11ab84b4f67e0696f74d9740c812d22b22928836
+SHA512: 7b58b8c1b40b2f23f1dc956db6c657c6c5ec9692b0a8e9fa1b43b274b1d351354cfbe726ae2acc2643135e78071a74ed1bf2ce0e87430b66b47bbfb9c8dbcb70
+Homepage: https://www.openssl.org/
+Description: Static libraries for openssl
+
+Package: openssl-tool
+Architecture: aarch64
+Version: 1:3.6.5
+Maintainer: @termux
+Installed-Size: 972
+Depends: openssl (= 1:3.6.5)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/openssl-tool_1.3.6.5_aarch64.deb
+Size: 278024
+MD5sum: 9da638152e00532a17f4dd1fcaac75af
+SHA1: ecac6c3492f576d7f011c5711e7d09e5ea2c817e
+SHA256: f9fb5c4fd77001b815290719fb41a2b5f7444484db444bc2e5da7d3ac0a75847
+SHA512: d5cb9eaf7f64d6d07293b904d60cc519fc4f9e646dfc1a460e00c3dcc7bb47251189c83e0447c3c90f4a0a4543781998269ca1e08db50db37d995e4c01b03aa9
+Homepage: https://www.openssl.org/
+Description: The openssl command line cryptographic tool
+
+Package: openssl
+Architecture: aarch64
+Version: 1:3.6.5
+Maintainer: @termux
+Installed-Size: 8532
+Depends: ca-certificates, zlib
+Conflicts: libcurl (<< 7.61.0-1)
+Breaks: openssl-tool (<< 1.1.1b-1), openssl-dev
+Replaces: openssl-tool (<< 1.1.1b-1), openssl-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/openssl_1.3.6.5_aarch64.deb
+Size: 2482836
+MD5sum: 87aa27d03bf8ef1b10de9e9f9707ce9a
+SHA1: 5e1c58fcb97b27dff59afbf0c3cbae094a596746
+SHA256: 353277009e9fcc903c43c41ae4e9bdba85dbe28a755817670c9c3cc02da2fc6a
+SHA512: a337121c64d17c9e6fcfb2e4d95a42a8c739905da654dbbf2562ff82876875de0a48bd8fc60be36dc6b6d566433d352af93bfe74e2430f904ed368511a31a53c
+Homepage: https://www.openssl.org/
+Description: Library implementing the SSL and TLS protocols as well as general purpose cryptography functions
+
+Package: p11-kit
+Architecture: aarch64
+Version: 0.26.6
+Maintainer: @termux
+Installed-Size: 3768
+Depends: libffi, libtasn1
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/p11-kit_0.26.6_aarch64.deb
+Size: 484740
+MD5sum: c7f6414167467d15c60c218f575e6898
+SHA1: 95240ae59912c964c419ab26b5bdf097d139a435
+SHA256: 6122e5e0d4df466250e083b68d05d562bc2327bd1924125a8d42570e08ee24ab
+SHA512: 31e5ea324b5c775d615046b25e064250531c562ceec2dbdb4473ab0ca125a51dafa83c5282a70fa0b7b1f515ac0275f1a468acdc7cf0e10ae0a01fb61ea60c12
+Homepage: https://p11-glue.github.io/p11-glue/p11-kit.html
+Description: Provides a way to load and enumerate PKCS#11 modules
+
+Package: patch
+Architecture: aarch64
+Version: 2.8.1
+Maintainer: @termux
+Installed-Size: 216
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/patch_2.8.1_aarch64.deb
+Size: 74188
+MD5sum: c3539c42d8a6272577f27ebda5ba1551
+SHA1: 479204221f03249dac4ee23482b275eb015d24ad
+SHA256: 21f3421c9e890bbeef7a3541caffe3a97d7ae022f31d39efd6bc3f638f01f855
+SHA512: 985bbfafb8119c8d0cc9a1a4a9d1264018ab7b3a075d7525b14067da5daf57e103ddc36e5d28f150fcb6b8fd7f8fe48afe53ff475dc568b8ffe8ce35ba2d7f4c
+Homepage: https://savannah.gnu.org/projects/patch/
+Description: GNU patch which applies diff files to create patched files
+
+Package: pcre2-static
+Architecture: aarch64
+Version: 10.49
+Maintainer: @termux
+Installed-Size: 1836
+Depends: pcre2 (= 10.49)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/pcre2-static_10.49_aarch64.deb
+Size: 378752
+MD5sum: 90d802defe6cdc5d8e58347f421d4e25
+SHA1: 77eb0fce9d89629dbb6574443483c5ebda0a88de
+SHA256: e9df0ba4e6cbad9d4887f3e931248935c0982cdda420d96e10df882de2f45735
+SHA512: f68ac06077b9c616c0522499f26099af58868b2c4ce0d64acae376a9b2445ff65cc387ae98bebc00063a82624745c6260121788853ff8bc1a000e3485f386bcd
+Homepage: https://pcre2project.github.io/pcre2/
+Description: Static libraries for pcre2
+
+Package: pcre2
+Architecture: aarch64
+Version: 10.49
+Maintainer: @termux
+Installed-Size: 4432
+Breaks: pcre2-dev
+Replaces: pcre2-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/pcre2_10.49_aarch64.deb
+Size: 1001908
+MD5sum: d1c70a8ccbbfc7040a6fb892cc838295
+SHA1: d4edba3b1ba1432dd1390a7cecd15e58949c78ab
+SHA256: 2ddf9ac544c35ad1e4e81d754518477231ce82f26bd8c75989792ec35b55e1e3
+SHA512: fdf507cb759d9002ad24397088aa826b77454aa6c3658bad7d91fc23f0195aa1945856a624650dd399fb41df56c0898dec380d2c27f442fa0177512b8d2c67a0
+Homepage: https://pcre2project.github.io/pcre2/
+Description: Perl 5 compatible regular expression library
+
+Package: pcre2grep
+Architecture: aarch64
+Version: 10.49
+Maintainer: @termux
+Installed-Size: 104
+Depends: pcre2 (= 10.49)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/pcre2grep_10.49_aarch64.deb
+Size: 34336
+MD5sum: 73f7253dcb1b7a52b760fc69a64e9f67
+SHA1: 91d50bed899b21469944d0a42180e60100a62a0a
+SHA256: 3248fc0baf72dc7a3202dd31414672f9e5a26a5453c7167f04c4a2cf1401350f
+SHA512: e92a6e11c3f5dc0914955c70635d65e762f92143f325519aa3c2a556f7dda91369d1cb04802d9f193abc7d78f9f58911091d32ecf9684fe3ca156b1a7baf4d1a
+Homepage: https://pcre2project.github.io/pcre2/
+Description: A grep with Perl-compatible regular expressions
+
+Package: perl
+Architecture: aarch64
+Version: 5.44.0-1
+Maintainer: @termux
+Installed-Size: 69844
+Depends: libandroid-utimes
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/perl_5.44.0-1_aarch64.deb
+Size: 15413988
+MD5sum: 1fcbf57e78ba4f8ca55265a6cd8d74a4
+SHA1: 29eed09468ce3e0bd20291310be1e6339051d5d3
+SHA256: 1aae17552921dad223f6e77c2dbf73358fc1b0d6a7d3e1e0e84310fd1f887f9b
+SHA512: 65a4a7df6453047c1e024c92c8367c27830dd8687074d8cf896c7bf4fcf0335b1afd9e60143b6ac68f87ad9ffece630fa30e4392a0794d02881cd133074e3f6f
+Homepage: https://www.perl.org/
+Description: Capable, feature-rich programming language
+
+Package: pinentry
+Architecture: aarch64
+Version: 1.3.3
+Maintainer: @termux
+Installed-Size: 208
+Depends: libandroid-support, libassuan, libgpg-error, libiconv, ncurses
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/pinentry_1.3.3_aarch64.deb
+Size: 47472
+MD5sum: 9d32e5005a4bd8e5d6a399e3c51406df
+SHA1: 66fca0f56b0d4e94291f38ebc2332c82f7b31611
+SHA256: 1ca57d6e17aedcfc65d9e2d1663d9e9e8015af5518e8cdcf2cebb14777f8eea0
+SHA512: a20f0614fed7c15adeb3a34f0872a7f2d8982f5945ad61f20ce497dfef9cf8fb669c7d6f52df8027fc86693023faa3ff83f71d7421e10694b8c074a0ff67dcca
+Homepage: https://www.gnupg.org/related_software/pinentry/index.html
+Description: Dialog allowing secure password entry
+
+Package: procps-static
+Architecture: aarch64
+Version: 4.0.7-2
+Maintainer: @termux
+Installed-Size: 348
+Depends: procps (= 4.0.7-2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/procps-static_4.0.7-2_aarch64.deb
+Size: 53268
+MD5sum: f0b479e470c500da6cf328338567478c
+SHA1: 871e1d5f1c376d4f039e9fb6cd4338159f94e6d5
+SHA256: 5d715cd7cd80dac1f095ea3e320e68afcfd0d5f5692f3227349e1c5052b6a7f8
+SHA512: 569a5162d4ddbea0dab1893d125472ea4081c1547bb5c9fd83cabd46aa0e11f3654f8a5c0460a0ee70bdf0eb6e7b0640ee69aebf2cc48289602f85e5f8331e4d
+Homepage: https://gitlab.com/procps-ng/procps
+Description: Static libraries for procps
+
+Package: procps
+Architecture: aarch64
+Version: 4.0.7-2
+Essential: yes
+Maintainer: @termux
+Installed-Size: 912
+Depends: libandroid-glob, libandroid-support, ncurses
+Breaks: procps-dev
+Replaces: procps-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/procps_4.0.7-2_aarch64.deb
+Size: 226132
+MD5sum: 5cb7a1b383688fa9117b036f30daaf5e
+SHA1: 3d98bf920470988ed253fae240dad1a212017430
+SHA256: 238240ab4720f9f8955bf73942db56c059fe5ddfed62bec3d7411e7c759ac1a5
+SHA512: 8bd53f2526f26fbb7de39ef194ddb378955d9071091bbdbd6fe3d1091c208976b1e02c101dfeb0de6d2da6fa5950c0b3830aa1d404f67a6fcbbae94e35a63a94
+Homepage: https://gitlab.com/procps-ng/procps
+Description: Utilities that give information about processes using the /proc filesystem
+
+Package: proot-distro
+Architecture: all
+Version: 5.10.3
+Maintainer: @termux
+Installed-Size: 1724
+Depends: proot (>= 5.1.107-71), python, python-pip
+Suggests: bash-completion, termux-api, zsh-completions
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/proot-distro_5.10.3_all.deb
+Size: 294632
+MD5sum: 66aed642ba45e9d6ef6040c624b47149
+SHA1: db872158811bdc808d2ffedb6e5db40182995789
+SHA256: e1577e5acf65f08f4e41b6d47657977a9cccaf9ed875bed1d5d1f6a487cffe46
+SHA512: dfa09215716bb5dfe08362395937cfc84edf87ada9dcb3fcdd45979e7e13389cd1c511035a59f000d967f34d6b98c176275ddb3821f4d99a9cd5058e961a416c
+Homepage: https://github.com/termux/proot-distro
+Description: Termux official utility for managing proot'ed Linux distributions
+
+Package: proot
+Architecture: aarch64
+Version: 5.1.107.102
+Maintainer: Michal Bednarski @michalbednarski
+Installed-Size: 352
+Depends: libandroid-shmem, libtalloc
+Suggests: proot-distro
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/proot_5.1.107.102_aarch64.deb
+Size: 103056
+MD5sum: 37d85c89f11c0656987608127df1ff15
+SHA1: 10ded25bb2f4ed05c3d7b6cc21bbbfb2b571f0f3
+SHA256: 11e1099c6870e4178dff70d206c7d25228fc395ea3779d2b6110d59acea39339
+SHA512: 51f31c5fb3f17302ac2aa176ad30fd80de2558e67fe9fed90f91631a7245b33bb0c8d90b5e69fe5cd638e2eb63aa4e17a68a3ff2738cca40a79e62a6722ee48b
+Homepage: https://proot-me.github.io/
+Description: Emulate chroot, bind mount and binfmt_misc for non-root users
+
+Package: psmisc
+Architecture: aarch64
+Version: 23.7-1
+Essential: yes
+Maintainer: @termux
+Installed-Size: 344
+Depends: ncurses
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/psmisc_23.7-1_aarch64.deb
+Size: 93700
+MD5sum: 4f31bb53ada7654dfca5345b8b37e96f
+SHA1: 789d8ee8634f872d0c911f4caa79bc627a3218e8
+SHA256: 8602ed9d7c52cde4a5f02721624cd361987cab368e8ac9894d3680dfc7a2b7c1
+SHA512: 6acaa58afeb1722da341ac0222184c4cfcef7f0d51c77270b908dbcd9fca4a4a127126eca0188fdd52b3e1cbfe0e40f3142b30cc574f10eded8c05be4efd8360
+Homepage: https://gitlab.com/psmisc/psmisc
+Description: Some small useful utilities that use the proc filesystem
+
+Package: python-ensurepip-wheels
+Architecture: all
+Version: 3.14.10
+Maintainer: Yaksh Bariya <thunder-coding@termux.dev>
+Installed-Size: 1820
+Depends: python (= 3.14.10)
+Breaks: python (<< 3.11.1-3)
+Replaces: python (<< 3.11.1-3)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/python-ensurepip-wheels_3.14.10_all.deb
+Size: 1741080
+MD5sum: 6432eee34e1207c9ab4148ec7c80e0ba
+SHA1: 4f7a42a3dbb9d26ef3e9219412fb14f0bae0eaf7
+SHA256: 0b435726c446400204a6fb68ba7f440eedbc3b96130d6780b004bef64686b36c
+SHA512: 927f2d6aa205f6bc6e2e79ae6504373e496899080f4fcce92ba622a74b790f4061ea9bddd0b3068760f5b1a49b9e43eea4087833ed83619bc68e83a45c8062ef
+Homepage: https://python.org/
+Description: Wheels for Python ensurepip
+
+Package: python-pip
+Architecture: all
+Version: 26.3
+Maintainer: @termux
+Installed-Size: 7776
+Depends: ca-certificates, python (>= 3.11.1-1)
+Recommends: clang, make, pkg-config
+Breaks: python (<< 3.11.1-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/python-pip_26.3_all.deb
+Size: 1125952
+MD5sum: 913f1dc8f730e730c576eddd47461196
+SHA1: 5729477ffdde8f25a3e869bb581f1c37959f3bd8
+SHA256: dfae1b9f63493eb73da368d12f4017acc660bb9869103a45b5aa1c49f8c64ea9
+SHA512: 78d7721b460f627db99035b2f1b618f3c2152b352459aca37db4eda0a6ee8c11c96917052df9c95b782bacd630dfed32fe50dd507adae02c903e7fbd047b5f0a
+Homepage: https://pip.pypa.io/
+Description: The PyPA recommended tool for installing Python packages
+
+Package: python-static
+Architecture: aarch64
+Version: 3.14.10
+Maintainer: Yaksh Bariya <thunder-coding@termux.dev>
+Installed-Size: 52704
+Depends: python (= 3.14.10)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/python-static_3.14.10_aarch64.deb
+Size: 7826572
+MD5sum: 2216df16d4eba0c69885e8a74c4c65f6
+SHA1: fe71f65a307d53884ec2edc0b55a8f97affca6ae
+SHA256: b4f6f3e09c8a75545ead744b25318ac91925296f31c52a6e2cf8b3e144678c3b
+SHA512: 776f2cfb4efd7f70628c3b0530ed92bf37b8780d5701a3ee923a51ae453e16d617710284990270863b72faafdbcdfd635a6db85c6876b38704a659d8fcafab5b
+Homepage: https://python.org/
+Description: Static libraries for python
+
+Package: python-tkinter
+Architecture: aarch64
+Version: 3.14.10
+Maintainer: Yaksh Bariya <thunder-coding@termux.dev>
+Installed-Size: 2704
+Depends: tcl, tk, python (= 3.14.10)
+Breaks: python (<< 3.11.1-3)
+Replaces: python (<< 3.11.1-3)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/python-tkinter_3.14.10_aarch64.deb
+Size: 522452
+MD5sum: e121f97703584f7cfbd69e9c34f0eb85
+SHA1: 848f898c7e6a2431edc5802b063d77f1ff9461c1
+SHA256: f36de41129c16f7c39ce5147a325a7e38c6c5513d30ed808e9dabbf29baf5b27
+SHA512: 7631383f98c802743691ee01e1a5372dc531aad1ef3d1d1c8f8b9483a459d2476316b840937d4730c9122443683e5c80a9b24e246105d7ca6b0b4bc35d1f2998
+Homepage: https://python.org/
+Description: Tkinter support for Python 3
+
+Package: python-xcbgen
+Architecture: all
+Version: 1.17.0-3
+Maintainer: @termux
+Installed-Size: 132
+Depends: xcb-proto (= 1.17.0-3)
+Recommends: python
+Breaks: xcb-proto (<< 1.15.2)
+Replaces: xcb-proto (<< 1.15.2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/python-xcbgen_1.17.0-3_all.deb
+Size: 15276
+MD5sum: 8c85d3ca2fbf803513afaca4e20702bf
+SHA1: 07e0ed190a6b0214977a6a3b28defb58f3555811
+SHA256: c8343c0b5aa24247eed8172223b2b0dfa228037dea80806770fcaf2922300546
+SHA512: 4800c6d22c6132a5fdc66af6d686c4d9a2a2e5ffab2431ee48d28c517310a7306240e4ca28a5c8879d1d02a013f0b6a90b9f14a117ebf5cdcb8f405bcf7cd64e
+Homepage: https://xcb.freedesktop.org/
+Description: The xcbgen Python module
+
+Package: python
+Architecture: aarch64
+Version: 3.14.10
+Maintainer: Yaksh Bariya <thunder-coding@termux.dev>
+Installed-Size: 26520
+Provides: python3
+Depends: gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib, zstd
+Recommends: python-ensurepip-wheels, python-pip
+Suggests: python-tkinter
+Breaks: python2 (<= 2.7.15), python-dev
+Replaces: python-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/python_3.14.10_aarch64.deb
+Size: 4899432
+MD5sum: 8469e53111e4118042ee07e499eb3f59
+SHA1: a80e100e6e01eda8b6f7a1c9a03468efc7346714
+SHA256: 012dd0418c506c9fbf6e6f1e8e633d8dc152d9181fe0c6921da278a8f57c56e2
+SHA512: 47dfcd0ac4b729fdb6a222539c440a7b7accab90ac6f5217b1b1dfc987f34de63d916da929de4658fbfa37bfdeebc16058de81827881d80d032f4806c9581393
+Homepage: https://python.org/
+Description: Python 3 programming language intended to enable clear programs
+
+Package: pyunbound
+Architecture: aarch64
+Version: 1.26.2
+Maintainer: @termux
+Installed-Size: 24
+Depends: python, libunbound (= 1.26.2)
+Conflicts: unbound (<< 1.15.0-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/pyunbound_1.26.2_aarch64.deb
+Size: 808
+MD5sum: 9b2d2540d1653ce2a6a2074240ab4829
+SHA1: 0071f31a60759d92128c01af12f44e3f682e1322
+SHA256: f92547e9e6b1c313b18a7dbc89cb66692db09c69a69aeac03b7cac94ced17243
+SHA512: 3316515f87d41e8d1a30cffb99fd619e24f8d590db6f427d253f7fd36eb125041d550693f3dfae31e26ab71f51934d7e2d27f66332970ab3b3c5d5e9dbbeb199
+Homepage: https://unbound.net/
+Description: Python bindings for Unbound
+
+Package: pzstd
+Architecture: aarch64
+Version: 1.5.7-1
+Maintainer: @termux
+Installed-Size: 156
+Depends: libc++, zstd (= 1.5.7-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/pzstd_1.5.7-1_aarch64.deb
+Size: 42200
+MD5sum: 38691016ec3b56decdffd345206cca88
+SHA1: bbdeaf77e26b257d1a68259dfd9f1618d40b21ea
+SHA256: e840eade6c72378df414f07bb5f11688ed4b12fd3f414b4aeafe1672bd4f57ce
+SHA512: 5870348f3ad31afb942af32c2333ed85f7909a85d5bb032e0a124fdc68a15f25296328ef010c7bc50acd4a604a3efd21222b35e480e5a9607ba05ba5da925041
+Homepage: https://github.com/facebook/zstd
+Description: A Pigz-like tool for Zstandard
+
+Package: readline-static
+Architecture: aarch64
+Version: 8.3.6
+Maintainer: @termux
+Installed-Size: 712
+Depends: readline (= 8.3.6)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/readline-static_8.3.6_aarch64.deb
+Size: 125144
+MD5sum: a08964760d26b72bbaf47b6b5e71f782
+SHA1: 781c98bea19c0307c57245cc572696e5682fd8c3
+SHA256: ae4067e52c7a65706b50dea950437f68a994581466b95c5b2a3bc39a32d57d50
+SHA512: 768feee8aaa258ce55df4055cb5c27863186ad42fd775f379dcc5ca93a0c53ba3ef04b173ebb8474f4ed7ae98b93d4377199b7b6e0281907c5607dded6046474
+Homepage: https://tiswww.case.edu/php/chet/readline/rltop.html
+Description: Static libraries for readline
+
+Package: readline
+Architecture: aarch64
+Version: 8.3.6
+Maintainer: @termux
+Installed-Size: 1932
+Depends: libandroid-support, ncurses
+Breaks: bash (<< 5.0), readline-dev
+Replaces: readline-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/readline_8.3.6_aarch64.deb
+Size: 293824
+MD5sum: 054d87deaac511342e03dd1f3b8b74e1
+SHA1: 2b9b4927987fdb7dfecfc30d5ffdfb10409fb06b
+SHA256: 413d5058b1f2d84d38ab1c8a8f19d09188281c4964f22d01730a94d94f17c360
+SHA512: cf79f531ed96f0512f12b7db073c770f8391a583e2f2a3c3705ff37f29c1c48e73656f4a9c9f5ea6af76c438461dd66657fbed4559a718b89d6bea17993ef356
+Homepage: https://tiswww.case.edu/php/chet/readline/rltop.html
+Description: Library that allow users to edit command lines as they are typed in
+
+Package: resolv-conf
+Architecture: aarch64
+Version: 1.3
+Maintainer: @termux
+Installed-Size: 48
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/resolv-conf_1.3_aarch64.deb
+Size: 1044
+MD5sum: 89dab702deb0c64134e8b19d8046f71c
+SHA1: fe628b1a0aca9e5dfaec5f77d77821d72276518f
+SHA256: 19a2d6e169336ba3f80d81622e41306009163be750f53e61b47f81f6ee0d4cf5
+SHA512: 9309ef559f7aaed1c4c053c1830b6a6ec14910d522256294f5a4702fb1c8f7c3bef16aa39b5b15a8328469c17b6ab192d7f98b0ba8b9112c38114b74c2ed5412
+Homepage: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
+Description: Resolver configuration file
+
+Package: scdaemon
+Architecture: aarch64
+Version: 2.5.24
+Maintainer: @termux
+Installed-Size: 512
+Depends: libgcrypt, libksba, libgpg-error, libassuan, libnpth, libusb, gnupg (= 2.5.24)
+Conflicts: gnupg (<< 2.3.3-2)
+Replaces: gnupg (<< 2.3.3-2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/scdaemon_2.5.24_aarch64.deb
+Size: 184576
+MD5sum: f65939202bfaedeb45b0cd0c26efb50a
+SHA1: 8537c04c6979e9102185ce9970b49b4095ea9b7d
+SHA256: c89357e48343ba6c132eee17557f7f1200426edeea93566bb70faf05adf74b25
+SHA512: 2ead3aba9bf71bb879bce5a330ee4038e48f5415f2939c6b92d30b4c2a21da2583109cfc97d5cefa321dfbf3d23f55997304923dc3ab278ae1fcc0e7313c9a50
+Homepage: https://www.gnupg.org/
+Description: Daemon invoked by gpg to manage smartcards
+
+Package: sed
+Architecture: aarch64
+Version: 4.10
+Essential: yes
+Maintainer: @termux
+Installed-Size: 484
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/sed_4.10_aarch64.deb
+Size: 125672
+MD5sum: e53bc06ebdbdfc8244c829caffd56c5c
+SHA1: fdc9804ce27aacc66f3ffe58adec5483e9ddc353
+SHA256: 89635de96489fa11629c0b73e568982a9ad96e2d2927fbeaa25ce33e95c27917
+SHA512: 8958cdd25b398c2945e77658bc77220cf64db8fbed0d9e680e0e4b4f3d4851367ec526e94e3483b6b75e5d06c8077408803fd21cafd998dd6e60467dadd1eb57
+Homepage: https://www.gnu.org/software/sed/
+Description: GNU stream editor for filtering/transforming text
+
+Package: sqlite
+Architecture: aarch64
+Version: 3.54.1-1
+Maintainer: @termux
+Installed-Size: 1592
+Depends: readline, zlib
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/sqlite_3.54.1-1_aarch64.deb
+Size: 675592
+MD5sum: 7cbfa78e0c1bc3985c31e6ff494fea07
+SHA1: 91d0a73a56e0400800c672d7e91be90d70860ffd
+SHA256: e4c4711b44cddd74ac2ce3c0efe8ecf7bed47c16dbc26b363881593b8e0682de
+SHA512: 740994c901f687124c07a08ac9b71b21e7047850b3dfab9c7a999ee8172b9755949428fb62fbc61412a2bbe0d4da086f86a8a97ca38e43edfe660c54621318d6
+Homepage: https://www.sqlite.org
+Description: Command line shell for SQLite
+
+Package: swig
+Architecture: aarch64
+Version: 4.5.1
+Maintainer: @termux
+Installed-Size: 7064
+Depends: libc++, pcre2, zlib
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/swig_4.5.1_aarch64.deb
+Size: 947684
+MD5sum: 7c715da4b3b256ed33876ad6c2c4dac8
+SHA1: 2d79b8787dd733faedd19e97e181b0ae79066bec
+SHA256: 844e50f1d1aa27e747b2e963264b13cc8709b7bd8e14f7195fa3ca9beb0335db
+SHA512: ad86f5639e113ee16a8fdc010dc20707c296fb70a205fa1897eb4617f6fda53a1aec5a6270b834ed3ef68d77520f8da0866cd169ca343812e027db996a14a840
+Homepage: https://swig.org
+Description: Generate scripting interfaces to C/C++ code
+
+Package: tar
+Architecture: aarch64
+Version: 1.35-3
+Essential: yes
+Maintainer: @termux
+Installed-Size: 1268
+Depends: libacl, libandroid-glob, libandroid-selinux, libiconv
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/tar_1.35-3_aarch64.deb
+Size: 345548
+MD5sum: 9580c0e08350ef9e8744d452b036c772
+SHA1: c2f14453f301ff9ed5ea22c637edec4aba44a32c
+SHA256: f952df28fa1b1fd07344b07d4e291df42871e4cd97c6a008f5eabe72205ed2d2
+SHA512: 75740a2d7f2592df3daf23f5ec29a6d442adb9569ca2cf700d43a33d85ee7e440abbf2ee58813266b1a95c1881c25bc05b6dd9564c694adb7f56625f9d59933e
+Homepage: https://www.gnu.org/software/tar/
+Description: GNU tar for manipulating tar archives
+
+Package: tcl
+Architecture: aarch64
+Version: 8.6.16
+Maintainer: @termux
+Installed-Size: 7740
+Depends: zlib
+Breaks: tcl-dev, tcl-static
+Replaces: tcl-dev, tcl-static
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/tcl_8.6.16_aarch64.deb
+Size: 2261884
+MD5sum: 84a091d710094b136db0a07caaf7684b
+SHA1: 1d92a1c25bb36d738cd0ad872055d11f859b24ee
+SHA256: 9de1a3e7602f89b12e53acfb597cbed9286c0052b3c8c4181f9196b122486142
+SHA512: d96312d6c52605562a932fb54c73f4f67ea46b084d14cdbe1a537a5661573530b208c165c86394bbca4683a01650e2d74da102b4540c8190b4396cf157812f64
+Homepage: https://www.tcl-lang.org/
+Description: Powerful but easy to learn dynamic programming language
+
+Package: termux-am-socket
+Architecture: aarch64
+Version: 1.5.0-1
+Maintainer: @termux
+Installed-Size: 88
+Depends: libc++
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-am-socket_1.5.0-1_aarch64.deb
+Size: 16380
+MD5sum: ed31cdbcbb353968fb16cf17b5dea560
+SHA1: 3f25ccfc497a52ade35234beda09cc5eff4e9ae0
+SHA256: 901c107e17fad502fba5fa9687cfbd604334d55840066000e44ebe54dd2d3500
+SHA512: 9d659cb05569c964e618229294106beb78daf9a50b7d178f384126b2640715caa9f9dbc624605fe53f8f266b6fbd81916444a34806c77ade0f02ac4f10fe2ad4
+Homepage: https://github.com/termux/termux-am-socket
+Description: A faster version of am with less features that only works while Termux is running
+
+Package: termux-am
+Architecture: all
+Version: 0.8.1
+Maintainer: Michal Bednarski @michalbednarski
+Installed-Size: 620
+Conflicts: termux-tools (<< 0.51)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-am_0.8.1_all.deb
+Size: 575856
+MD5sum: 871ce421f683de6cf6386608a6f0a077
+SHA1: 5b86953bd97fe6d34fff9406bc72ddcb6b4fda2e
+SHA256: 041f918448374e80b19b4c6094eab1d2ffa3fd3d55be6316cd897643f068f90c
+SHA512: 4b33e100963d90557ff7287254e03d4402ccd51588128530833ba0051706a19739fed9e359750f1ac263477621ce4aa4549aabaabadcb530ef1f403f17627552
+Homepage: https://github.com/termux/TermuxAm
+Description: Android Oreo-compatible am command reimplementation
+
+Package: termux-core-static
+Architecture: aarch64
+Version: 0.4.0-1
+Maintainer: @termux
+Installed-Size: 136
+Depends: termux-core (= 0.4.0-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-core-static_0.4.0-1_aarch64.deb
+Size: 20144
+MD5sum: 435b2d93925104f4887da07aca1871d0
+SHA1: e09ed934efabff87c9b6b2c032ba7784724b8df8
+SHA256: 8f87adf1cb0dd11372f607cecd64cd2abaf54bddabf4cbd0a9418b96b6746196
+SHA512: 0dcc1c1230a134cce20a01609567c81725c3e60f287565917c3174ce2a53fc56b6e92ea544bfade08e3c738e06bfd48d190e3c11e255c829fea07ffc5b651a99
+Homepage: https://github.com/termux/termux-core-package
+Description: Static libraries for termux-core
+
+Package: termux-core
+Architecture: aarch64
+Version: 0.4.0-1
+Essential: yes
+Maintainer: @termux
+Installed-Size: 1952
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-core_0.4.0-1_aarch64.deb
+Size: 197220
+MD5sum: d9c7dbe112a3bda6818ff3b669f216ec
+SHA1: 4bad91014a50c1a590d48dcf6578bf0c5e4fb0dd
+SHA256: d4190c4b56685075928afe2bb499de57829a767e42a4a66a2def9823b1f5f723
+SHA512: 5ce10fe6a14c7fdf57c510451824ec87b5ca9b5711843a28fa8a591317f86eac80819a8964ceab0824f1c7a88ed0c2a4020bd57a194d69f86ccf4676c87a2db0
+Homepage: https://github.com/termux/termux-core-package
+Description: Utils and libraries for Termux core
+
+Package: termux-exec-static
+Architecture: aarch64
+Version: 1:2.5.0-1
+Maintainer: @termux
+Installed-Size: 76
+Depends: termux-exec (= 1:2.5.0-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-exec-static_1.2.5.0-1_aarch64.deb
+Size: 10580
+MD5sum: c337fc036a8b4a3299038f539f83f254
+SHA1: 54ef33e25a860c2c838e924102a17565bf3a6b34
+SHA256: 5fc3bc5e7bff7112b86d1f1f9f125c6ec3d80aa8e9985a200f82347292ee9806
+SHA512: c1fcffaaf831c1821c66a9aaa7f3b4b3bc80dafd092674e6c63512c8d3cee32f8cd4653b82a7a6db2cee3d4e75e9653b8e597e803edeaedac25156ccff5545f4
+Homepage: https://github.com/termux/termux-exec-package
+Description: Static libraries for termux-exec
+
+Package: termux-exec
+Architecture: aarch64
+Version: 1:2.5.0-1
+Essential: yes
+Maintainer: @termux
+Installed-Size: 2092
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-exec_1.2.5.0-1_aarch64.deb
+Size: 286868
+MD5sum: 909080eaaddd47c7b79ea67e0ea1f3cf
+SHA1: b6c53c01a729918b3994d9068a7ca29a01b499bc
+SHA256: 1a8e1dc5cb5e1ae291202292f7cdeccc1ac70084c5ff1a97dee66d4eab563b8d
+SHA512: 03efbd2604b650a381bd37de3610c29923568e33e8a7d311c2e1b02795d095e5079ec443f048503f9ff834c7e45105612e632b055e79ae6d3c5c6710454531bf
+Homepage: https://github.com/termux/termux-exec-package
+Description: Utils and libraries for Termux exec including a LD_PRELOAD shared library for proper functioning of the Termux execution environment
+
+Package: termux-keyring
+Architecture: all
+Version: 3.14
+Essential: yes
+Maintainer: @termux
+Installed-Size: 196
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-keyring_3.14_all.deb
+Size: 45024
+MD5sum: 812e4d21fefe0257904aaf11d25c6f5c
+SHA1: f8b5da856a34fdf9bf8fe6f7c59c24e6fa5b4c02
+SHA256: bdff93856bfa9a41b2d8ca751b6de1ae9c8bdfb534b5accd69a695f4de43397a
+SHA512: 58073dee4d425cd080bd415ade058f2dc6a74e5adb89fdb33e340bbb7238a24bdebc82784d2048c7d06bb6fbda06aacbe119199b535ac874d75a8a746573e692
+Homepage: https://github.com/termux
+Description: GPG public keys for the official Termux repositories
+
+Package: termux-licenses
+Architecture: all
+Version: 2.2
+Essential: yes
+Maintainer: @termux
+Installed-Size: 372
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-licenses_2.2_all.deb
+Size: 52260
+MD5sum: c323bb68e692515293b70082161b71c9
+SHA1: b823817a360d8730e3d9e280562a9fbf39309a35
+SHA256: c3461683f122be28ec98d4ccb57adc0cfc8809205a3207f53f8ee5e66ec2cda1
+SHA512: 5d838ebf837996408ce9303c1beabde0a7f90aa82abe4ccf1a67852ac2ec598af88db2fd946502dd9a071250a8f2cd50caefb81bb0e00e913606ebcfa333cf54
+Homepage: https://termux.dev
+Description: Contains LICENSE files for common licenses
+
+Package: termux-tools
+Architecture: aarch64
+Version: 1.46.0+really1.45.0-2
+Essential: yes
+Maintainer: @termux
+Installed-Size: 236
+Depends: bzip2, coreutils, curl, dash, diffutils, findutils, gawk, grep, gzip, less, procps, psmisc, sed, tar, termux-am (>= 0.8.0), termux-am-socket (>= 1.5.0), termux-core, termux-exec, util-linux, xz-utils, dialog
+Recommends: ed, dos2unix, inetutils, net-tools, patch, unzip
+Suggests: termux-api
+Conflicts: procps (<< 3.3.15-2)
+Breaks: termux-keyring (<< 1.9)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/termux-tools_1.46.0+really1.45.0-2_aarch64.deb
+Size: 26600
+MD5sum: fe45c14b22c04ddf26f6afcf23ac7ea0
+SHA1: eb6f75e9051e138d82eed5351bfdb08ccb34a38b
+SHA256: 6caf7a8d8d6695a39d7c6d79c81c420c2beae85f883e9e4a8e59f33998e8f17a
+SHA512: 3b69b0e20bcc641deb522cfc9438c3e0dfe913fd2e262989b6a3cdcd6748fb2bea43006af97d9907bf650aa44ab03e70ec2062c1051f066189c37fa2bdeb7bfd
+Homepage: https://termux.dev/
+Description: Basic system tools for Termux
+
+Package: tk
+Architecture: aarch64
+Version: 8.6.14-1
+Maintainer: @termux
+Installed-Size: 5572
+Depends: fontconfig, libx11, libxft, libxss, tcl
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/tk_8.6.14-1_aarch64.deb
+Size: 1755668
+MD5sum: c0f2ae1962abbe36740290114c70e06f
+SHA1: b6056c8ee28f2a78e595205e06b5c962c56a385f
+SHA256: 16d9a300aabb1292e88f4e654777438106a4cf50f81f1f6fbda06dbb71086266
+SHA512: 0adb8850a3e3832a8bfdcb97ce36613f5635937a736403d5705905dbaac5763553054a37d175c9fa86f0f8d958d483d81a97b0a22553d7a8d6b84510a4adbfca
+Homepage: https://tcl.sourceforge.net/
+Description: A windowing toolkit for use with tcl
+
+Package: tor
+Architecture: aarch64
+Version: 0.4.9.17
+Maintainer: @termux
+Installed-Size: 29484
+Depends: libevent, liblzma, openssl, resolv-conf, zlib
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/tor_0.4.9.17_aarch64.deb
+Size: 3431368
+MD5sum: 3b443a5e996dd87d084bc4a38717ebf9
+SHA1: ac926d0fc959d897a0965e49b4f741cdd4fe8a9e
+SHA256: 7a9a790578cebe30fe3f6750f609660df2b8d217f69be9bfd4b642f0974d21da
+SHA512: af45960ab1d8c0b347f37fb52a8582c5c8179d9a74ab8051c9442d4fd1d7909c80afba766bd93d06b211418fde0e66e748a24bb38452c4ef2acd584dd21202ec
+Homepage: https://www.torproject.org
+Description: The Onion Router anonymizing overlay network
+
+Package: ttf-dejavu
+Architecture: all
+Version: 2.37-8
+Maintainer: @termux
+Installed-Size: 10108
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/ttf-dejavu_2.37-8_all.deb
+Size: 2460164
+MD5sum: f92e17a18b97ee2908b005f68f64f4c0
+SHA1: a77df43940c3ca0feac735f6b6b541bd8def0dcb
+SHA256: 31226958ddabe4eb51c9784c22b24efc9ed99b4cb6b454590022d7c7ddbc251b
+SHA512: 1ac433007ddf2032890cdf890d065b1d084d5e57adfa1c8443f5a8d620d6a8f17b3aafed7e59dbdf5ffe7578260c22c28a3a07c84beab7457498b397eedee2ca
+Homepage: https://dejavu-fonts.github.io/
+Description: Font family based on the Bitstream Vera Fonts with a wider range of characters
+
+Package: unbound
+Architecture: aarch64
+Version: 1.26.2
+Maintainer: @termux
+Installed-Size: 3524
+Depends: libexpat, libunbound (= 1.26.2)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/unbound_1.26.2_aarch64.deb
+Size: 660712
+MD5sum: 528b92a5728e62bc636cd76cd56ab23c
+SHA1: ca1defc2ac4de8344092bd12a6cec245dc98135f
+SHA256: cc06e21b21e68752961c336b54d55a50f670b83caf60a7fad10c5d5c67fb225b
+SHA512: 4d60b5995c86c26008bb0811ac7c6ed442d5c8661a064bf58f9370f68243bfa34fecab88bbb640dba1d0e014598d5204aabef82737e3f422ee23fc917aa83cbd
+Homepage: https://unbound.net/
+Description: Unbound command-line tools
+
+Package: unzip
+Architecture: aarch64
+Version: 6.0-10
+Maintainer: @termux
+Installed-Size: 332
+Depends: libbz2
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/unzip_6.0-10_aarch64.deb
+Size: 116532
+MD5sum: ffb735f6918fdedf1dfc0da0177b1bd4
+SHA1: 78e9558f4534382afb3115982ef2a62c22e90b21
+SHA256: 85f0e730845db6438d1a2ba1d6ffbb8ca3ce0c6389059ec53bb6e57b7db40a5f
+SHA512: 245f7bdf65bb94312846dcd82b56c110ba80d1cb102c438f16ba3b1c591e4d8973bb5f5546f11907804466407022c87e66bf42fc4dfd28ffd7d515ac00e5980d
+Homepage: https://sourceforge.net/projects/infozip/
+Description: Tools for working with zip files
+
+Package: util-linux-static
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 3316
+Depends: util-linux (= 2.42.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/util-linux-static_2.42.4_aarch64.deb
+Size: 439096
+MD5sum: 593b3cd877ee0cceda47fb47b6423bf2
+SHA1: 67fbcff1d76cfdad4dc212e5eb7004a072c5bf95
+SHA256: 15bbe1640150eafca0aa3ff7689e80da74e2fb8f91f661bd11de9ccc67dc8962
+SHA512: d5fbc31480ec211bf57db40ed1109b31ef3db3742c0922a88169188b9269c4507244c63023773d1d0bed997ec003ebef7d0b32b5e1484fbc0f7b1e9f7f2d3a3b
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Static libraries for util-linux
+
+Package: util-linux
+Architecture: aarch64
+Version: 2.42.4
+Essential: yes
+Maintainer: @termux
+Installed-Size: 4676
+Depends: libandroid-glob, libandroid-posix-semaphore, libcap-ng, libsmartcols, ncurses, zlib
+Breaks: util-linux-dev
+Replaces: util-linux-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/util-linux_2.42.4_aarch64.deb
+Size: 798272
+MD5sum: 3ea0d723cfdd9529e3146e7aef4011d7
+SHA1: c05b0fb1584df2908a3424a4c3759e3e60693fb5
+SHA256: ab3ecdfcb83b22360502f61ca57d91f96766d2211114cd0bd7ddd23971c3e97b
+SHA512: b5c4a843271071bd9ef69bc8cbba15cdd2585e98253cbeb0294bd124d4c3ba18b64ae50064723b9db37e9e801c23bab05315170e8feb9b60d111ea76514c9787
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Miscellaneous system utilities
+
+Package: uuid-utils
+Architecture: aarch64
+Version: 2.42.4
+Maintainer: @termux
+Installed-Size: 236
+Depends: libsmartcols, libuuid
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/uuid-utils_2.42.4_aarch64.deb
+Size: 41896
+MD5sum: c79c9d2c16b85c49fb235b6493933ed7
+SHA1: 95a53d63201cc2c6688b302617619085b4ece289
+SHA256: 0bd517704a775ec62113a8b0fcc8c624a28e373f35df4aef6989b36c4f03d574
+SHA512: f9a0f2b0d37bb382fafd05a0ee64678ea164f13b46f2409a0c69e2e879069b35892d38a29e0a7eace6b225915abb50c36b6b5c67317d28b22f43de96f2d1ba2c
+Homepage: https://en.wikipedia.org/wiki/Util-linux
+Description: Utilities for handling universally unique identifiers
+
+Package: xcb-proto
+Architecture: all
+Version: 1.17.0-3
+Maintainer: @termux
+Installed-Size: 812
+Conflicts: xcbproto
+Replaces: xcbproto
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xcb-proto_1.17.0-3_all.deb
+Size: 78628
+MD5sum: 9a94df155916dc3581f946f1f8e9b401
+SHA1: 692c87775808362b2094a777d822c36b5aa885f6
+SHA256: a17fd0b94ebdc7b7f87a937205385613e1c463c1b999ad692ccac6a07e8c6726
+SHA512: bcb11173f297722c3a7070f319c31a025a38873b7fafe6195964713ebaa1ec1aa87870144d683deb4e263b0e89e01696ad422f12077c0483c7270996460cadb2
+Homepage: https://xcb.freedesktop.org/
+Description: XML-XCB protocol descriptions
+
+Package: xorg-util-macros
+Architecture: all
+Version: 1.20.2
+Maintainer: @termux
+Installed-Size: 144
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xorg-util-macros_1.20.2_all.deb
+Size: 21988
+MD5sum: 127eebb5129efd057a5f2ca96420a4c3
+SHA1: 6e59d8b0f82a6103e25cf62e0d493a059cfe2e38
+SHA256: 21492097504bd404154eaa6e339e749a9a907e40f282f5efc6faca2f4b40e64b
+SHA512: d4c887480d4d3c1293a50a512a71a19c5df26135525ccb96bdc2ab003a918792d1af22fc657e352d322495635662651ff1fe900f62722e2adfdba4c6e1abf43a
+Homepage: https://xorg.freedesktop.org/
+Description: X.Org Autotools macros
+
+Package: xorgproto
+Architecture: all
+Version: 2026.1
+Maintainer: @termux
+Installed-Size: 2296
+Depends: xorg-util-macros
+Conflicts: x11-proto
+Replaces: x11-proto
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xorgproto_2026.1_all.deb
+Size: 249672
+MD5sum: e63e23a623b0cba18684260130e0953a
+SHA1: e3f2cfcece4518fba02cfb5e296dd853e42ab3e2
+SHA256: a2a73c71222a70b4ccc9d21df747e5af896fe5ddcc75c4faee310baa38273b10
+SHA512: 5de6d9de0113fc041f0f6038de8ffaccdbdd5352f5454d1dfb0bd560fa02ba1de3a08da5a5c9442cfa4c18d722c7232c13d04529f9345e71bce7de7fc6260bc3
+Homepage: https://xorg.freedesktop.org/
+Description: X.Org X11 Protocol headers
+
+Package: xsltproc
+Architecture: aarch64
+Version: 1.1.45-1
+Maintainer: @termux
+Installed-Size: 68
+Depends: libxslt (= 1.1.45-1)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xsltproc_1.1.45-1_aarch64.deb
+Size: 11956
+MD5sum: 7e219d09efbaac4840e37f520fd4cb16
+SHA1: 2f5e027e28b5046bf2dc8ea7a9a9a95f50e41181
+SHA256: 49155c2cb23723afec8f97b3af42c1920307dd8dd6c6947a91dd3a58b8c1ff99
+SHA512: aa397c0c9658a14b8cfb8e7ef8cf0cd03ff99797a82b27a116f7ef80fcce5b143f40fa5e15a92fb52ce3248e59c7cb7c4c94340c2d8fda8b0ac279318ace9183
+Homepage: http://xmlsoft.org/libxslt/
+Description: XSLT command line processor
+
+Package: xtrans
+Architecture: all
+Version: 1.6.0
+Maintainer: @termux
+Installed-Size: 300
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xtrans_1.6.0_all.deb
+Size: 39920
+MD5sum: 17f9322b5b47326cbaf71b28f0bb8ab4
+SHA1: a37927e4d2a894b0ffa70c7ec257d6fd40d21cc8
+SHA256: 1841f0c4717181d8832daf8beefb811d62387ebc101a9b0a5386983777b7e909
+SHA512: 9f76a13b198a1a4d16bf214f7745af55ca6497c86e4d36fe8bd1585674e0bab64ef4a15a2c87feafa13a82744e516d2133b0b9127896e5feef3de67057180e71
+Homepage: https://xorg.freedesktop.org/
+Description: X transport library
+
+Package: xxhash-static
+Architecture: aarch64
+Version: 0.8.4
+Maintainer: @termux
+Installed-Size: 52
+Depends: xxhash (= 0.8.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xxhash-static_0.8.4_aarch64.deb
+Size: 8588
+MD5sum: e88588217618ef7f099d09c40f4aba32
+SHA1: e126c4aaec29e5a58e826140f68d6a01b2e88088
+SHA256: ddb184069fd2802731de432552bf1e5c60d0e4034af866a6ab03e10ced5acfac
+SHA512: cec6ce260432e36c7b1b1767a4d6e71a09e99b2ebe2c2f5ba775a965da1bc0fccec8a6e47ed2a7f84e553a6debcf4336f5cdc21758429246e12a688691d419a7
+Homepage: https://cyan4973.github.io/xxHash/
+Description: Static libraries for xxhash
+
+Package: xxhash
+Architecture: aarch64
+Version: 0.8.4
+Maintainer: @termux
+Installed-Size: 420
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xxhash_0.8.4_aarch64.deb
+Size: 80292
+MD5sum: 6b687432c99986455783d0123c0e2bc7
+SHA1: b87818c4997b9a745ffcb43af931ab4942b97116
+SHA256: 3cb08b4eab29275285fc8fd7071fa1f405f7bcac1728389347c9cd75f93ad3c2
+SHA512: 62f1246560e1bcc3eb8f4777cb84030b1da760bf5659f9375f20602af84264e3cf1008a1d137e52b1e11dd7f6fa541695637a798e56a4e11cb2efd07a570d981
+Homepage: https://cyan4973.github.io/xxHash/
+Description: Extremely fast non-cryptographic hash algorithm
+
+Package: xz-utils
+Architecture: aarch64
+Version: 5.8.4
+Essential: yes
+Maintainer: @termux
+Installed-Size: 228
+Depends: liblzma (= 5.8.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/xz-utils_5.8.4_aarch64.deb
+Size: 71316
+MD5sum: 9b776d525717499b2b327996d951a64b
+SHA1: 10b390331d725fbff425203deefe5dc70d3e70b0
+SHA256: f1fc3a2cfd92dae2cd306c636405f265000582cf9bd586f868dcdc99c6b756c5
+SHA512: 1da8755b60b1e37c806a2e20a21313f7e928bd29fd6b682894d138e48b3d199e8c0eda8d710ee6f4d64ab8ac574c261afd140a77f2114185e982ccef65ff2304
+Homepage: https://tukaani.org/xz/
+Description: XZ-format compression tools
+
+Package: zlib-static
+Architecture: aarch64
+Version: 1.4
+Maintainer: @termux
+Installed-Size: 140
+Depends: zlib (= 1.4)
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/zlib-static_1.4_aarch64.deb
+Size: 35960
+MD5sum: 1a302526f0b3656d801166c415198ac6
+SHA1: dc1179cc71b4f9f94effb3ce001b0f8896228385
+SHA256: e0f28bdda2497f1ca63d2bae94d58aab8eb36b08a9d4b1287fd75ed1b6a9c333
+SHA512: cc3f44b27e1f1b29d23da8dc86fab3b59618e1cb3c5affb0798f2494e2ca3a992bcb4dd50e6f58be73c096d17aa811bccd3f2a838bb48d82c93026fbf3995ebc
+Homepage: https://www.zlib.net/
+Description: Static libraries for zlib
+
+Package: zlib
+Architecture: aarch64
+Version: 1.4
+Maintainer: @termux
+Installed-Size: 268
+Breaks: ndk-sysroot (<< 19b-3), zlib-dev
+Replaces: ndk-sysroot (<< 19b-3), zlib-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/zlib_1.4_aarch64.deb
+Size: 63736
+MD5sum: 2577b1bddb2384dc50d8ab46bc77316e
+SHA1: 2af85f24a282306b2e4d7720df42a8e69b3d6af6
+SHA256: 51810ac09cb272e58d61a9aa394546328f4abae2a6d00687dbeffaefba2e9ff2
+SHA512: a73f36a85e5d596489e2d138c74542ae28fb2f4b4fab582eb3b9f60c85332644923ed3efb2109b53597397a89c6a761ae33d158b42d0b16056dd51608d03db30
+Homepage: https://www.zlib.net/
+Description: Compression library implementing the deflate compression method found in gzip and PKZIP
+
+Package: zstd
+Architecture: aarch64
+Version: 1.5.7-1
+Maintainer: @termux
+Installed-Size: 1312
+Depends: liblzma, zlib
+Breaks: zstd-dev
+Replaces: zstd-dev
+Filename: https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-distro-v1/zstd_1.5.7-1_aarch64.deb
+Size: 361512
+MD5sum: 9c78dc342c13c69196dc1b6dfaaf7217
+SHA1: dbb63f9cb253c2ee97d2f0b65ae562f939fcb279
+SHA256: e55c9a69396c3c2ba039e8c137d4980d18aa4ee05b9a0e99d26808a2e85f7323
+SHA512: fe75e8126bd3853331e184193083794d0eac6873f9778e4b96958ed8478bea3ab0bead64066fa104a4c33decd71edc541c60114a0b88697df52d7a884609c6dc
+Homepage: https://github.com/facebook/zstd
+Description: Zstandard compression
+

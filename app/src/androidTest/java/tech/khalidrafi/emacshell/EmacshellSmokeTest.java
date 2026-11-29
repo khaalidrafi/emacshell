@@ -394,19 +394,30 @@ public class EmacshellSmokeTest {
 
         File pkgFile = new File(prefixBin(), "pkg");
         assertTrue("bin/pkg missing after bootstrap", pkgFile.isFile());
-        // TermuxInstaller repairs pkg / mirrors and purges pre-patch-4
-        // dpkg-perl / dpkg-scanpackages right after staging moves to usr/;
-        // poll briefly in case ensureBootstrap() saw bin/bash immediately
+        // TermuxInstaller upgrades pkg to v2 (skip-fetch when Release
+        // unchanged), strips upstream mirrors, seeds the bundled
+        // emacshell-packages index, and purges pre-patch-4 dpkg-perl /
+        // dpkg-scanpackages right after staging moves to usr/; poll
+        // briefly in case ensureBootstrap() saw bin/bash immediately
         // after renameTo().
+        String listPrefix = "github.com_khaalidrafi_emacshell_releases_download_emacshell-packages-v1_._";
+        File seededRelease = new File(filesDir, "usr/var/lib/apt/lists/" + listPrefix + "Release");
+        File seededPackages = new File(filesDir, "usr/var/lib/apt/lists/" + listPrefix + "Packages");
         long healthDeadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(45);
         while (System.currentTimeMillis() < healthDeadline) {
             String pkgText = readAll(pkgFile);
-            if (pkgText.contains("emacshell-packages"))
+            if (pkgText.contains("custom-prefix pkg wrapper v2")
+                    && seededRelease.isFile() && seededRelease.length() > 0
+                    && seededPackages.isFile() && seededPackages.length() > 0)
                 break;
             Thread.sleep(500);
         }
-        assertTrue("bin/pkg must enforce emacshell-packages: " + readAll(pkgFile),
-                readAll(pkgFile).contains("emacshell-packages"));
+        assertTrue("bin/pkg must enforce emacshell-packages v2: " + readAll(pkgFile),
+                readAll(pkgFile).contains("custom-prefix pkg wrapper v2"));
+        assertTrue("bundled emacshell-packages Release missing after bootstrap: " + seededRelease,
+                seededRelease.isFile() && seededRelease.length() > 0);
+        assertTrue("bundled emacshell-packages Packages missing after bootstrap: " + seededPackages,
+                seededPackages.isFile() && seededPackages.length() > 0);
 
         File mirrorsDir = new File(filesDir, "usr/etc/termux/mirrors");
         for (String region : new String[] {
@@ -436,34 +447,56 @@ public class EmacshellSmokeTest {
         assertFalse("dpkg-scanpackages must not be installed in var/lib/dpkg/status",
                 dpkgScanpackagesInstalled);
 
-        // Exercise real `pkg update` and `apt-get upgrade --dry-run` in the
-        // app's own Termux environment to prove `pkg` does NOT overwrite
-        // sources.list with an upstream com.termux mirror and resolves cleanly.
+        // Verify the bundled index resolves package policy offline BEFORE
+        // any `pkg update' runs.
         // Run with CWD = usr/bin: on x86_64 CI emulators executing arm64
         // binaries via ndk_translation binfmt_misc, bare PATH-resolved
         // argv[0] names (id, grep, dirname, mkdir, dpkg) fail realpath(argv[0])
         // unless present in CWD. Real arm64 kernels ignore CWD here.
         File prefixDir = new File(filesDir, "usr");
+        ProcessBuilder policyPb = new ProcessBuilder(
+                new File(prefixBin(), "apt-cache").getAbsolutePath(), "policy", "bash");
+        policyPb.directory(prefixBin());
+        policyPb.redirectErrorStream(true);
+        policyPb.environment().put("HOME", filesDir.getAbsolutePath());
+        policyPb.environment().put("PREFIX", prefixDir.getAbsolutePath());
+        policyPb.environment().put("PATH", prefixBin().getAbsolutePath());
+        policyPb.environment().put("TMPDIR", new File(prefixDir, "tmp").getAbsolutePath());
+        policyPb.environment().remove("LD_LIBRARY_PATH");
+        policyPb.environment().remove("LD_PRELOAD");
+        Process policyProc = policyPb.start();
+        String policyOut = readStream(policyProc);
+        int policyRc = policyProc.waitFor();
+        assertEquals("`apt-cache policy bash' exited non-zero: " + policyOut, 0, policyRc);
+        assertTrue("bundled emacshell-packages index not visible to apt-cache before update: "
+                        + policyOut,
+                policyOut.contains("emacshell-packages-v1"));
+
+        // Exercise real `pkg --check-mirror update': when the bundled index
+        // matches the remote Release, pkg skips fetching Packages.gz,
+        // records the ETag, and reuses the 0-byte HEAD check on repeat runs.
         ProcessBuilder pb = new ProcessBuilder(
                 pkgFile.getAbsolutePath(), "--check-mirror", "update");
         pb.directory(prefixBin());
         pb.redirectErrorStream(true);
-        pb.environment().put("HOME", filesDir.getAbsolutePath());
-        pb.environment().put("PREFIX", prefixDir.getAbsolutePath());
-        pb.environment().put("PATH", prefixBin().getAbsolutePath());
-        pb.environment().put("TMPDIR", new File(prefixDir, "tmp").getAbsolutePath());
-        pb.environment().remove("LD_LIBRARY_PATH");
-        pb.environment().remove("LD_PRELOAD");
+        pb.environment().putAll(policyPb.environment());
         Process proc = pb.start();
-        StringBuilder pkgOut = new StringBuilder();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(
-                proc.getInputStream(), StandardCharsets.UTF_8))) {
-            int c;
-            while ((c = r.read()) != -1)
-                pkgOut.append((char) c);
-        }
+        String pkgOut = readStream(proc);
         int rc = proc.waitFor();
         assertEquals("`pkg --check-mirror update' exited non-zero: " + pkgOut, 0, rc);
+        assertTrue("expected skip-fetch message when repo matches bundled index, got: " + pkgOut,
+                pkgOut.contains("skipping index fetch") || pkgOut.contains("Get:"));
+
+        // Second invocation hits the saved ETag HEAD fast-path when up to date.
+        ProcessBuilder pb2 = new ProcessBuilder(
+                pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        pb2.directory(prefixBin());
+        pb2.redirectErrorStream(true);
+        pb2.environment().putAll(policyPb.environment());
+        Process proc2 = pb2.start();
+        String pkgOut2 = readStream(proc2);
+        int rc2 = proc2.waitFor();
+        assertEquals("second `pkg --check-mirror update' exited non-zero: " + pkgOut2, 0, rc2);
 
         String sourcesAfterPkg = readAll(sources);
         assertTrue("sources.list must still point at emacshell-packages-v1 after pkg update: "
@@ -481,17 +514,22 @@ public class EmacshellSmokeTest {
                 new File(prefixBin(), "apt-get").getAbsolutePath(), "upgrade", "--dry-run");
         upgPb.directory(prefixBin());
         upgPb.redirectErrorStream(true);
-        upgPb.environment().putAll(pb.environment());
+        upgPb.environment().putAll(policyPb.environment());
         Process upgProc = upgPb.start();
-        StringBuilder upgOut = new StringBuilder();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(
-                upgProc.getInputStream(), StandardCharsets.UTF_8))) {
-            int c;
-            while ((c = r.read()) != -1)
-                upgOut.append((char) c);
-        }
+        String upgOut = readStream(upgProc);
         int upgRc = upgProc.waitFor();
         assertEquals("`apt-get upgrade --dry-run' exited non-zero: " + upgOut, 0, upgRc);
+    }
+
+    private static String readStream(Process proc) throws Exception {
+        StringBuilder out = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                proc.getInputStream(), StandardCharsets.UTF_8))) {
+            int c;
+            while ((c = r.read()) != -1)
+                out.append((char) c);
+        }
+        return out.toString();
     }
 
     private static boolean isPackageInstalled(File statusFile, String pkgName) {

@@ -371,7 +371,7 @@ replacement = r'''termux_step_post_make_install() {
 
 	cat > "$TERMUX_PREFIX/bin/pkg" <<-EMACSHELL_PKG
 		#!${TERMUX_PREFIX}/bin/bash
-		# emacshell: custom-prefix pkg wrapper (never rotates to upstream com.termux mirrors)
+		# emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)
 		set -eu
 
 		if [[ "\$(id -u)" == "0" ]]; then
@@ -384,6 +384,13 @@ replacement = r'''termux_step_post_make_install() {
 		REPO_TAG="${emacshell_repo_tag}"
 		REPO_URL="${emacshell_repo_url}"
 		REPO_LINE="deb [trusted=yes] \${REPO_URL} ./"
+		LISTS_DIR="${TERMUX_PREFIX}/var/lib/apt/lists"
+		LIST_PREFIX="github.com_khaalidrafi_emacshell_releases_download_\${REPO_TAG}_._"
+		RELEASE_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Release"
+		METADATA_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Packages"
+		ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag"
+		PENDING_ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag.pending"
+		PKGCACHE_FILE="${emacshell_cache_dir}/apt/pkgcache.bin"
 
 		show_help() {
 			local cache_size
@@ -429,6 +436,130 @@ replacement = r'''termux_step_post_make_install() {
 			mtime=\$(date -r "\$1" '+%s')
 			now=\$(date '+%s')
 			echo \$((now - mtime))
+		}
+
+		local_packages_file() {
+			if [ -s "\$METADATA_FILE" ]; then
+				echo "\$METADATA_FILE"
+				return 0
+			fi
+			local f
+			for f in "\${METADATA_FILE}".*; do
+				if [ -s "\$f" ]; then
+					echo "\$f"
+					return 0
+				fi
+			done
+			return 1
+		}
+
+		has_local_repo_index() {
+			[ -s "\$RELEASE_FILE" ] && local_packages_file >/dev/null 2>&1
+		}
+
+		has_extra_apt_sources() {
+			local sources="${TERMUX_PREFIX}/etc/apt/sources.list"
+			local sources_d="${TERMUX_PREFIX}/etc/apt/sources.list.d"
+			if [ -f "\$sources" ]; then
+				while IFS= read -r line || [ -n "\$line" ]; do
+					if [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [ "\$line" != "\$REPO_LINE" ]; then
+						return 0
+					fi
+				done < "\$sources"
+			fi
+			if [ -d "\$sources_d" ]; then
+				local list_file
+				for list_file in "\$sources_d"/*.list; do
+					[ -f "\$list_file" ] || continue
+					if grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' "\$list_file"; then
+						return 0
+					fi
+				done
+			fi
+			return 1
+		}
+
+		ensure_pkgcache() {
+			has_local_repo_index || return 0
+			mkdir -p "${emacshell_cache_dir}/apt/archives/partial" "\${LISTS_DIR}/partial"
+			local pkg_file
+			pkg_file="\$(local_packages_file)" || return 0
+			if [ ! -s "\$PKGCACHE_FILE" ] || [ "\$RELEASE_FILE" -nt "\$PKGCACHE_FILE" ] || [ "\$pkg_file" -nt "\$PKGCACHE_FILE" ] || [ "${TERMUX_PREFIX}/etc/apt/sources.list" -nt "\$PKGCACHE_FILE" ]; then
+				apt-cache gencaches >/dev/null 2>&1 || true
+			fi
+		}
+
+		check_remote_release_status() {
+			rm -f "\$PENDING_ETAG_FILE"
+			if ! has_local_repo_index; then
+				echo "changed"
+				return 0
+			fi
+			local ua="Termux-PKG/2.0 release-checker (termux-tools) Emacshell (${emacshell_pkg})"
+			if [ -s "\$ETAG_FILE" ]; then
+				local saved_etag head_hdrs remote_etag
+				saved_etag="\$(cat "\$ETAG_FILE" 2>/dev/null || true)"
+				head_hdrs="\$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent "\$ua" "\$REPO_URL/Release" 2>/dev/null || true)"
+				remote_etag="\$(printf '%s\n' "\$head_hdrs" | tr -d '\r' | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
+				if [ -n "\$saved_etag" ] && [ -n "\$remote_etag" ] && [ "\$saved_etag" = "\$remote_etag" ]; then
+					echo "unchanged"
+					return 0
+				fi
+			fi
+			local tmp_rel tmp_hdr new_etag
+			tmp_rel="\$(mktemp)"
+			tmp_hdr="\$(mktemp)"
+			if timeout 20 curl -fsSL --connect-timeout 10 --max-time 18 --user-agent "\$ua" -D "\$tmp_hdr" -o "\$tmp_rel" "\$REPO_URL/Release" 2>/dev/null; then
+				new_etag="\$(tr -d '\r' < "\$tmp_hdr" | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
+				if cmp -s "\$tmp_rel" "\$RELEASE_FILE"; then
+					[ -n "\$new_etag" ] && printf '%s' "\$new_etag" > "\$ETAG_FILE" 2>/dev/null || true
+					rm -f "\$tmp_rel" "\$tmp_hdr"
+					echo "unchanged"
+					return 0
+				fi
+				[ -n "\$new_etag" ] && printf '%s' "\$new_etag" > "\$PENDING_ETAG_FILE" 2>/dev/null || true
+				rm -f "\$tmp_rel" "\$tmp_hdr"
+				echo "changed"
+				return 0
+			fi
+			rm -f "\$tmp_rel" "\$tmp_hdr"
+			echo "offline"
+		}
+
+		run_apt_update_with_etag() {
+			rm -f "\$ETAG_FILE"
+			apt update
+			if [ -s "\$PENDING_ETAG_FILE" ]; then
+				mv -f "\$PENDING_ETAG_FILE" "\$ETAG_FILE" 2>/dev/null || rm -f "\$PENDING_ETAG_FILE"
+			fi
+		}
+
+		run_smart_update() {
+			local allow_offline="\${1:-false}"
+			if has_extra_apt_sources; then
+				apt update
+				return
+			fi
+			local status
+			status="\$(check_remote_release_status)"
+			case "\$status" in
+				unchanged)
+					ensure_pkgcache
+					touch "\$PKGCACHE_FILE" 2>/dev/null || true
+					echo "[*] emacshell-packages (\${REPO_TAG}) is already at the latest release; skipping index fetch."
+					;;
+				changed)
+					run_apt_update_with_etag
+					;;
+				offline)
+					if [ "\$allow_offline" = "true" ] && has_local_repo_index; then
+						ensure_pkgcache
+						echo "[!] Could not reach \${REPO_URL}; using bundled/cached package index."
+					else
+						apt update
+					fi
+					;;
+			esac
 		}
 
 		select_mirror() {
@@ -495,16 +626,44 @@ replacement = r'''termux_step_post_make_install() {
 		}
 
 		update_apt_cache() {
-			local metadata_file="${TERMUX_PREFIX}/var/lib/apt/lists/github.com_khaalidrafi_emacshell_releases_download_\${REPO_TAG}_._Packages"
-			if [ ! -e "${emacshell_cache_dir}/apt/pkgcache.bin" ] || [ ! -e "\$metadata_file" ]; then
-				apt update
+			if has_extra_apt_sources; then
+				if [ ! -e "\$PKGCACHE_FILE" ] || ! has_local_repo_index; then
+					apt update
+					return
+				fi
+				local cache_modified sources_modified
+				cache_modified=\$(last_modified "\$PKGCACHE_FILE")
+				sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
+				if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
+					apt update
+				fi
+				return
+			fi
+			if ! has_local_repo_index; then
+				run_apt_update_with_etag
+				return
+			fi
+			ensure_pkgcache
+			if [ ! -e "\$PKGCACHE_FILE" ]; then
+				run_smart_update true
 				return
 			fi
 			local cache_modified sources_modified
-			cache_modified=\$(last_modified "${emacshell_cache_dir}/apt/pkgcache.bin")
+			cache_modified=\$(last_modified "\$PKGCACHE_FILE")
 			sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
 			if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
-				apt update
+				local status
+				status="\$(check_remote_release_status)"
+				case "\$status" in
+					unchanged)
+						touch "\$PKGCACHE_FILE" 2>/dev/null || true
+						;;
+					changed)
+						run_apt_update_with_etag
+						;;
+					offline)
+						;;
+				esac
 			fi
 		}
 
@@ -526,17 +685,17 @@ replacement = r'''termux_step_post_make_install() {
 			apt)
 				case "\$CMD" in
 					f*) dpkg -L "\$@";;
-					sh*|inf*) apt show "\$@";;
+					sh*|inf*) ensure_pkgcache; apt show "\$@";;
 					add|i*) select_mirror; update_apt_cache; apt install "\$@";;
 					autoc*) apt autoclean;;
 					cl*) apt clean;;
-					list-a*) apt list "\$@";;
+					list-a*) ensure_pkgcache; apt list "\$@";;
 					list-i*) apt list --installed "\$@";;
 					rei*) apt install --reinstall "\$@";;
 					se*) select_mirror; update_apt_cache; apt search "\$@";;
 					un*|rem*|rm|del*) apt remove "\$@";;
-					upd*) select_mirror; apt update;;
-					up|upg*) select_mirror; apt update; apt full-upgrade "\$@";;
+					upd*) select_mirror; run_smart_update false;;
+					up|upg*) select_mirror; run_smart_update true; apt full-upgrade "\$@";;
 					*) ERROR=true;;
 				esac;;
 			pacman)
