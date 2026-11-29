@@ -2,7 +2,7 @@ package tech.khalidrafi.emacshell;
 
 import android.content.Context;
 
-import com.termux.shared.logger.Logger;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -95,7 +95,7 @@ public final class FeatureBridgeServer {
             t.setDaemon(true);
             t.start();
         } catch (IOException e) {
-            Logger.logError(LOG_TAG, "cannot start: " + e.getMessage());
+            Log.e(LOG_TAG, "cannot start: " + e.getMessage());
         }
     }
 
