@@ -1,0 +1,43 @@
+// feature-autofill -- Android autofill support for Emacshell (BUILD FLAG).
+//
+// Included in the build ONLY when the `autofill' flag is on:
+//
+//   ./gradlew assembleTermuxRelease -Pemacs.features=autofill
+//
+// See FEATURES.md and scripts/emacshell-features.py.  The module is a
+// plain Android library: its manifest service merges into the app, its
+// site-lisp asset (emacshell-autofill) is picked up DYNAMICALLY by
+// EmacshellApplication (any directory under assets/emacshell/ becomes
+// site-lisp), and nothing here touches the vendored Emacs/termux
+// sources -- pkg-agnostic by construction.
+
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'tech.khalidrafi.emacshell.autofill'
+    compileSdk project.properties.compileSdkVersion.toInteger()
+
+    defaultConfig {
+        // The service component itself is API 26+; the module
+        // compiles at the app floor (24) and the system simply never
+        // binds the service on older devices.
+        minSdk project.properties.minSdkVersion.toInteger()
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+// No external dependencies: android.service.autofill + org.json are
+// platform APIs.

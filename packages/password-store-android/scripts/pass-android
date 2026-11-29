@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# pass-android -- pass(1)-style CLI over the Khalidmacs autofill store.
+#
+# The store is plain per-entry JSON at $HOME/.password-store-android,
+# the SAME store the Emacshell/Khalidmacs AutofillService reads and
+# writes (feature flag `autofill'; see FEATURES.md in khaalidrafi/
+# emacshell), the emacshell-autofill.el site-lisp package, and this
+# CLI.  Plain files by design: every consumer can read and write the
+# store with no bridge, and the format is pkg-agnostic.
+#
+# Usage:
+#   pass-android ls                      list entries (labels)
+#   pass-android show <label>            print password
+#   pass-android show-user <label>       print user
+#   pass-android add <label> <user> [uri...]
+#                                         add/replace an entry
+#   pass-android rm <label>              delete an entry
+#   pass-android import-pass [prefix]    copy entries out of pass(1)
+#                                         (needs `pass' + gpg)
+#   pass-android export-pass <label>     copy one entry into pass(1)
+#                                         (needs `pass' + gpg)
+#
+# The JSON tooling is python3 (bootstrap ships it); no jq dependency.
+
+set -euo pipefail
+
+STORE="${HOME}/.password-store-android"
+PYTHON3="${PYTHON3:-python3}"
+
+die() { echo "pass-android: $*" >&2; exit 1; }
+
+store_init() { mkdir -p "$STORE"; chmod 700 "$STORE"; }
+
+safe() { printf '%s' "$1" | tr -c '[:alnum:]_.@-' '_' ; }
+
+entry_file() { echo "$STORE/$(safe "$1").json"; }
+
+json_field() { # file, key -> value (empty when missing)
+    [ -r "$1" ] || return 0
+    "$PYTHON3" - "$1" "$2" <<'PY'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(0)
+v = d.get(sys.argv[2], "")
+if isinstance(v, list):
+    print(" ".join(v))
+else:
+    print(v)
+PY
+}
+
+write_entry() { # label user password uris...
+    local label="$1" user="$2" password="$3"; shift 3
+    store_init
+    local tmp; tmp="$(entry_file "$label").tmp"
+    "$PYTHON3" - "$tmp" "$user" "$password" "$@" <<'PY'
+import json, os, sys
+out, user, password, uris = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+with open(out, "w") as f:
+    json.dump({"user": user, "password": password,
+               "uris": [u for u in uris if u]}, f, indent=2)
+os.chmod(out, 0o600)
+PY
+    mv "$tmp" "$(entry_file "$label")"
+}
+
+list_entries() {
+    [ -d "$STORE" ] || exit 0
+    for f in "$STORE"/*.json; do
+        [ -e "$f" ] || continue
+        basename "$f" .json
+    done
+}
+
+case "${1:-}" in
+    ls|list) list_entries ;;
+    show)
+        [ $# -ge 2 ] || die "usage: pass-android show <label>"
+        json_field "$(entry_file "$2")" password ;;
+    show-user)
+        [ $# -ge 2 ] || die "usage: pass-android show-user <label>"
+        json_field "$(entry_file "$2")" user ;;
+    add)
+        [ $# -ge 3 ] || die "usage: pass-android add <label> <user> [uri...]"
+        shift; write_entry "$@" ;;
+    rm)
+        [ $# -ge 2 ] || die "usage: pass-android rm <label>"
+        [ -f "$(entry_file "$2")" ] || die "no entry named $2"
+        rm "$(entry_file "$2")" ;;
+    import-pass)
+        command -v pass >/dev/null 2>&1 || die "pass(1) not installed"
+        prefix="${2:-}"
+        found=0
+        while IFS= read -r gpg; do
+            name="${gpg#"$HOME"/.password-store/}"; name="${name%.gpg}"
+            [ -z "$prefix" ] || case "$name" in "$prefix"*) ;; *) continue;; esac
+            body="$(pass show "$name" || true)"
+            [ -n "$body" ] || continue
+            password="$(printf '%s\n' "$body" | head -n1)"
+            user="$(printf '%s\n' "$body" | sed -n 's/^\(login\|user\):[[:space:]]*//p' | head -n1)"
+            host="$(printf '%s' "$name" | cut -d/ -f1)"
+            write_entry "pass/$name" "${user:-}" "$password" "$host"
+            echo "imported pass/$name"
+            found=1
+        done < <(find "$HOME/.password-store" -name '*.gpg' -type f 2>/dev/null | sort)
+        [ "$found" = 1 ] || echo "nothing imported (no pass entries under '$prefix')" ;;
+    export-pass)
+        [ $# -ge 2 ] || die "usage: pass-android export-pass <label>"
+        command -v pass >/dev/null 2>&1 || die "pass(1) not installed"
+        file="$(entry_file "$2")"
+        [ -r "$file" ] || die "no entry named $2"
+        user="$(json_field "$file" user)"
+        password="$(json_field "$file" password)"
+        name="${2#*/}"
+        {
+            printf '%s\n' "$password"
+            [ -n "$user" ] && printf 'login: %s\n' "$user"
+        } | pass insert -m -f "$name"
+        echo "exported to pass as $name" ;;
+    ""|-h|--help|help)
+        sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) die "unknown command: $1 (see pass-android help)" ;;
+esac

@@ -43,3 +43,37 @@ dependencyResolutionManagement {
 rootProject.name = 'emacshell'
 
 include ':app', ':emacs', ':termux-shared', ':terminal-emulator', ':terminal-view'
+
+// ---------------------------------------------------------------------------
+// Feature flags (Owner order 2026-11-29): our optional capabilities are
+// BUILD FLAGS, like ./configure --with-* on PC.  A feature module is
+// included in the build only when its flag is on:
+//
+//   ./gradlew assembleTermuxRelease -Pemacs.features=autofill
+//
+// Default: no flags -- the base app is Emacs + the Termux/Distro
+// bundle only.  The registry of valid flags lives in
+// scripts/emacshell-features.py (check.sh validates it).  NOTE:
+// pluginManagement must stay the FIRST block; this code is after it.
+// ---------------------------------------------------------------------------
+def emacshellFeatures = ''
+if (startParameter.projectProperties.containsKey('emacs.features')) {
+    emacshellFeatures = startParameter.projectProperties.get('emacs.features')
+} else if (System.getenv('EMACSHELL_FEATURES') != null) {
+    emacshellFeatures = System.getenv('EMACSHELL_FEATURES')
+}
+def enabledFeatures = emacshellFeatures.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+def knownFeatures = ['autofill']
+enabledFeatures.each { flag ->
+    if (!(flag in knownFeatures)) {
+        throw new GradleException(
+            "unknown emacs.features flag '${flag}' (known: ${knownFeatures.join(', ')}); " +
+            'see scripts/emacshell-features.py')
+    }
+    include ":feature-${flag}"
+}
+if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('feature') }) {
+    // keep gradle happy if someone references a feature task directly
+    // without the property: include all feature modules in that case.
+    knownFeatures.each { flag -> include ":feature-${flag}" }
+}

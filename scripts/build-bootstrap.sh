@@ -343,401 +343,401 @@ if target not in src:
 
 src = src.replace("TERMUX_PKG_REVISION=1", "TERMUX_PKG_REVISION=2", 1)
 replacement = r'''termux_step_post_make_install() {
-	local emacshell_pkg="${TERMUX_APP__PACKAGE_NAME:-${TERMUX_APP_PACKAGE:-com.termux}}"
-	local emacshell_repo_tag="emacshell-packages-v1"
-	if [[ "$emacshell_pkg" == *.distro ]]; then
-		emacshell_repo_tag="emacshell-packages-distro-v1"
-	fi
-	local emacshell_repo_url="https://github.com/khaalidrafi/emacshell/releases/download/${emacshell_repo_tag}"
-	local emacshell_cache_dir="${TERMUX_PREFIX%/files/usr}/cache"
+        local emacshell_pkg="${TERMUX_APP__PACKAGE_NAME:-${TERMUX_APP_PACKAGE:-com.termux}}"
+        local emacshell_repo_tag="emacshell-packages-v1"
+        if [[ "$emacshell_pkg" == *.distro ]]; then
+                emacshell_repo_tag="emacshell-packages-distro-v1"
+        fi
+        local emacshell_repo_url="https://github.com/khaalidrafi/emacshell/releases/download/${emacshell_repo_tag}"
+        local emacshell_cache_dir="${TERMUX_PREFIX%/files/usr}/cache"
 
-	# Strip upstream com.termux regional mirror lists so pkg/termux-change-repo
-	# can never rotate onto com.termux-prefixed mirrors.
-	rm -rf "$TERMUX_PREFIX/etc/termux/mirrors"/{asia,chinese_mainland,europe,north_america,oceania,russia}
-	mkdir -p "$TERMUX_PREFIX/etc/termux/mirrors"
-	cat > "$TERMUX_PREFIX/etc/termux/mirrors/default" <<-EMACSHELL_MIRROR
-		# emacshell: custom-prefix apt repository
-		WEIGHT=1
-		MAIN="${emacshell_repo_url}"
-	EMACSHELL_MIRROR
+        # Strip upstream com.termux regional mirror lists so pkg/termux-change-repo
+        # can never rotate onto com.termux-prefixed mirrors.
+        rm -rf "$TERMUX_PREFIX/etc/termux/mirrors"/{asia,chinese_mainland,europe,north_america,oceania,russia}
+        mkdir -p "$TERMUX_PREFIX/etc/termux/mirrors"
+        cat > "$TERMUX_PREFIX/etc/termux/mirrors/default" <<-EMACSHELL_MIRROR
+                # emacshell: custom-prefix apt repository
+                WEIGHT=1
+                MAIN="${emacshell_repo_url}"
+        EMACSHELL_MIRROR
 
-	# Keep conffiles aligned with the pruned mirrors tree so dpkg does not
-	# expect missing regional mirror files.
-	if [ -f "$TERMUX_PKG_BUILDDIR/conffiles" ]; then
-		grep -vE '^etc/termux/mirrors/(asia|chinese_mainland|europe|north_america|oceania|russia)/' \
-			"$TERMUX_PKG_BUILDDIR/conffiles" > "$TERMUX_PKG_BUILDDIR/conffiles.emacshell" || true
-		mv "$TERMUX_PKG_BUILDDIR/conffiles.emacshell" "$TERMUX_PKG_BUILDDIR/conffiles"
-	fi
+        # Keep conffiles aligned with the pruned mirrors tree so dpkg does not
+        # expect missing regional mirror files.
+        if [ -f "$TERMUX_PKG_BUILDDIR/conffiles" ]; then
+                grep -vE '^etc/termux/mirrors/(asia|chinese_mainland|europe|north_america|oceania|russia)/' \
+                        "$TERMUX_PKG_BUILDDIR/conffiles" > "$TERMUX_PKG_BUILDDIR/conffiles.emacshell" || true
+                mv "$TERMUX_PKG_BUILDDIR/conffiles.emacshell" "$TERMUX_PKG_BUILDDIR/conffiles"
+        fi
 
-	cat > "$TERMUX_PREFIX/bin/pkg" <<-EMACSHELL_PKG
-		#!${TERMUX_PREFIX}/bin/bash
-		# emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)
-		set -eu
+        cat > "$TERMUX_PREFIX/bin/pkg" <<-EMACSHELL_PKG
+                #!${TERMUX_PREFIX}/bin/bash
+                # emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)
+                set -eu
 
-		if [[ "\$(id -u)" == "0" ]]; then
-			echo "Error: Cannot run 'pkg' command as root"
-			exit 1
-		fi
+                if [[ "\$(id -u)" == "0" ]]; then
+                        echo "Error: Cannot run 'pkg' command as root"
+                        exit 1
+                fi
 
-		source "${TERMUX_PREFIX}/bin/termux-setup-package-manager" || exit 1
-		MIRROR_BASE_DIR="${TERMUX_PREFIX}/etc/termux/mirrors"
-		REPO_TAG="${emacshell_repo_tag}"
-		REPO_URL="${emacshell_repo_url}"
-		REPO_LINE="deb [trusted=yes] \${REPO_URL} ./"
-		LISTS_DIR="${TERMUX_PREFIX}/var/lib/apt/lists"
-		LIST_PREFIX="github.com_khaalidrafi_emacshell_releases_download_\${REPO_TAG}_._"
-		RELEASE_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Release"
-		METADATA_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Packages"
-		ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag"
-		PENDING_ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag.pending"
-		PKGCACHE_FILE="${emacshell_cache_dir}/apt/pkgcache.bin"
+                source "${TERMUX_PREFIX}/bin/termux-setup-package-manager" || exit 1
+                MIRROR_BASE_DIR="${TERMUX_PREFIX}/etc/termux/mirrors"
+                REPO_TAG="${emacshell_repo_tag}"
+                REPO_URL="${emacshell_repo_url}"
+                REPO_LINE="deb [trusted=yes] \${REPO_URL} ./"
+                LISTS_DIR="${TERMUX_PREFIX}/var/lib/apt/lists"
+                LIST_PREFIX="github.com_khaalidrafi_emacshell_releases_download_\${REPO_TAG}_._"
+                RELEASE_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Release"
+                METADATA_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Packages"
+                ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag"
+                PENDING_ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag.pending"
+                PKGCACHE_FILE="${emacshell_cache_dir}/apt/pkgcache.bin"
 
-		show_help() {
-			local cache_size
-			local cache_dir=""
-			if [ "\$TERMUX_APP_PACKAGE_MANAGER" = "apt" ]; then
-				cache_dir="${emacshell_cache_dir}/apt/archives"
-			elif [ "\$TERMUX_APP_PACKAGE_MANAGER" = "pacman" ]; then
-				cache_dir="${TERMUX_PREFIX}/var/cache/pacman/pkg"
-			fi
-			cache_size=\$(du -sh "\$cache_dir" 2>/dev/null | cut -f1)
+                show_help() {
+                        local cache_size
+                        local cache_dir=""
+                        if [ "\$TERMUX_APP_PACKAGE_MANAGER" = "apt" ]; then
+                                cache_dir="${emacshell_cache_dir}/apt/archives"
+                        elif [ "\$TERMUX_APP_PACKAGE_MANAGER" = "pacman" ]; then
+                                cache_dir="${TERMUX_PREFIX}/var/cache/pacman/pkg"
+                        fi
+                        cache_size=\$(du -sh "\$cache_dir" 2>/dev/null | cut -f1)
 
-			echo 'Usage: pkg [--check-mirror] command [arguments]'
-			echo
-			echo "A tool for managing \$TERMUX_APP_PACKAGE_MANAGER packages."
-			echo '  --check-mirror forces a check of the emacshell repository'
-			echo
-			echo 'Commands:'
-			echo
-			echo "  autoclean            - Remove all outdated packages from \$TERMUX_APP_PACKAGE_MANAGER cache."
-			echo "  clean                - Remove all packages from \$TERMUX_APP_PACKAGE_MANAGER cache."
-			[ -n "\$cache_size" ] && echo "                         Using \$cache_size now."
-			echo '  files <packages>     - Show all files installed by packages.'
-			echo '  install <packages>   - Install specified packages.'
-			echo '  list-all             - List all packages available in repositories.'
-			echo '  list-installed       - List installed packages.'
-			echo '  reinstall <packages> - Reinstall specified installed packages at the latest version.'
-			echo '  search <query>       - Search package by query.'
-			echo '  show <packages>      - Show basic metadata, such as dependencies.'
-			echo '  uninstall <packages> - Uninstall specified packages. Configuration files will be left intact.'
-			echo '  upgrade              - Upgrade all installed packages to the latest version.'
-			echo "  update               - Update \$TERMUX_APP_PACKAGE_MANAGER databases from configured repositories."
-			exit 1
-		}
+                        echo 'Usage: pkg [--check-mirror] command [arguments]'
+                        echo
+                        echo "A tool for managing \$TERMUX_APP_PACKAGE_MANAGER packages."
+                        echo '  --check-mirror forces a check of the emacshell repository'
+                        echo
+                        echo 'Commands:'
+                        echo
+                        echo "  autoclean            - Remove all outdated packages from \$TERMUX_APP_PACKAGE_MANAGER cache."
+                        echo "  clean                - Remove all packages from \$TERMUX_APP_PACKAGE_MANAGER cache."
+                        [ -n "\$cache_size" ] && echo "                         Using \$cache_size now."
+                        echo '  files <packages>     - Show all files installed by packages.'
+                        echo '  install <packages>   - Install specified packages.'
+                        echo '  list-all             - List all packages available in repositories.'
+                        echo '  list-installed       - List installed packages.'
+                        echo '  reinstall <packages> - Reinstall specified installed packages at the latest version.'
+                        echo '  search <query>       - Search package by query.'
+                        echo '  show <packages>      - Show basic metadata, such as dependencies.'
+                        echo '  uninstall <packages> - Uninstall specified packages. Configuration files will be left intact.'
+                        echo '  upgrade              - Upgrade all installed packages to the latest version.'
+                        echo "  update               - Update \$TERMUX_APP_PACKAGE_MANAGER databases from configured repositories."
+                        exit 1
+                }
 
-		check_mirror() {
-			local mirror="\${1%/}"
-			local timeout="\${2-10}"
-			timeout "\$((timeout + 1))" curl --head --fail --connect-timeout "\$timeout" --location --user-agent "Termux-PKG/2.0 mirror-checker (termux-tools) Emacshell (${emacshell_pkg})" "\$mirror/Release" >/dev/null 2>&1
-		}
+                check_mirror() {
+                        local mirror="\${1%/}"
+                        local timeout="\${2-10}"
+                        timeout "\$((timeout + 1))" curl --head --fail --connect-timeout "\$timeout" --location --user-agent "Termux-PKG/2.0 mirror-checker (termux-tools) Emacshell (${emacshell_pkg})" "\$mirror/Release" >/dev/null 2>&1
+                }
 
-		last_modified() {
-			local mtime now
-			mtime=\$(date -r "\$1" '+%s')
-			now=\$(date '+%s')
-			echo \$((now - mtime))
-		}
+                last_modified() {
+                        local mtime now
+                        mtime=\$(date -r "\$1" '+%s')
+                        now=\$(date '+%s')
+                        echo \$((now - mtime))
+                }
 
-		local_packages_file() {
-			if [ -s "\$METADATA_FILE" ]; then
-				echo "\$METADATA_FILE"
-				return 0
-			fi
-			local f
-			for f in "\${METADATA_FILE}".*; do
-				if [ -s "\$f" ]; then
-					echo "\$f"
-					return 0
-				fi
-			done
-			return 1
-		}
+                local_packages_file() {
+                        if [ -s "\$METADATA_FILE" ]; then
+                                echo "\$METADATA_FILE"
+                                return 0
+                        fi
+                        local f
+                        for f in "\${METADATA_FILE}".*; do
+                                if [ -s "\$f" ]; then
+                                        echo "\$f"
+                                        return 0
+                                fi
+                        done
+                        return 1
+                }
 
-		has_local_repo_index() {
-			[ -s "\$RELEASE_FILE" ] && local_packages_file >/dev/null 2>&1
-		}
+                has_local_repo_index() {
+                        [ -s "\$RELEASE_FILE" ] && local_packages_file >/dev/null 2>&1
+                }
 
-		has_extra_apt_sources() {
-			local sources="${TERMUX_PREFIX}/etc/apt/sources.list"
-			local sources_d="${TERMUX_PREFIX}/etc/apt/sources.list.d"
-			if [ -f "\$sources" ]; then
-				while IFS= read -r line || [ -n "\$line" ]; do
-					if [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [ "\$line" != "\$REPO_LINE" ]; then
-						return 0
-					fi
-				done < "\$sources"
-			fi
-			if [ -d "\$sources_d" ]; then
-				local list_file
-				for list_file in "\$sources_d"/*.list; do
-					[ -f "\$list_file" ] || continue
-					if grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' "\$list_file"; then
-						return 0
-					fi
-				done
-			fi
-			return 1
-		}
+                has_extra_apt_sources() {
+                        local sources="${TERMUX_PREFIX}/etc/apt/sources.list"
+                        local sources_d="${TERMUX_PREFIX}/etc/apt/sources.list.d"
+                        if [ -f "\$sources" ]; then
+                                while IFS= read -r line || [ -n "\$line" ]; do
+                                        if [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [ "\$line" != "\$REPO_LINE" ]; then
+                                                return 0
+                                        fi
+                                done < "\$sources"
+                        fi
+                        if [ -d "\$sources_d" ]; then
+                                local list_file
+                                for list_file in "\$sources_d"/*.list; do
+                                        [ -f "\$list_file" ] || continue
+                                        if grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' "\$list_file"; then
+                                                return 0
+                                        fi
+                                done
+                        fi
+                        return 1
+                }
 
-		ensure_pkgcache() {
-			has_local_repo_index || return 0
-			mkdir -p "${emacshell_cache_dir}/apt/archives/partial" "\${LISTS_DIR}/partial"
-			local pkg_file
-			pkg_file="\$(local_packages_file)" || return 0
-			if [ ! -s "\$PKGCACHE_FILE" ] || [ "\$RELEASE_FILE" -nt "\$PKGCACHE_FILE" ] || [ "\$pkg_file" -nt "\$PKGCACHE_FILE" ] || [ "${TERMUX_PREFIX}/etc/apt/sources.list" -nt "\$PKGCACHE_FILE" ]; then
-				apt-cache gencaches >/dev/null 2>&1 || true
-			fi
-		}
+                ensure_pkgcache() {
+                        has_local_repo_index || return 0
+                        mkdir -p "${emacshell_cache_dir}/apt/archives/partial" "\${LISTS_DIR}/partial"
+                        local pkg_file
+                        pkg_file="\$(local_packages_file)" || return 0
+                        if [ ! -s "\$PKGCACHE_FILE" ] || [ "\$RELEASE_FILE" -nt "\$PKGCACHE_FILE" ] || [ "\$pkg_file" -nt "\$PKGCACHE_FILE" ] || [ "${TERMUX_PREFIX}/etc/apt/sources.list" -nt "\$PKGCACHE_FILE" ]; then
+                                apt-cache gencaches >/dev/null 2>&1 || true
+                        fi
+                }
 
-		check_remote_release_status() {
-			rm -f "\$PENDING_ETAG_FILE"
-			if ! has_local_repo_index; then
-				echo "changed"
-				return 0
-			fi
-			local ua="Termux-PKG/2.0 release-checker (termux-tools) Emacshell (${emacshell_pkg})"
-			if [ -s "\$ETAG_FILE" ]; then
-				local saved_etag head_hdrs remote_etag
-				saved_etag="\$(cat "\$ETAG_FILE" 2>/dev/null || true)"
-				head_hdrs="\$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent "\$ua" "\$REPO_URL/Release" 2>/dev/null || true)"
-				remote_etag="\$(printf '%s\n' "\$head_hdrs" | tr -d '\r' | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
-				if [ -n "\$saved_etag" ] && [ -n "\$remote_etag" ] && [ "\$saved_etag" = "\$remote_etag" ]; then
-					echo "unchanged"
-					return 0
-				fi
-			fi
-			local tmp_rel tmp_hdr new_etag
-			tmp_rel="\$(mktemp)"
-			tmp_hdr="\$(mktemp)"
-			if timeout 20 curl -fsSL --connect-timeout 10 --max-time 18 --user-agent "\$ua" -D "\$tmp_hdr" -o "\$tmp_rel" "\$REPO_URL/Release" 2>/dev/null; then
-				new_etag="\$(tr -d '\r' < "\$tmp_hdr" | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
-				if cmp -s "\$tmp_rel" "\$RELEASE_FILE"; then
-					[ -n "\$new_etag" ] && printf '%s' "\$new_etag" > "\$ETAG_FILE" 2>/dev/null || true
-					rm -f "\$tmp_rel" "\$tmp_hdr"
-					echo "unchanged"
-					return 0
-				fi
-				[ -n "\$new_etag" ] && printf '%s' "\$new_etag" > "\$PENDING_ETAG_FILE" 2>/dev/null || true
-				rm -f "\$tmp_rel" "\$tmp_hdr"
-				echo "changed"
-				return 0
-			fi
-			rm -f "\$tmp_rel" "\$tmp_hdr"
-			echo "offline"
-		}
+                check_remote_release_status() {
+                        rm -f "\$PENDING_ETAG_FILE"
+                        if ! has_local_repo_index; then
+                                echo "changed"
+                                return 0
+                        fi
+                        local ua="Termux-PKG/2.0 release-checker (termux-tools) Emacshell (${emacshell_pkg})"
+                        if [ -s "\$ETAG_FILE" ]; then
+                                local saved_etag head_hdrs remote_etag
+                                saved_etag="\$(cat "\$ETAG_FILE" 2>/dev/null || true)"
+                                head_hdrs="\$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent "\$ua" "\$REPO_URL/Release" 2>/dev/null || true)"
+                                remote_etag="\$(printf '%s\n' "\$head_hdrs" | tr -d '\r' | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
+                                if [ -n "\$saved_etag" ] && [ -n "\$remote_etag" ] && [ "\$saved_etag" = "\$remote_etag" ]; then
+                                        echo "unchanged"
+                                        return 0
+                                fi
+                        fi
+                        local tmp_rel tmp_hdr new_etag
+                        tmp_rel="\$(mktemp)"
+                        tmp_hdr="\$(mktemp)"
+                        if timeout 20 curl -fsSL --connect-timeout 10 --max-time 18 --user-agent "\$ua" -D "\$tmp_hdr" -o "\$tmp_rel" "\$REPO_URL/Release" 2>/dev/null; then
+                                new_etag="\$(tr -d '\r' < "\$tmp_hdr" | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
+                                if cmp -s "\$tmp_rel" "\$RELEASE_FILE"; then
+                                        [ -n "\$new_etag" ] && printf '%s' "\$new_etag" > "\$ETAG_FILE" 2>/dev/null || true
+                                        rm -f "\$tmp_rel" "\$tmp_hdr"
+                                        echo "unchanged"
+                                        return 0
+                                fi
+                                [ -n "\$new_etag" ] && printf '%s' "\$new_etag" > "\$PENDING_ETAG_FILE" 2>/dev/null || true
+                                rm -f "\$tmp_rel" "\$tmp_hdr"
+                                echo "changed"
+                                return 0
+                        fi
+                        rm -f "\$tmp_rel" "\$tmp_hdr"
+                        echo "offline"
+                }
 
-		run_apt_update_with_etag() {
-			rm -f "\$ETAG_FILE"
-			apt update
-			if [ -s "\$PENDING_ETAG_FILE" ]; then
-				mv -f "\$PENDING_ETAG_FILE" "\$ETAG_FILE" 2>/dev/null || rm -f "\$PENDING_ETAG_FILE"
-			fi
-		}
+                run_apt_update_with_etag() {
+                        rm -f "\$ETAG_FILE"
+                        apt update
+                        if [ -s "\$PENDING_ETAG_FILE" ]; then
+                                mv -f "\$PENDING_ETAG_FILE" "\$ETAG_FILE" 2>/dev/null || rm -f "\$PENDING_ETAG_FILE"
+                        fi
+                }
 
-		run_smart_update() {
-			local allow_offline="\${1:-false}"
-			if has_extra_apt_sources; then
-				apt update
-				return
-			fi
-			local status
-			status="\$(check_remote_release_status)"
-			case "\$status" in
-				unchanged)
-					ensure_pkgcache
-					touch "\$PKGCACHE_FILE" 2>/dev/null || true
-					echo "[*] emacshell-packages (\${REPO_TAG}) is already at the latest release; skipping index fetch."
-					;;
-				changed)
-					run_apt_update_with_etag
-					;;
-				offline)
-					if [ "\$allow_offline" = "true" ] && has_local_repo_index; then
-						ensure_pkgcache
-						echo "[!] Could not reach \${REPO_URL}; using cached package index."
-					else
-						apt update
-					fi
-					;;
-			esac
-		}
+                run_smart_update() {
+                        local allow_offline="\${1:-false}"
+                        if has_extra_apt_sources; then
+                                apt update
+                                return
+                        fi
+                        local status
+                        status="\$(check_remote_release_status)"
+                        case "\$status" in
+                                unchanged)
+                                        ensure_pkgcache
+                                        touch "\$PKGCACHE_FILE" 2>/dev/null || true
+                                        echo "[*] emacshell-packages (\${REPO_TAG}) is already at the latest release; skipping index fetch."
+                                        ;;
+                                changed)
+                                        run_apt_update_with_etag
+                                        ;;
+                                offline)
+                                        if [ "\$allow_offline" = "true" ] && has_local_repo_index; then
+                                                ensure_pkgcache
+                                                echo "[!] Could not reach \${REPO_URL}; using cached package index."
+                                        else
+                                                apt update
+                                        fi
+                                        ;;
+                        esac
+                }
 
-		select_mirror() {
-			local sources="${TERMUX_PREFIX}/etc/apt/sources.list"
-			local sources_d="${TERMUX_PREFIX}/etc/apt/sources.list.d"
-			mkdir -p "\$(dirname "\$sources")"
-			local needs_rewrite="false"
-			local has_repo_line="false"
-			if [ ! -f "\$sources" ]; then
-				needs_rewrite="true"
-			else
-				while IFS= read -r line || [ -n "\$line" ]; do
-					if [ "\$line" = "\$REPO_LINE" ]; then
-						has_repo_line="true"
-					elif [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ "\$line" != *"emacshell-packages"* ]] && [[ "\$line" != *"# emacshell-keep"* ]]; then
-						needs_rewrite="true"
-					fi
-				done < "\$sources"
-				[ "\$has_repo_line" = "true" ] || needs_rewrite="true"
-			fi
+                select_mirror() {
+                        local sources="${TERMUX_PREFIX}/etc/apt/sources.list"
+                        local sources_d="${TERMUX_PREFIX}/etc/apt/sources.list.d"
+                        mkdir -p "\$(dirname "\$sources")"
+                        local needs_rewrite="false"
+                        local has_repo_line="false"
+                        if [ ! -f "\$sources" ]; then
+                                needs_rewrite="true"
+                        else
+                                while IFS= read -r line || [ -n "\$line" ]; do
+                                        if [ "\$line" = "\$REPO_LINE" ]; then
+                                                has_repo_line="true"
+                                        elif [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ "\$line" != *"emacshell-packages"* ]] && [[ "\$line" != *"# emacshell-keep"* ]]; then
+                                                needs_rewrite="true"
+                                        fi
+                                done < "\$sources"
+                                [ "\$has_repo_line" = "true" ] || needs_rewrite="true"
+                        fi
 
-			if [ "\$needs_rewrite" = "true" ]; then
-				local tmp
-				tmp="\$(mktemp)"
-				{
-					if [ -f "\$sources" ]; then
-						while IFS= read -r line || [ -n "\$line" ]; do
-							if [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ "\$line" != *"emacshell-packages"* ]] && [[ "\$line" != *"# emacshell-keep"* ]]; then
-								echo "# emacshell: disabled incompatible repo line (com.termux-prefixed)"
-								echo "# \$line"
-							else
-								echo "\$line"
-							fi
-						done < "\$sources"
-					fi
-					if [ "\$has_repo_line" != "true" ]; then
-						echo "# emacshell: custom-prefix apt repository"
-						echo "\$REPO_LINE"
-					fi
-				} > "\$tmp"
-				mv -f "\$tmp" "\$sources"
-			fi
+                        if [ "\$needs_rewrite" = "true" ]; then
+                                local tmp
+                                tmp="\$(mktemp)"
+                                {
+                                        if [ -f "\$sources" ]; then
+                                                while IFS= read -r line || [ -n "\$line" ]; do
+                                                        if [[ "\$line" =~ ^[[:space:]]*deb(-src)?[[:space:]] ]] && [[ "\$line" != *"emacshell-packages"* ]] && [[ "\$line" != *"# emacshell-keep"* ]]; then
+                                                                echo "# emacshell: disabled incompatible repo line (com.termux-prefixed)"
+                                                                echo "# \$line"
+                                                        else
+                                                                echo "\$line"
+                                                        fi
+                                                done < "\$sources"
+                                        fi
+                                        if [ "\$has_repo_line" != "true" ]; then
+                                                echo "# emacshell: custom-prefix apt repository"
+                                                echo "\$REPO_LINE"
+                                        fi
+                                } > "\$tmp"
+                                mv -f "\$tmp" "\$sources"
+                        fi
 
-			if [ -d "\$sources_d" ]; then
-				local list_file
-				for list_file in "\$sources_d"/*.list; do
-					[ -f "\$list_file" ] || continue
-					if grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' "\$list_file" && ! grep -q "emacshell-packages" "\$list_file"; then
-						rm -f "\$list_file"
-					fi
-				done
-			fi
+                        if [ -d "\$sources_d" ]; then
+                                local list_file
+                                for list_file in "\$sources_d"/*.list; do
+                                        [ -f "\$list_file" ] || continue
+                                        if grep -qE '^[[:space:]]*deb(-src)?[[:space:]]+' "\$list_file" && ! grep -q "emacshell-packages" "\$list_file"; then
+                                                rm -f "\$list_file"
+                                        fi
+                                done
+                        fi
 
-			if [ "\$force_check_mirror" = "true" ]; then
-				echo "Checking availability of emacshell repository:"
-				echo -n "[*] \$REPO_URL: "
-				if check_mirror "\$REPO_URL"; then
-					echo "ok"
-				else
-					echo "bad"
-					exit 1
-				fi
-			fi
-		}
+                        if [ "\$force_check_mirror" = "true" ]; then
+                                echo "Checking availability of emacshell repository:"
+                                echo -n "[*] \$REPO_URL: "
+                                if check_mirror "\$REPO_URL"; then
+                                        echo "ok"
+                                else
+                                        echo "bad"
+                                        exit 1
+                                fi
+                        fi
+                }
 
-		update_apt_cache() {
-			if has_extra_apt_sources; then
-				if [ ! -e "\$PKGCACHE_FILE" ] || ! has_local_repo_index; then
-					apt update
-					return
-				fi
-				local cache_modified sources_modified
-				cache_modified=\$(last_modified "\$PKGCACHE_FILE")
-				sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
-				if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
-					apt update
-				fi
-				return
-			fi
-			if ! has_local_repo_index; then
-				run_apt_update_with_etag
-				return
-			fi
-			ensure_pkgcache
-			if [ ! -e "\$PKGCACHE_FILE" ]; then
-				run_smart_update true
-				return
-			fi
-			local cache_modified sources_modified
-			cache_modified=\$(last_modified "\$PKGCACHE_FILE")
-			sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
-			if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
-				local status
-				status="\$(check_remote_release_status)"
-				case "\$status" in
-					unchanged)
-						touch "\$PKGCACHE_FILE" 2>/dev/null || true
-						;;
-					changed)
-						run_apt_update_with_etag
-						;;
-					offline)
-						;;
-				esac
-			fi
-		}
+                update_apt_cache() {
+                        if has_extra_apt_sources; then
+                                if [ ! -e "\$PKGCACHE_FILE" ] || ! has_local_repo_index; then
+                                        apt update
+                                        return
+                                fi
+                                local cache_modified sources_modified
+                                cache_modified=\$(last_modified "\$PKGCACHE_FILE")
+                                sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
+                                if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
+                                        apt update
+                                fi
+                                return
+                        fi
+                        if ! has_local_repo_index; then
+                                run_apt_update_with_etag
+                                return
+                        fi
+                        ensure_pkgcache
+                        if [ ! -e "\$PKGCACHE_FILE" ]; then
+                                run_smart_update true
+                                return
+                        fi
+                        local cache_modified sources_modified
+                        cache_modified=\$(last_modified "\$PKGCACHE_FILE")
+                        sources_modified=\$(last_modified "${TERMUX_PREFIX}/etc/apt/sources.list")
+                        if (( sources_modified <= cache_modified )) || (( cache_modified > 1200 )); then
+                                local status
+                                status="\$(check_remote_release_status)"
+                                case "\$status" in
+                                        unchanged)
+                                                touch "\$PKGCACHE_FILE" 2>/dev/null || true
+                                                ;;
+                                        changed)
+                                                run_apt_update_with_etag
+                                                ;;
+                                        offline)
+                                                ;;
+                                esac
+                        fi
+                }
 
-		force_check_mirror=false
-		if [ "\${1-}" = "--check-mirror" ]; then
-			force_check_mirror=true
-			shift 1
-		fi
+                force_check_mirror=false
+                if [ "\${1-}" = "--check-mirror" ]; then
+                        force_check_mirror=true
+                        shift 1
+                fi
 
-		if [[ \$# = 0 || \$(echo "\$1" | grep "^h") ]]; then
-			show_help
-		fi
+                if [[ \$# = 0 || \$(echo "\$1" | grep "^h") ]]; then
+                        show_help
+                fi
 
-		CMD="\$1"
-		shift 1
-		ERROR=false
+                CMD="\$1"
+                shift 1
+                ERROR=false
 
-		case "\$TERMUX_APP_PACKAGE_MANAGER" in
-			apt)
-				case "\$CMD" in
-					f*) dpkg -L "\$@";;
-					sh*|inf*) ensure_pkgcache; apt show "\$@";;
-					add|i*) select_mirror; update_apt_cache; apt install "\$@";;
-					autoc*) apt autoclean;;
-					cl*) apt clean;;
-					list-a*) ensure_pkgcache; apt list "\$@";;
-					list-i*) apt list --installed "\$@";;
-					rei*) apt install --reinstall "\$@";;
-					se*) select_mirror; update_apt_cache; apt search "\$@";;
-					un*|rem*|rm|del*) apt remove "\$@";;
-					upd*) select_mirror; run_smart_update false;;
-					up|upg*) select_mirror; run_smart_update true; apt full-upgrade "\$@";;
-					*) ERROR=true;;
-				esac;;
-			pacman)
-				case "\$CMD" in
-					f*) pacman -Ql "\$@";;
-					sh*|inf*) pacman -Qi "\$@";;
-					add|i*) pacman -Sy --needed "\$@";;
-					autoc*) pacman -Sc;;
-					cl*) pacman -Scc;;
-					list-a*) pacman -Sl "\$@";;
-					list-i*) pacman -Q "\$@";;
-					rei*) pacman -S "\$@";;
-					se*) pacman -Sys "\$@";;
-					un*|rem*|rm|del*) pacman -Rcns "\$@";;
-					upd*) pacman -Sy "\$@";;
-					up|upg*) pacman -Syu "\$@";;
-					*) ERROR=true;;
-				esac;;
-		esac
+                case "\$TERMUX_APP_PACKAGE_MANAGER" in
+                        apt)
+                                case "\$CMD" in
+                                        f*) dpkg -L "\$@";;
+                                        sh*|inf*) ensure_pkgcache; apt show "\$@";;
+                                        add|i*) select_mirror; update_apt_cache; apt install "\$@";;
+                                        autoc*) apt autoclean;;
+                                        cl*) apt clean;;
+                                        list-a*) ensure_pkgcache; apt list "\$@";;
+                                        list-i*) apt list --installed "\$@";;
+                                        rei*) apt install --reinstall "\$@";;
+                                        se*) select_mirror; update_apt_cache; apt search "\$@";;
+                                        un*|rem*|rm|del*) apt remove "\$@";;
+                                        upd*) select_mirror; run_smart_update false;;
+                                        up|upg*) select_mirror; run_smart_update true; apt full-upgrade "\$@";;
+                                        *) ERROR=true;;
+                                esac;;
+                        pacman)
+                                case "\$CMD" in
+                                        f*) pacman -Ql "\$@";;
+                                        sh*|inf*) pacman -Qi "\$@";;
+                                        add|i*) pacman -Sy --needed "\$@";;
+                                        autoc*) pacman -Sc;;
+                                        cl*) pacman -Scc;;
+                                        list-a*) pacman -Sl "\$@";;
+                                        list-i*) pacman -Q "\$@";;
+                                        rei*) pacman -S "\$@";;
+                                        se*) pacman -Sys "\$@";;
+                                        un*|rem*|rm|del*) pacman -Rcns "\$@";;
+                                        upd*) pacman -Sy "\$@";;
+                                        up|upg*) pacman -Syu "\$@";;
+                                        *) ERROR=true;;
+                                esac;;
+                esac
 
-		if \$ERROR; then
-			echo "Unknown command: '\$CMD' (run 'pkg help' for usage information)"
-			exit 1
-		fi
-	EMACSHELL_PKG
-	chmod 0700 "$TERMUX_PREFIX/bin/pkg"
+                if \$ERROR; then
+                        echo "Unknown command: '\$CMD' (run 'pkg help' for usage information)"
+                        exit 1
+                fi
+        EMACSHELL_PKG
+        chmod 0700 "$TERMUX_PREFIX/bin/pkg"
 
-	cat > "$TERMUX_PREFIX/bin/termux-change-repo" <<-EMACSHELL_TCR
-		#!${TERMUX_PREFIX}/bin/bash
-		# emacshell: custom-prefix termux-change-repo
-		set -eu
-		if [ "\${1-}" = "--help" ] || [ "\${1-}" = "-help" ]; then
-			echo "Usage: termux-change-repo"
-			echo "Configures apt to use the emacshell custom-prefix repository."
-			exit 0
-		fi
-		echo "[*] Emacshell uses its own custom-prefix repository (${emacshell_repo_tag})."
-		pkg --check-mirror update
-	EMACSHELL_TCR
-	chmod 0700 "$TERMUX_PREFIX/bin/termux-change-repo"
+        cat > "$TERMUX_PREFIX/bin/termux-change-repo" <<-EMACSHELL_TCR
+                #!${TERMUX_PREFIX}/bin/bash
+                # emacshell: custom-prefix termux-change-repo
+                set -eu
+                if [ "\${1-}" = "--help" ] || [ "\${1-}" = "-help" ]; then
+                        echo "Usage: termux-change-repo"
+                        echo "Configures apt to use the emacshell custom-prefix repository."
+                        exit 0
+                fi
+                echo "[*] Emacshell uses its own custom-prefix repository (${emacshell_repo_tag})."
+                pkg --check-mirror update
+        EMACSHELL_TCR
+        chmod 0700 "$TERMUX_PREFIX/bin/termux-change-repo"
 
-	TERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"
+        TERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"
 }'''
 src = src.replace(target, replacement, 1)
 p.write_text(src, encoding="utf-8")
@@ -747,6 +747,26 @@ if ! grep -q 'TERMUX_PKG_REVISION=2' "${termux_tools_build}" \
     echo "error: ${termux_tools_build} patch 9 not applied; the pinned tree changed -- re-derive the emacshell patches (REVIEW.org 'Bootstrap upstream patches')" >&2
     exit 1
 fi
+
+# Patch 11: seed emacshell-owned package recipes into the tree.
+#   packages/<name> in THIS repo is an emacshell-native termux-package
+#   recipe (pkg-agnostic extras for the emacshell-packages apt repo,
+#   NOT part of any bootstrap).  packages.yml builds them on demand via
+#   its extra_packages input; this seeding step is what makes the
+#   recipe visible to build-package.sh inside the pinned tree.
+#   (Owner order 2026-11-29: first extra = password-store-android, the
+#   CLI/bridge over the autofill store -- see FEATURES.md.)
+for emacshell_pkg_dir in "${ROOT}/packages"/*; do
+    [ -d "${emacshell_pkg_dir}" ] || continue
+    pkg_name="$(basename "${emacshell_pkg_dir}")"
+    [ -f "${emacshell_pkg_dir}/build.sh" ] || {
+        echo "error: packages/${pkg_name} has no build.sh; not a package recipe" >&2
+        exit 1
+    }
+    mkdir -p "${src}/packages/${pkg_name}"
+    cp -R "${emacshell_pkg_dir}/." "${src}/packages/${pkg_name}/"
+    echo "seeded packages/${pkg_name} into the termux-packages tree"
+done
 
 # --- run the upstream docker builder ------------------------------------------
 # TERMUX_DOCKER_EXEC_EXTRA_ARGS is how run-docker.sh forwards environment

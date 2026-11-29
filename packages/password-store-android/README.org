@@ -1,0 +1,42 @@
+# password-store-android
+
+A `pass(1)`-style CLI over the **Khalidmacs autofill store** — the
+plain per-entry JSON store shared by:
+
+* the Android **AutofillService** shipped behind the `autofill` build
+  flag (`feature-autofill` in khaalidrafi/emacshell; see FEATURES.md),
+* the `emacshell-autofill.el` site-lisp package (also installed by
+  this pkg under `$PREFIX/share/emacs/site-lisp/`), and
+* this CLI, `pass-android`.
+
+Store format (deliberately pkg-agnostic — any Elisp pkg, any script
+can read/write it):
+
+```
+~/.password-store-android/<label>.json
+{"user": "joe", "password": "s3cret", "uris": ["example.com"]}
+```
+
+## Commands
+
+```
+pass-android ls                     list entry labels
+pass-android show <label>           print the password
+pass-android show-user <label>      print the user
+pass-android add <label> <user> [uri...]
+                                    add/replace an entry
+pass-android rm <label>             delete an entry
+pass-android import-pass [prefix]   bulk-import from pass(1) (needs pass+gpg)
+pass-android export-pass <label>    copy one entry into pass(1) (needs pass+gpg)
+```
+
+Only `bash` is required; the JSON tooling uses the bootstrap's
+`python3`. `gnupg`/`password-store` are optional (only for the
+import/export bridges).
+
+## Building / publishing
+
+This recipe is seeded into the pinned termux-packages tree by
+`scripts/build-bootstrap.sh` (emacshell repo) and published to the
+flat apt repo by dispatching `packages.yml` with
+`extra_packages=password-store-android`.

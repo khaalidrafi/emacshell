@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature-autofill: the autofill PROVIDER service.  Merged into the
+     app's manifest only when the `autofill' build flag is on
+     (settings.gradle / app/build.gradle read -Pemacs.features).
+
+     BIND_AUTOFILL_SERVICE is a system-held permission: only the
+     system (the autofill framework) may bind this service.  The user
+     enables it via Settings > System > Autofill service (or
+     Settings > Passwords & autofill), which lists
+     "Khalidmacs Autofill" once this APK is installed. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <service
+            android:name="tech.khalidrafi.emacshell.autofill.EmacshellAutofillService"
+            android:exported="true"
+            android:label="@string/autofill_service_label"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.autofill"
+                android:resource="@xml/autofill_service_configuration" />
+        </service>
+    </application>
+
+</manifest>

@@ -25,7 +25,7 @@ import com.termux.shared.termux.TermuxConstants;
 import org.gnu.emacs.EmacsApplication;
 import org.gnu.emacs.EmacsNative;
 
-import tech.khalidrafi.emacshell.elwidget.ElwidgetWatcher;
+import tech.khalidrafi.emacshell.EmacshellUsageServer;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -102,11 +102,6 @@ public final class EmacshellApplication extends Application
         /* --- Emacshell glue --- */
         installUserInitFiles();
         installVendoredPackages();
-
-        /* elwidget home-screen widgets: watch the spec tree so bound
-           widgets re-draw while this process (which also hosts Emacs)
-           is alive.  No-op until Emacs has created the tree once. */
-        ElwidgetWatcher.ensure(this);
 
         /* --- org-activity usage bridge (loopback, token-gated; see
                EmacshellUsageServer) --- */
@@ -218,23 +213,23 @@ public final class EmacshellApplication extends Application
     /* ------------------------------------------------------------------ */
 
     /**
-     * Elisp packages shipped as app code (never user config): eservo
-     * (browser automation), elwidget (the widget maker whose specs
-     * the AppWidget host renders) and emacshell (the app's own
-     * command set: M-x termux, the apt-repo repair; it carries a
-     * site-start.el so its commands load for EVERY install, even one
-     * whose user-owned init.el predates the package).  eservo and
-     * elwidget are pinned by pins/<name>.txt + pins/<name>.sha256;
-     * emacshell is native to this repo (no upstream pin).
-     */
-    private static final String[] VENDORED_PACKAGES =
-            {"eservo", "elwidget", "emacshell"};
-
-    /**
-     * These packages are re-installed on every boot: upgrading
-     * emacshell upgrades them.  User edits to these files have no
-     * promise of survival; local customization goes into the
-     * user-owned init.el instead (see README).
+     * Site-lisp packages shipped as app code (never user config).
+     *
+     * DISCOVERY IS DYNAMIC (Owner order 2026-11-29): every DIRECTORY
+     * directly under the merged assets/emacshell/ tree becomes a
+     * site-lisp package, installed to files/.emacs.d/site-lisp/<name>
+     * and put on EMACSLOADPATH.  The base app therefore bundles only
+     * its own glue (emacshell: M-x termux, apt repair); feature
+     * modules (see FEATURES.md) and personalized builds
+     * (khalidmacs-android) contribute additional packages purely by
+     * shipping asset directories -- no Java change needed, exactly
+     * like load-path entries.  Plain FILES at that level (currently
+     * early-init.el) are not site-lisp packages and are skipped.
+     *
+     * These directories are re-installed on every boot: upgrading the
+     * app upgrades them.  User edits to these files have no promise
+     * of survival; local customization goes into the user-owned
+     * init.el instead (see README).
      *
      * Each directory is also put on EMACSLOADPATH so the packages are
      * loadable for EVERY install -- including installs whose
@@ -246,15 +241,34 @@ public final class EmacshellApplication extends Application
     private void installVendoredPackages() {
         File siteLisp = new File(new File(getFilesDir(), ".emacs.d"),
                 "site-lisp");
+        String[] assetEntries;
+        try {
+            assetEntries = getAssets().list("emacshell");
+        } catch (IOException e) {
+            Logger.logErrorExtended(LOG_TAG,
+                    "Cannot list assets/emacshell: " + e.getMessage());
+            return;
+        }
+        if (assetEntries == null || assetEntries.length == 0)
+            return;
         StringBuilder path = new StringBuilder();
-        for (String name : VENDORED_PACKAGES) {
+        for (String name : assetEntries) {
+            String assetDir = "emacshell/" + name;
+            /* Only directories are site-lisp packages (early-init.el
+               and other loose files are installed elsewhere). */
+            try {
+                if (getAssets().list(assetDir).length == 0)
+                    continue;
+            } catch (IOException e) {
+                continue;
+            }
             File dir = new File(siteLisp, name);
             if (!dir.isDirectory() && !dir.mkdirs()) {
                 Logger.logError(LOG_TAG, "Cannot create " + dir
                         + "; " + name + " not installed");
                 continue;
             }
-            installAssetDirRecursive("emacshell/" + name, dir);
+            installAssetDirRecursive(assetDir, dir);
             if (path.length() > 0)
                 path.append(':');
             path.append(dir.getAbsolutePath());

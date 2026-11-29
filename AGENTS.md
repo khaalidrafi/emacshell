@@ -30,7 +30,7 @@ commit early/often, never procrastinate).
 "PKG specific Android patches should be stored in their corresponding
 repos as well."
 
-- Android support for a PACKAGE (elwidget, eservo, org-activity,
+- Android support for a PACKAGE (org-activity,
   loophabits, org-learn, lark-org, ...) — widgets, notifications,
   Termux installers, usage bridges, Android detection — is implemented
   and stored IN THAT PACKAGE'S REPO, not here.  The corresponding
@@ -38,7 +38,7 @@ repos as well."
 - This repo VENDORS such packages clean: byte-identical `.el` copies
   at a pinned commit under `app/src/emacshell/assets/emacshell/<pkg>/`
   with `pins/<pkg>.txt` + `pins/<pkg>.sha256`; no local edits.  Audit
-  2026-11-23: elwidget@9429f94 and eservo@ai/main both verified
+  2026-11-23: elwidget@9429f94 and eservo@ai/main were verified (both UNBUNDLED from the APK on 2026-11-29; they are plain Emacs pkgs now)
   byte-identical to their repos.  Moving a pin = copy the files at the
   new commit, regenerate the package's autoloads, update the sha256
   list, re-run `scripts/check.sh` — never hand-edit a vendored file.
@@ -51,7 +51,7 @@ repos as well."
   Elisp-side feature or a documented file contract over any Java/native
   patch.  External applications reach Emacs only through the serve
   wire (127.0.0.1:8642, OpenAI-compatible) or documented file
-  contracts (`~/.emacs.d/elwidget/`, the usage-bridge port/secret
+  contracts (`~/.password-store-android/`, the usage-bridge port/secret
   files) — never ad-hoc IPC.
 
 ## Gates

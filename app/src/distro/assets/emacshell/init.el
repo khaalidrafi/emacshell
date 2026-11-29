@@ -171,45 +171,14 @@ needs `emacshell-distro-install' first."
       (term-mode)
       (term-char-mode))))
 
-;; eservo -- the embedded browser-automation package vendored by the
-;; app (see README "eservo").  The directory itself is app-owned and
-;; re-installed on every boot; these two lines are the only wiring the
-;; user init needs.  Lazy autoloads keep startup cost at zero -- the
-;; package loads on first use of any M-x eservo-* command.
-(load (expand-file-name "site-lisp/eservo/eservo-autoloads.el"
-                        user-emacs-directory)
-      nil t)
-
-;; elwidget -- home-screen widgets, vendored by the app the same way
-;; eservo is (README "Widgets").  Lazy autoloads keep startup cost at
-;; zero.
-(load (expand-file-name "site-lisp/elwidget/elwidget-autoloads.el"
-                        user-emacs-directory)
-      nil t)
-
-;; Widgets, wired for a phone: after 3 idle seconds register the
-;; built-in Org widgets, render every spec and start the tap poller
-;; (15 s).  A focus-in sync drains whatever taps happened while
-;; Android had us frozen, then re-renders -- that is the whole trick
-;; to widgets on a phone.  Habit tracking, mail and everything else
-;; personal are NOT wired here: the APK ships no personal
-;; configuration (Owner order 2026-11-18); the emacs-android config
-;; repo carries it.
-(run-with-idle-timer 3 nil
-  (lambda ()
-    (require 'elwidget-org)
-    (elwidget-org-register-widgets)
-    (elwidget-refresh)
-    (elwidget-start)))
-(add-hook 'focus-in-hook #'elwidget-sync)
-
-;; Org files for the agenda/tasks widgets; defaults to ~/org/*.org
-;; when that directory exists -- this is the widgets' data source,
-;; not a personal preference.
-(when (and (file-directory-p "~/org")
-           (not (bound-and-true-p org-agenda-files)))
-  (setq org-agenda-files
-        (directory-files (expand-file-name "~/org") t "\\.org\\'" t)))
+;; Site-lisp packages the app ships are on EMACSLOADPATH already
+;; (EmacshellApplication installs every directory under
+;; assets/emacshell/ to ~/.emacs.d/site-lisp/<name>/).  As of the
+;; 2026-11-29 restructure the base APK bundles only the app's own
+;; `emacshell' command package: personal packages are NOT
+;; are NOT bundled anymore.  Install them from their repos / MELPA
+;; like any other Emacs package (or use the personalized
+;; khalidmacs-android build) and wire them here, in YOUR init.el.
 
 ;;; init.el ends here
 

@@ -479,6 +479,24 @@ dependencies {
     // Java sources, prebuilt native libraries and assets).
     implementation project(':emacs')
 
+    // ------------------------------------------------------------------
+    // Feature flags (Owner order 2026-11-29): optional capabilities
+    // compiled in ONLY when their build flag is on, like
+    // ./configure --with-* on PC:
+    //
+    //   ./gradlew assembleTermuxRelease -Pemacs.features=autofill
+    //
+    // The registry is scripts/emacshell-features.py; settings.gradle
+    // conditionally includes the modules.  Default: no features --
+    // the base app is Emacs + the Termux/Distro bundle only.
+    // ------------------------------------------------------------------
+    def emacshellFeatures = (rootProject.findProperty('emacs.features')
+                             ?: System.getenv('EMACSHELL_FEATURES') ?: '')
+            .toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+    if (emacshellFeatures.contains('autofill')) {
+        implementation project(':feature-autofill')
+    }
+
     // Unit test stack (JVM only; no runtime weight).
     testImplementation 'junit:junit:4.13.2'
 

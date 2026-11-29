@@ -159,8 +159,16 @@ they appear on installs whose first-boot `init.el` predates them —
 unlike `init.el` itself, which is user-owned after first boot and is
 never rewritten.
 
-User-visible branding is "Emacshell" throughout — launcher, Recents,
-notifications, documents provider, preferences screens.
+User-visible branding is **Khalidmacs** (Owner order 2026-11-29:
+"Khalid's Macros", as Emacs = Editor Macros) — launcher, Recents,
+notifications, documents provider and preferences screens all say
+Khalidmacs.  The repo/product name stays *emacshell* and the
+applicationIds stay `tech.khalidrafi.emacshell.*` (ABI/infra —
+changing them would break every existing install and the apt
+repository).  The Owner's personalized build (personal pkgs and
+config) lives in the
+[khalidmacs-android](https://github.com/khaalidrafi/emacs-android)
+repo.
 
 ## pkg / apt — the custom-prefix repository
 
@@ -201,85 +209,41 @@ essentials). Anything beyond it can be added by re-running the
 workflow with its `extra_packages` input; the roadmap is a full
 mirror. `pkg install` of an unserved package will say so, plainly.
 
-## eservo — the embedded browser-automation package
+## Personal packages are NOT bundled (v0.2.0 restructure)
 
-emacshell vendors [eservo](https://github.com/khaalidrafi/eservo)
-(`M-x eservo-goto`, `eservo-snapshot`, `eservo-click`, `eservo-script-run`,
-`eservo-agent-brief`, ...): Emacs-driven web automation with zero AI in the
-loop unless you hand the command brief to an agent. It ships in the APK as
-plain Elisp (`app/src/emacshell/assets/emacshell/eservo/`, pinned by
-`pins/eservo.txt` + `pins/eservo.sha256`), is re-installed by the app on every
-boot under `~/.emacs.d/site-lisp/eservo/`, and is put on the `load-path` by
-the app itself (`EMACSLOADPATH`) — first-boot `init.el` templates additionally
-load its autoloads, so startup cost is zero and `M-x eservo-*` works on first
-use.
+Emacshell is about **Emacs and the Termux/Distro bundling** only
+(Owner order 2026-11-29).  The previously vendored personal pkgs --
+[eservo](https://github.com/khaalidrafi/eservo) (browser automation)
+and [elwidget](https://github.com/khaalidrafi/elwidget) (home-screen
+widgets) -- are no longer shipped inside the APK; their app-side host
+code (the elwidget AppWidget receivers/renderer) was removed with
+them.  Install them from their repos / MELPA like any other Emacs
+package, or via the personalized `khalidmacs-android` build.
 
-Backends from the app: `embedded` — the servo engine loaded INTO the
-Emacs process as `libeservo.so` — is the end state for this app (no
-separate browser app, no devtools port); its packaging plan
-(cargo-ndk arm64-v8a into `jniLibs`, Phase 2 of the
-[eservo design doc](https://github.com/khaalidrafi/eservo/blob/ai/main/docs/EMBEDDED-SERVO.org))
-is tracked in REVIEW.org until the eservo servo-pin lane goes green on
-desktop first. Until the module ships, eservo's default `auto` backend
-picks the first backend that can actually run where you are — `cdp`
-(a Chromium-based browser's DevTools port, on-device via the terminal's
-loopback or a desktop browser over the LAN) or `adb` (a paired phone's
-browser via `pkg install android-tools`) — and when nothing works the
-error lists *why* each backend was rejected instead of blaming a missing
-chromium binary on a machine that never had one. Commands that need a
-browser also start one automatically now (`eservo-auto-start`, default
-t): `M-x eservo-goto` just works; `M-x eservo-start` is only needed to
-pin a specific backend.
+Site-lisp discovery is DYNAMIC now: every directory under the merged
+`assets/emacshell/` tree becomes a site-lisp package (installed to
+`~/.emacs.d/site-lisp/<name>/`, put on `EMACSLOADPATH`), which is how
+feature modules and personalized builds add packages without touching
+app code.
 
-Existing installs whose first-boot `init.el` predates eservo: add
+## Feature flags (build-time, like ./configure --with-*)
 
-```elisp
-(load (expand-file-name "site-lisp/eservo/eservo-autoloads.el"
-                        user-emacs-directory)
-      nil t)
+Optional capabilities compile in only when their build flag is on
+(see [FEATURES.md](FEATURES.md)):
+
+```sh
+./gradlew assembleTermuxRelease -Pemacs.features=autofill
 ```
 
-to your `init.el` (or uninstall + reinstall for a fresh first boot).
-
-## Widgets — home-screen widgets in Elisp
-
-emacshell ships [elwidget](https://github.com/khaalidrafi/elwidget), a
-widget maker: you define Android home-screen widgets in Elisp, the app
-renders them as real AppWidgets, and taps flow back into Emacs.
-
-Long-press the home screen, pick **Emacs Widget 4x1 / 4x2 / 4x3**, and
-choose one of the specs Emacs has written under
-`~/.emacs.d/elwidget/specs/` (the built-in Org widgets are
-`org-agenda`, `org-tasks`, `org-habits`, `org-clock`, `org-table`;
-define your own with `M-x elwidget-define` — see the
-[elwidget README](https://github.com/khaalidrafi/elwidget)).
-
-The basic Org operations work right from the home screen:
-
-- **`org-clock`** — clocking: while a clock runs the widget shows the
-  task and duration plus a **Clock out** button; when idle it lists
-  the recently clocked tasks as **clock-in** buttons (the top one
-  resumes the last task). Both run Org's own `org-clock-in` /
-  `org-clock-out`, so the LOGBOOK and clock tables stay authoritative.
-- **`org-tasks`** — basic Org tasks: tap a check to cycle the entry's
-  TODO state (`org-todo`).
-- **`org-habits`** — habit updating: tap to check a habit; with the
-  personal `loophabits` package habits become fully updatable from
-  the home screen — checks tick instantly, and measurable habits
-  (pages read, glasses of water, ...) get **-** and **+** steppers
-  plus a tappable bar (+1) whose number moves the moment you tap
-  (`loophabits-progress` spec; one tap is
-  `loophabits-widget-step`). Without loophabits, Org's own
-  `STYLE=habit` entries render and "done today" comes from the
-  consistency graph's logbook reading.
-
-On Android 12+ each node (check, button, progress bar) is its own tap
-target; on Android 9–11 the widget renders identically but the whole
-surface is a single open-Emacs tap (`RemoteViews.addView` does not
-exist there). Check marks flip and stepper numbers bump instantly via
-the shadow state file; Emacs is authoritative again on the next sync
-(the first-boot `init.el` wires `focus-in-hook` + a 15 s poller).
-
+The first flag is **autofill**: an Android AutofillService backed by
+the plain-JSON store `~/.password-store-android` (per-entry files:
+`user`, `password`, `uris`).  Any Elisp package can read/write the
+store -- `auth-source` and password-store pkgs bridge through it via
+the shipped `emacshell-autofill.el` (`M-x autofill-export-auth-source`
+and friends), and the `password-store-android` apt pkg provides a
+`pass(1)`-style CLI over the same store.  Enable the service on the
+device under Settings -> System -> Autofill service -> **Khalidmacs
+Autofill**.
 ## org-activity — native Usage Access (the usage bridge)
 
 emacshell is the native Android home for
@@ -309,17 +273,18 @@ by design, and org-activity falls back to its export-file path.
 
 ## Personal configuration
 
-The APK ships **no personal configuration**: only what the APK itself
-provides (the vendored `eservo` and `elwidget` packages, the Termux
-prefix, the terminal escape hatch) is wired into the first-boot
-`init.el` (Owner order 2026-11-18).
+The APK ships **no personal configuration and no personal packages**:
+only what the APK itself provides (the `emacshell` command package,
+the Termux prefix, the terminal escape hatch) is wired into the
+first-boot `init.el` (Owner orders 2026-11-18 and 2026-11-29).
 
 Habit tracking ([loophabits](https://github.com/khaalidrafi/loophabits),
 feeding the `org-habits` widget above), mail (**notmuch over IMAP**,
 not Gnus — synced with mbsync) and the rest of the phone setup live in
 the personal Android config repo,
-[emacs-android](https://github.com/khaalidrafi/emacs-android), which
-installs them as ordinary `:vc` packages on top of this APK.
+[khalidmacs-android](https://github.com/khaalidrafi/emacs-android)
+(renamed from emacs-android), which installs them as ordinary `:vc`
+packages on top of this APK.
 
 ## Building from source
 
@@ -397,8 +362,9 @@ emulator reports `x86_64` (the translated kernel) rather than
 | `emacs/` | `:emacs` library: patched GNU Emacs Java layer, res, and (generated) native libs + assets |
 | `termux-shared/`, `terminal-emulator/`, `terminal-view/` | vendored Termux modules |
 | `scripts/` | build pipeline (sync, patch, extract, bootstrap, rootfs, checks) |
-| `pins/` | sha256/commit commitments for everything downloaded (GNU APK, bootstrap, termux-app, eservo, Alpine rootfs) |
-| `app/src/emacshell/assets/emacshell/eservo/` | vendored eservo Elisp package (browser automation), re-installed every boot |
+| `pins/` | sha256/commit commitments for everything downloaded (GNU APK, bootstrap, termux-app, Alpine rootfs) |
+| `feature-<name>/` | feature-flag modules (see FEATURES.md); compiled in only with `-Pemacs.features=<name>` |
+| `packages/` | emacshell-owned termux-package recipes seeded into the apt repo (password-store-android) |
 | `patches/termux/` | the exact diffs applied to the vendored termux-app |
 | `keys/emacs-release-key.asc` | public GNU Emacs release key (for APK signature verification) |
 

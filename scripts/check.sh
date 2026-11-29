@@ -171,24 +171,10 @@ if grep -qE '^repo=https://github\.com/termux/termux-packages$' pins/termux-pack
 else
     bad "pins/termux-packages.txt is well-formed (release tag + commit)"
 fi
-# Vendored Elisp packages (eservo, elwidget): pin files
-# well-formed AND the vendored assets still match their sha256 lists.
-for pkg in eservo elwidget; do
-    if grep -qE "^repo=https://github\.com/khaalidrafi/${pkg}$" "pins/${pkg}.txt" \
-       && grep -qE '^branch=ai/main$' "pins/${pkg}.txt" \
-       && grep -qE '^commit=[0-9a-f]{40}$' "pins/${pkg}.txt"; then
-        ok "pins/${pkg}.txt is well-formed (repo/branch/commit)"
-    else
-        bad "pins/${pkg}.txt is well-formed"
-    fi
-    if [ -f "pins/${pkg}.sha256" ] \
-       && (cd "app/src/emacshell/assets/emacshell/${pkg}" \
-             && sha256sum --check --quiet "../../../../../../pins/${pkg}.sha256"); then
-        ok "vendored ${pkg} assets match pins/${pkg}.sha256"
-    else
-        bad "vendored ${pkg} assets match pins/${pkg}.sha256"
-    fi
-done
+# Site-lisp packages are NOT pinned here anymore: the base app
+# bundles only its own glue (emacshell); feature modules and
+# personalized builds add site-lisp via assets (Owner order
+# 2026-11-29).  eservo/elwidget pins were removed with the unbundle.
 
 if grep -qE '^url=https://.+/alpine-minirootfs-.+-aarch64\.tar\.gz$' pins/alpine-rootfs-aarch64.sha256 \
    && grep -qE '^sha256=[0-9a-f]{64}$' pins/alpine-rootfs-aarch64.sha256; then
@@ -213,6 +199,13 @@ else
     bad "vendored Emacs java passes patch-emacs-java.py --check"
 fi
 
+# --- 7b. feature-flag registry ---------------------------------------------------
+if "${PYTHON3}" scripts/emacshell-features.py --check >/dev/null 2>&1; then
+    ok "feature registry passes emacshell-features.py --check"
+else
+    bad "feature registry passes emacshell-features.py --check (run without 2>/dev/null to see the error)"
+fi
+
 # --- 8. first-boot assets --------------------------------------------------------
 for f in app/src/emacshell/assets/emacshell/early-init.el \
          app/src/termux/assets/emacshell/init.el \
@@ -228,11 +221,17 @@ if ! cmp -s app/src/termux/assets/emacshell/init.el app/src/distro/assets/emacsh
 else
     bad "flavor init.el files differ (they are identical)"
 fi
-if grep -q 'Emacshell (Termux)' app/src/termux/res/values/strings.xml \
-   && grep -q 'Emacshell (Distro)' app/src/distro/res/values/strings.xml; then
-    ok "flavor labels present and distinct"
+if grep -q 'Khalidmacs (Termux)' app/src/termux/res/values/strings.xml \
+   && grep -q 'Khalidmacs (Distro)' app/src/distro/res/values/strings.xml; then
+    ok "flavor labels present and distinct (Khalidmacs branding)"
 else
-    bad "flavor labels present and distinct"
+    bad "flavor labels present and distinct (Khalidmacs branding)"
+fi
+if ! grep -rIq 'elwidget\|eservo' app/src emacs/src feature-autofill 2>/dev/null \
+   && ! grep -q 'elwidget\|eservo' settings.gradle app/build.gradle 2>/dev/null; then
+    ok "no bundled personal pkgs (eservo/elwidget fully unbundled)"
+else
+    bad "no bundled personal pkgs (eservo/elwidget references remain under app/src, emacs/src or gradle files)"
 fi
 
 for flavor in termux distro; do

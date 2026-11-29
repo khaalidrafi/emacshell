@@ -30,11 +30,12 @@ prefix, and a shipped `early-init.el` prepends that prefix to
 work. The terminal stays one keystroke away (`M-x
 emacshell-open-terminal`).
 
-Scope law (Owner order 2026-11-18): the APK carries only what the APK
-itself requires — eservo (browser automation) and elwidget (the
-AppWidget host) are the vendored packages. Personal configuration
-(loophabits, notmuch+IMAP mail) lives in `khaalidrafi/emacs-android`,
-NOT here.
+Scope law (Owner orders 2026-11-18 and 2026-11-29): the APK carries
+only what the APK itself requires — Emacs + the Termux/Distro bundle
+plus the app's own glue.  Personal packages (eservo, elwidget and the
+rest) were UNBUNDLED on 2026-11-29; personal configuration (loophabits,
+notmuch+IMAP mail) lives in `khaalidrafi/khalidmacs-android` (renamed
+from emacs-android), NOT here.
 
 ## Mental model — one application, two provenances
 
@@ -74,7 +75,7 @@ Gradle so a mislabeled APK cannot be assembled.
 | `patches/emacs/0001-android-usage-stats.patch` | The `android-usage-stats` primitive (BEGIN-MS END-MS) for org-activity: Java `EmacsService.queryUsageStats` + C-side DEFUN in `androidfns.c`, following the `queryBattery` service pattern. Manifest already declares PACKAGE_USAGE_STATS. |
 | `patches/emacs/0002-android-start-activity.patch` | The `android-start-activity` primitive eservo's on-device lane calls. |
 | `patches/termux/` | The termux-app adaptation series. |
-| `pins/` | Every external input, pinned with sha256 + provenance notes: GNU APK (both API levels), bootstraps, Alpine rootfs, eservo, elwidget, termux-app, termux-packages. |
+| `pins/` | Every external input, pinned with sha256 + provenance notes: GNU APK (both API levels), bootstraps, Alpine rootfs, termux-app, termux-packages. |
 | `BUILD.org` / `DESIGN.org` / `REVIEW.org` | The three project documents: pipeline, runtime reasoning, and the open-risk queue (read REVIEW.org before changing anything listed there). |
 | `.github/workflows/build.yml`, `bootstrap.yml` | check.sh -> GPG-verify + extract -> prepare pinned inputs -> assemble<Flavor>Release -> sign (secrets) or upload unsigned; bootstrap is manual dispatch. |
 
