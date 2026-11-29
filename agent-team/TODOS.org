@@ -18,6 +18,66 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
+** REVIEW emacshell-packages: fix doubled-URL 404 in pkg upgrade & remove repo bundle :P0:apt:
+   DEADLINE: <2026-11-29 Sun 22:00 -2h>
+   SCHEDULED: <2026-11-29 Sun 10:00>
+   :PROPERTIES:
+   :EFFORT:   2:00
+   :END:
+   - [2026-11-29] Gemini 4 Hydrogen (Senior Android Developer):
+     1) ROOT CAUSE FIXED (pkg upgrade doubled-URL 404):
+        APT appends bare `Filename:` to the flat-repo `sources.list` base URL
+        (`deb [trusted=yes] <base> ./`). In `.github/workflows/packages.yml`,
+        `sed -i "s|^Filename: |Filename: ${base}/|" Packages` prepended the
+        full GitHub Releases URL, causing APT to request
+        `<base>/<base>/<pkg>.deb` and fail 404 for `libcurl`, `termux-tools`,
+        `ncurses`, `docbook-xsl`, `libxcb`, `libx11`, `perl`.
+        Fixed in `packages.yml`: removed `${base}/` prefix, kept `./` stripping
+        and epoch dot normalization (`_\([0-9]\+\):` -> `_\1.`), and added
+        fail-loud guards rejecting any `Filename:` starting with `http(s)://`, `/`,
+        `./` or containing colons.
+        Live GitHub Releases updated: regenerated `Packages`, `Packages.gz`, and
+        `Release` with bare relative `Filename:` entries and uploaded to both
+        `emacshell-packages-v1` and `emacshell-packages-distro-v1`. Real `apt-get`
+        download verification confirmed HTTP 200, clean single-URLs, and 0 doubled URLs.
+     2) REPO BUNDLE REMOVED (APK size optimization):
+        Per Owner request ("And, remove the repo bundle. It increases APK size."),
+        deleted `app/src/termux/assets/emacshell-packages` and
+        `app/src/distro/assets/emacshell-packages`. Removed `seedBundledAptRepoIndex`
+        and offline bundled index seeding from `TermuxInstaller.java`. Verified
+        compiled APK has 0 `emacshell-packages` entries and preserves `libemacs.so`,
+        `libtermux-bootstrap.so`, and `assets/lisp/`.
+     3) GRANULAR TESTS & VERIFICATION:
+        - JVM Unit Tests: added JUnit 4 (`app/src/test/java/com/termux/app/TermuxInstallerPkgUnitTest.java`)
+          testing `getEmacshellRepoTag`, `fixAptSourcesListInPrefix` (missing file, upstream
+          mirror removal, `# emacshell-keep` preservation, idempotency),
+          `buildEmacshellPkgScript` (no bundle, ETag & Release checks, `sources.list` repair),
+          `buildEmacshellChangeRepoScript`, and `findPoisonedDpkgSubpackages`.
+          Verified `gradle :app:testTermuxDebugUnitTest` passing.
+        - Integration Test Suite: added `scripts/test-pkg-repo.sh` exercising real
+          `apt-get` URI resolution & downloading against a local HTTP flat repo,
+          regression test verifying full-URL Filename causes doubled URL 404, and
+          full bash execution of `TermuxInstaller`'s generated `pkg` v2 script
+          (initial fetch + ETag save, repeat ETag fast-path skipping fetch, changed
+          Release detection, offline cached fallback, mirror checks). Wired into
+          `.github/workflows/build.yml` `verify` job.
+        - Emulator Smoke Suite: updated `EmacshellSmokeTest.java` `checkPrefixHealth`
+          to assert no bundled repo asset in APK, verify live `pkg update` and ETag
+          skip-fetch, check all `Packages` `Filename:` lines are bare relative names,
+          assert `apt-get` `--print-uris` contains 0 doubled URLs, and perform real
+          `pkg upgrade` and `apt-get reinstall` of `libcurl` and `ncurses` over HTTPS.
+     4) REGENERATED TERMUX PATCH:
+        `patches/termux/0010-emacshell-prefix-health-and-storage.patch` regenerated
+        against pinned `termux-app v0.118.3` (commit `5b657c6adf4304e5198951ce815fe0205dcac29c`)
+        and verified applying with zero fuzz.
+     5) CONTAINER-RESET GRADLE RESILIENCE:
+        Updated `app/build.gradle`, `emacs/build.gradle`, and `scripts/extract-gnu-apk.sh`
+        with automatic mirror fallback and pin verification so clean-slate container
+        resets assemble cleanly without manual intervention.
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 10:15]--[2026-11-29 Sun 11:05] =>  0:50
+   :END:
+
 ** REVIEW v0.1.8: fix pkg rotating sources.list to upstream com.termux mirrors :P0:apt:
    DEADLINE: <2026-11-28 Sat 22:00 -2h>
    SCHEDULED: <2026-11-28 Sat 09:20>
