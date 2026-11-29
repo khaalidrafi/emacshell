@@ -754,8 +754,9 @@ fi
 #   NOT part of any bootstrap).  packages.yml builds them on demand via
 #   its extra_packages input; this seeding step is what makes the
 #   recipe visible to build-package.sh inside the pinned tree.
-#   (Owner order 2026-11-29: first extra = password-store-android, the
-#   CLI/bridge over the autofill store -- see FEATURES.md.)
+#   (2026-11-30: password-store-android moved OUT to its own repo —
+#   khaalidrafi/password-store-android — per the no-bundling law; the
+#   seeding mechanism stays for future emacshell-native extras.)
 for emacshell_pkg_dir in "${ROOT}/packages"/*; do
     [ -d "${emacshell_pkg_dir}" ] || continue
     pkg_name="$(basename "${emacshell_pkg_dir}")"

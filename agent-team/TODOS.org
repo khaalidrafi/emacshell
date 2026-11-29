@@ -18,6 +18,37 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
+** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
+   SCHEDULED: <2026-11-30 Mon 19:00>
+   DEADLINE: <2026-12-01 Tue 22:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   3:00
+   :END:
+   - [2026-11-30] Owner (Discord #hq), three orders in one day:
+     (1) "Stupid! Can't install Khalidmacs: 'App not installed as
+     package appears to be invalid'" -- the v0.1.0 release APKs were
+     UNSIGNED artifacts (keystore secrets not configured on
+     khalidmacs-android).  FIX: release keystore + secrets + signed
+     release + an APK-INSTALL TEST (release-APK install gate in
+     scripts/emulator-smoke.sh; khalidmacs workflow gets one too).
+     (2) "I wanna be able to auto fill passwords from password store
+     pkg of Emacs, outside of Emacs" -- the autofill provider now
+     reads THE pass store (~/.password-store, gpg entries; PassStore
+     replaces the JSON AutofillStore; pass(1) data model; gpg from
+     $PREFIX) -- no parallel store, no reinvented wheel.  The Elisp
+     side moves OUT to its own repo khaalidrafi/password-store-android
+     (AGENTS.md per the new global law) building on MELPA
+     password-store + built-in auth-source-pass + emacshell-bridge.
+     (3) "We need to have ways for Elisp to communicate with Android
+     features. In fact, all the Emacshell feature patches should work
+     like this" -- the generic feature bridge: FeatureBridge(+
+     Server) loopback, handler assets feature-bridge/<name>,
+     emacshell-bridge.el platform client, AutofillBridge first
+     consumer.  check.sh 59/59; ERT 6/6 (real loopback round-trip);
+     byte-compile clean.
+   :LOGBOOK:
+   CLOCK: [2026-11-30 Mon 19:05]--[2026-11-30 Mon 21:59] =>  2:54
+   :END:
 ** DONE khalidmacs-android: RELEASE APK (first Khalidmacs release) :P1:release:
    CLOSED: [2026-11-29 Sun 23:59]
    SCHEDULED: <2026-11-29 Sun 21:00>

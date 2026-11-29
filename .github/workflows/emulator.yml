@@ -36,6 +36,10 @@ on:
       - 'emacs/build.gradle'
       - 'app/src/androidTest/**'
       - 'app/src/debug/**'
+      - 'app/src/main/java/**'
+      - 'app/src/emacshell/**'
+      - 'feature-autofill/**'
+      - 'tests/**'
       - 'scripts/emulator-smoke.sh'
       - 'scripts/extract-gnu-apk.sh'
       - 'scripts/gen-emacs-config.py'
@@ -163,7 +167,9 @@ jobs:
           n=0
           until [ "$n" -ge 3 ]; do
             if ./gradlew --no-daemon --stacktrace -PgnuApkApi=29 \
-                 assembleTermuxDebug assembleTermuxDebugAndroidTest; then
+                 -Pemacs.features=autofill \
+                 assembleTermuxDebug assembleTermuxDebugAndroidTest \
+                 assembleTermuxRelease; then
               exit 0
             fi
             n=$((n + 1))

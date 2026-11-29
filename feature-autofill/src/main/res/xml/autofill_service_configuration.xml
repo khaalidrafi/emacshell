@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Minimal autofill service declaration.  A settings activity is
-     deliberately NOT referenced: the store is plain files under
-     $HOME/.password-store-android, fully manageable from Emacs
-     (M-x autofill-add-entry and friends, see emacshell-autofill.el)
-     and from the pass-android CLI (password-store-android pkg). -->
+     deliberately NOT referenced: the store is the standard Unix
+     password store (~/.password-store, pass(1)); it is fully
+     manageable from Emacs (auth-source-pass, the `password-store'
+     pkg, the password-store-android pkg in its own repo) and from
+     the pass(1)/pass-android CLIs inside the app. -->
 <autofill-service xmlns:android="http://schemas.android.com/apk/res/android" />

@@ -6,8 +6,9 @@
      BIND_AUTOFILL_SERVICE is a system-held permission: only the
      system (the autofill framework) may bind this service.  The user
      enables it via Settings > System > Autofill service (or
-     Settings > Passwords & autofill), which lists
-     "Khalidmacs Autofill" once this APK is installed. -->
+     Settings > Passwords & autofill), which lists the service by
+     its label ("Emacshell Autofill" here; a downstream branded
+     build may rebrand it, e.g. "Khalidmacs Autofill"). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>

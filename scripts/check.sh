@@ -90,13 +90,15 @@ else
     bad "no android:sharedUserId in committed XML"
 fi
 
-# Law: the two applicationIds are exactly these, and they differ from
-# each other and from the upstream package names.
-if grep -q '^applicationIdTermux=tech\.khalidrafi\.emacshell\.termux$' gradle.properties \
-   && grep -q '^applicationIdDistro=tech\.khalidrafi\.emacshell\.distro$' gradle.properties; then
-    ok "applicationIds pinned in gradle.properties"
+# Law: the applicationIds are derived from -Papp.appIdBase (default
+# 'emacshell') in app/build.gradle, tech.khalidrafi.<base>.termux/.distro
+# -- different from each other and from the upstream package names.
+if grep -q "appIdBase = project.findProperty('app.appIdBase') ?: 'emacshell'" app/build.gradle \
+   && grep -q 'applicationId "tech.khalidrafi.\${appIdBase}.termux"' app/build.gradle \
+   && grep -q 'applicationId "tech.khalidrafi.\${appIdBase}.distro"' app/build.gradle; then
+    ok "applicationIds derived from -Papp.appIdBase (app/build.gradle)"
 else
-    bad "applicationIds pinned in gradle.properties"
+    bad "applicationIds derived from -Papp.appIdBase (app/build.gradle)"
 fi
 
 # Helper: print a manifest with its <!-- ... --> comments removed, so
@@ -295,44 +297,78 @@ else
     bad ".gitignore covers build/, bootstrap/ and distro-assets/"
 fi
 
-# --- autofill Elisp gate ------------------------------------------------------------
-# The two copies of emacshell-autofill.el (feature module + apt pkg) must
-# stay byte-identical, and the package must stay byte-compile clean and
-# ERT green when an Emacs binary is available (CI installs emacs-nox;
-# run scripts/check.sh with EMACS=/path/to/emacs to pick a specific one).
-autofill_el="feature-autofill/src/main/assets/emacshell/emacshell-autofill/emacshell-autofill.el"
-autofill_pkg_el="packages/password-store-android/emacshell-autofill.el"
-if cmp -s "${autofill_el}" "${autofill_pkg_el}"; then
-    ok "emacshell-autofill.el: feature module and pkg copy identical"
+# --- autofill pass-store gate --------------------------------------------------------
+# Owner order (2026-11-30): the autofill provider uses the standard
+# Unix password store (pass(1)) -- no parallel store, no bundled Elisp
+# (that lives in the password-store-android repo).  Structural gates
+# here; the Java side compiles in CI, the Elisp/ERT parity suite runs
+# in khaalidrafi/password-store-android.
+if [ -f feature-autofill/src/main/java/tech/khalidrafi/emacshell/autofill/PassStore.java ] \
+   && grep -q 'STORE_DIR_NAME = ".password-store"' \
+        feature-autofill/src/main/java/tech/khalidrafi/emacshell/autofill/PassStore.java; then
+    ok "autofill backend is the pass(1) store (~/.password-store)"
 else
-    bad "emacshell-autofill.el: feature module and pkg copy DIVERGED (sync them; only one source of truth per change)"
+    bad "autofill backend is the pass(1) store (PassStore.java missing or wrong dir)"
+fi
+if grep -rq '\.password-store-android\|AutofillStore' \
+        feature-autofill app/src emacs/src 2>/dev/null \
+   || grep -rq 'password-store-android' settings.gradle app/build.gradle 2>/dev/null \
+   || [ -e packages/password-store-android ]; then
+    bad "no autofill JSON store or bundled password-store-android remnants"
+else
+    ok "no JSON autofill store / no bundled password-store-android (unbundled)"
+fi
+if grep -rq 'java\.nio\.file' feature-autofill 2>/dev/null; then
+    bad "feature-autofill uses java.nio.file (API 26+; module floor is 24 -- shipped that bug in v0.1.5)"
+else
+    ok "feature-autofill avoids java.nio.file (API 24-safe IO)"
+fi
+if grep -q '@TargetApi(26)' \
+        feature-autofill/src/main/java/tech/khalidrafi/emacshell/autofill/EmacshellAutofillService.java \
+   && grep -q 'extends AutofillService' \
+        feature-autofill/src/main/java/tech/khalidrafi/emacshell/autofill/EmacshellAutofillService.java; then
+    ok "AutofillService declared API 26+ behind the build flag"
+else
+    bad "AutofillService class shape drifted (TargetApi 26 / extends AutofillService)"
+fi
+
+# --- feature-bridge gate ------------------------------------------------------------
+# The generic Elisp-to-Android channel (Owner order 2026-11-30): the
+# platform client compiles clean and passes ERT against a real
+# in-process fake server, the server + interface classes exist, and
+# the autofill feature ships its handler registration asset.
+bridge_el="app/src/emacshell/assets/emacshell/emacshell-bridge/emacshell-bridge.el"
+if [ -f "${bridge_el}" ] \
+   && [ -f app/src/main/java/tech/khalidrafi/emacshell/FeatureBridge.java ] \
+   && [ -f app/src/main/java/tech/khalidrafi/emacshell/FeatureBridgeServer.java ] \
+   && [ -f feature-autofill/src/main/assets/feature-bridge/autofill ] \
+   && grep -q 'tech.khalidrafi.emacshell.autofill.AutofillBridge' \
+        feature-autofill/src/main/assets/feature-bridge/autofill; then
+    ok "feature bridge: platform client + server + autofill handler wired"
+else
+    bad "feature bridge: platform client + server + autofill handler wired"
 fi
 EMACS_BIN="${EMACS:-emacs}"
 if command -v "${EMACS_BIN}" >/dev/null 2>&1; then
-    bc_out="$("${EMACS_BIN}" --batch \
-                  -L "$(dirname "${autofill_el}")" \
-                  -f batch-byte-compile "${autofill_el}" 2>&1)"
+    bc_out="$("${EMACS_BIN}" --batch -L "$(dirname "${bridge_el}")" \
+                  -f batch-byte-compile "${bridge_el}" 2>&1)"
     bc_rc=$?
-    # batch-byte-compile drops the .elc next to the source; keep the
-    # tree clean (the .elc is disposable output, never committed).
-    rm -f "${autofill_el}c"
+    rm -f "${bridge_el}c"
     if [ ${bc_rc} -eq 0 ] && ! printf '%s' "${bc_out}" \
             | grep -qE ':[0-9]+:[0-9]+: ([Ww]arning|[Ee]rror)'; then
-        ok "emacshell-autofill.el byte-compiles clean"
+        ok "emacshell-bridge.el byte-compiles clean"
     else
-        printf '%s\n' "${bc_out}" | grep -E ':[0-9]+:[0-9]+: ([Ww]arning|[Ee]rror)' | head -5
-        bad "emacshell-autofill.el byte-compile has warnings/errors"
+        bad "emacshell-bridge.el byte-compile has warnings/errors"
     fi
-    if "${EMACS_BIN}" --batch \
-            -L "$(dirname "${autofill_el}")" \
-            -l feature-autofill/tests/emacshell-autofill-tests.el \
+    if "${EMACS_BIN}" --batch -L "$(dirname "${bridge_el}")" \
+            -l tests/emacshell-bridge-tests.el \
             -f ert-run-tests-batch-and-exit >/dev/null 2>&1; then
-        ok "emacshell-autofill ERT suite green"
+        ok "emacshell-bridge ERT suite green (real loopback round-trip)"
     else
-        bad "emacshell-autofill ERT suite FAILED (run it without the stdout redirect to see)"
+        bad "emacshell-bridge ERT suite FAILED"
     fi
 else
-    echo "skip emacshell-autofill.el byte-compile + ERT (no emacs binary; CI runs this gate)"
+    echo "skip emacshell-bridge byte-compile + ERT (no emacs binary; CI runs this gate)"
     total=$((total+1))
 fi
 

@@ -1,19 +1,24 @@
 package tech.khalidrafi.emacshell.autofill;
 
 /* EmacshellAutofillService -- the Android autofill PROVIDER
- * (feature flag `autofill', Owner order 2026-11-29).
+ * (feature flag `autofill', Owner orders 2026-11-29/30).
  *
- * Fills and saves credentials system-wide from/to the plain JSON
- * store at $HOME/.password-store-android (see AutofillStore), which
- * Emacs (emacshell-autofill.el, auth-source, password-store pkgs) and
- * the pass-android CLI read and write directly.
+ * OWNER'S PURPOSE: fill and save credentials SYSTEM-WIDE, in OTHER
+ * apps (browsers, banking apps, any app), from the standard Unix
+ * password store (pass(1)).  The user enables this service under
+ * Settings > System > Autofill service, and every app's password
+ * fields are served from ~/.password-store -- the SAME store
+ * password-store pkgs (MELPA `password-store', built-in
+ * auth-source-pass) and the pass(1)/pass-android CLIs use inside
+ * Emacshell.  One store, everywhere; no parallel format.
  *
  * Deliberately minimal and hint-driven: the service looks for fields
  * carrying the standard AUTOFILL_HINT_USERNAME / EMAIL_ADDRESS /
  * PASSWORD hints (falling back to inputType heuristics), matches the
- * screen's web domain (or app package) against the entries' uris, and
- * returns one dataset per matching entry.  Saving writes back a new
- * entry keyed by domain/user.
+ * screen's web domain (or app package) against the entries' uris,
+ * and returns one dataset per matching entry.  Saving writes back a
+ * standard pass entry (first line password, `login:'/`url:' lines),
+ * gpg-encrypted to the .gpg-id recipients -- the pass(1) data model.
  *
  * The component exists only when the app was built with
  * -Pemacs.features=autofill, and the system binds it only on API 26+.
@@ -21,7 +26,6 @@ package tech.khalidrafi.emacshell.autofill;
 
 import android.annotation.TargetApi;
 import android.app.assist.AssistStructure;
-import android.content.Context;
 import android.os.CancellationSignal;
 import android.service.autofill.AutofillService;
 import android.service.autofill.Dataset;
@@ -72,12 +76,18 @@ public final class EmacshellAutofillService extends AutofillService {
             return;
         }
 
-        AutofillStore store = AutofillStore.open(this);
-        List<AutofillStore.Entry> matches = store.match(screen.domain);
+        PassStore store = PassStore.open(this);
+        if (!store.available()) {
+            /* No gpg or no ~/.password-store: nothing to serve.  The
+             * password-store-android pkg docs the setup (pass init). */
+            callback.onSuccess(null);
+            return;
+        }
+        List<PassStore.Entry> matches = store.match(screen.domain);
 
         FillResponse.Builder response = new FillResponse.Builder();
 
-        for (AutofillStore.Entry e : matches) {
+        for (PassStore.Entry e : matches) {
             Dataset.Builder b = new Dataset.Builder();
             if (screen.usernameId != null && !e.user.isEmpty())
                 b.setValue(screen.usernameId,
@@ -128,18 +138,28 @@ public final class EmacshellAutofillService extends AutofillService {
         }
 
         String domain = screen.domain != null ? screen.domain : "saved";
-        String label = domain
-                + (user != null && !user.isEmpty() ? " — " + user : "");
         List<String> uris = new ArrayList<>();
         if (screen.domain != null)
             uris.add(screen.domain);
 
-        if (AutofillStore.open(this).put(label,
-                                         user == null ? "" : user,
-                                         password, uris))
+        PassStore store = PassStore.open(this);
+        if (!store.available())
+            callback.onFailure("no gpg or no password store on this device");
+        else if (store.put(entryName(domain, user),
+                          user == null ? "" : user,
+                          password, uris))
             callback.onSuccess();
         else
-            callback.onFailure("could not write the password-store-android entry");
+            callback.onFailure("could not write the pass entry (no .gpg-id recipients? run pass init)");
+    }
+
+    /** Entry name for a save: <domain>/<user> (pass(1) convention). */
+    private static String entryName(String domain, String user) {
+        String d = domain == null || domain.trim().isEmpty()
+                ? "saved" : PassStore.normalize(domain);
+        String u = (user == null || user.trim().isEmpty())
+                ? "" : "/" + user.trim().replaceAll("[^A-Za-z0-9_.@+-]", "_");
+        return d + u;
     }
 
     /* ------------------------------------------------------------ */

@@ -107,6 +107,15 @@ public final class EmacshellApplication extends Application
                EmacshellUsageServer) --- */
         EmacshellUsageServer.start(this);
 
+        /* --- feature bridge: the generic Elisp-to-Android channel
+               (Owner order 2026-11-30).  Feature modules contribute
+               handlers by shipping a one-line asset
+               feature-bridge/<name> with their handler class name;
+               the app starts the loopback server (HOME files
+               emacshell-bridge-port/-secret) whenever any feature
+               did.  See FeatureBridgeServer + FEATURES.md. */
+        startFeatureBridge();
+
         /* If a prefix already exists (upgrade from an earlier APK), ensure
            its apt sources.list and dpkg status are healthy in the
            background without waiting for an interactive shell/Emacs hook. */
@@ -316,6 +325,58 @@ public final class EmacshellApplication extends Application
             Logger.logErrorExtended(LOG_TAG,
                     "Failed to install vendored package assets: "
                             + e.getMessage());
+        }
+    }
+
+    /**
+     * Instantiate every registered feature-bridge handler from the
+     * merged assets (feature-bridge/<name> files, one FQCN per
+     * file) and start the loopback server when at least one exists.
+     * A feature built without its flag contributes no asset, so no
+     * handler and no bridge port on the base app -- degradation by
+     * construction, like every feature mechanism here.
+     */
+    private void startFeatureBridge() {
+        FeatureBridgeServer bridge = new FeatureBridgeServer(this);
+        try {
+            String[] names = getAssets().list("feature-bridge");
+            if (names != null) {
+                for (String name : names) {
+                    String fqcn = readAssetOneLine("feature-bridge/" + name);
+                    if (fqcn == null)
+                        continue;
+                    Class<?> cls = Class.forName(fqcn);
+                    FeatureBridge handler = (FeatureBridge)
+                            cls.getConstructor(Context.class)
+                                    .newInstance(this);
+                    bridge.register(handler);
+                    Logger.logInfo(LOG_TAG,
+                            "feature bridge: " + handler.name()
+                                    + " (" + fqcn + ")");
+                }
+            }
+        } catch (Exception e) {
+            Logger.logErrorExtended(LOG_TAG,
+                    "feature bridge discovery failed: " + e.getMessage());
+        }
+        if (bridge.hasFeatures())
+            bridge.start();
+    }
+
+    /** Read an asset and return its first non-empty line, or null. */
+    private String readAssetOneLine(String asset) {
+        try (java.io.BufferedReader in = new java.io.BufferedReader(
+                new java.io.InputStreamReader(getAssets().open(asset),
+                        java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = in.readLine()) != null) {
+                line = line.trim();
+                if (!line.isEmpty() && !line.startsWith("#"))
+                    return line;
+            }
+            return null;
+        } catch (java.io.IOException e) {
+            return null;
         }
     }
 

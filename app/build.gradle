@@ -51,6 +51,14 @@ if (!(gnuApkApi in [21, 29])) {
 // self-identifying; the applicationIds and apt-repo names are ABI and
 // stay 'emacshell' regardless (infra, not branding).
 def apkBase = project.findProperty('app.apkBase') ?: 'emacshell'
+// applicationId base (-Papp.appIdBase=<name>, default 'emacshell').
+// Downstream personalized builders that want their personal app
+// installed SIDE BY SIDE with the Emacshell apps (Owner order
+// 2026-11-30: Khalidmacs is its own app, not an Emacshell upgrade)
+// pass their own brand base: the ids become
+// tech.khalidrafi.<appIdBase>.termux / .distro.  The emacshell-packages
+// apt-repo names are ABI and stay put regardless.
+def appIdBase = project.findProperty('app.appIdBase') ?: 'emacshell'
 // Human version (-Papp.versionName=<x.y.z>, default Emacshell's own).
 // Downstream personalized builders keep their own version line; the
 // versionCode scheme (api*100 + base) is shared and stays put.
@@ -76,7 +84,7 @@ android {
     ndkVersion project.properties.ndkVersion
 
     defaultConfig {
-        applicationId project.properties.applicationIdTermux // overridden per flavor
+        applicationId "tech.khalidrafi.${appIdBase}.termux" // overridden per flavor
         // The GNU build's minimum API level IS this app's honest floor:
         // installing an api-29 build on Android 9 would only crash at
         // dlopen time.  api-21 lifts to the Termux v0.118.3 floor (24).
@@ -121,13 +129,13 @@ android {
     productFlavors {
         termux {
             dimension 'bundle'
-            applicationId project.properties.applicationIdTermux
+            applicationId "tech.khalidrafi.${appIdBase}.termux"
             manifestPlaceholders.TERMUX_PACKAGE_NAME = applicationId
             manifestPlaceholders.EMACSHELL_APPLICATION_ID = applicationId
         }
         distro {
             dimension 'bundle'
-            applicationId project.properties.applicationIdDistro
+            applicationId "tech.khalidrafi.${appIdBase}.distro"
             manifestPlaceholders.TERMUX_PACKAGE_NAME = applicationId
             manifestPlaceholders.EMACSHELL_APPLICATION_ID = applicationId
         }

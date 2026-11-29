@@ -1,0 +1,5 @@
+# One line: the FeatureBridge handler class for the autofill
+# feature (see tech.khalidrafi.emacshell.FeatureBridge and
+# feature-autofill's AutofillBridge).  EmacshellApplication reads
+# every file under assets/feature-bridge/ and registers the class.
+tech.khalidrafi.emacshell.autofill.AutofillBridge

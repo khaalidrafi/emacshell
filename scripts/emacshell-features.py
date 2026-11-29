@@ -53,8 +53,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FEATURES = {
     "autofill": (
         "feature-autofill",
-        "Android AutofillService: lets auth-source / password-store "
-        "pkgs fill and save credentials system-wide (API 26+)",
+        "Android AutofillService: the app becomes the device's "
+        "autofill provider, filling/saving passwords in OTHER apps "
+        "from the standard pass(1) store ~/.password-store (API 26+)",
     ),
 }
 

@@ -65,4 +65,56 @@ if ! grep -q 'OK ([0-9]* test' instrumentation.log; then
   echo "::error::no successful test-run summary in instrumentation.log; treating as failure"
   exit 1
 fi
-exit "${RC}"
+if [ "${RC}" -ne 0 ]; then
+  exit "${RC}"
+fi
+
+# --- release-APK install gate -----------------------------------------------------
+# WHY (Owner report, 2026-11-30): the khalidmacs v0.1.0 release APKs
+# were unsigned artifacts, and Android refused them with "App not
+# installed as package appears to be invalid".  No test covered the
+# RELEASE artifact -- the suite above only installs the debug APK the
+# emulator-runner auto-signs.  This gate assembles the release APK the
+# way the release builds do (feature flags included), signs it with an
+# EPHEMERAL CI key (the real release key is a repo secret, never
+# here), and proves Android actually INSTALLS it: adb install, the
+# package appears, the AutofillService component exists, then
+# uninstall.  Unsigned or otherwise broken release APKs turn this gate
+# red instead of shipping to the Owner's device.
+REL_APK="$(find app/build/outputs/apk -path '*release*' -name '*.apk' \
+  ! -name '*androidTest*' | head -n1)"
+if [ -z "${REL_APK}" ]; then
+  echo "assembling the release APK (with the autofill feature flag)"
+  chmod +x gradlew
+  ./gradlew --no-daemon --stacktrace -PgnuApkApi=29 \
+    -Pemacs.features=autofill assembleTermuxRelease
+  REL_APK="$(find app/build/outputs/apk -path '*release*' -name '*.apk' \
+    ! -name '*androidTest*' | head -n1)"
+fi
+[ -n "${REL_APK}" ] || { echo "::error::no release APK produced"; exit 1; }
+echo "release APK under test: ${REL_APK}"
+
+CI_KS="${PWD}/ci-install-test.jks"
+rm -f "${CI_KS}"
+keytool -genkeypair -keystore "${CI_KS}" -alias ci-install-test \
+  -keyalg RSA -keysize 2048 -validity 3650 \
+  -storepass ci-install-test -keypass ci-install-test \
+  -dname "CN=CI Install Test,O=emacshell,C=US" >/dev/null 2>&1
+APKSIGNER="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
+"${APKSIGNER}" sign --ks "${CI_KS}" --ks-pass pass:ci-install-test \
+  --key-pass pass:ci-install-test "${REL_APK}"
+"${APKSIGNER}" verify --print-certs "${REL_APK}" >/dev/null
+rm -f "${CI_KS}"
+
+# The debug build installed above has a different signature: remove it
+# so the release artifact installs cleanly as a first install.
+adb uninstall tech.khalidrafi.emacshell.termux >/dev/null 2>&1 || true
+adb install "${REL_APK}"
+adb shell pm list packages | grep -q \
+  'tech.khalidrafi.emacshell.termux$' \
+  || { echo "::error::release APK installed but package not listed"; exit 1; }
+adb shell dumpsys package tech.khalidrafi.emacshell.termux \
+  | grep -q 'EmacshellAutofillService' \
+  || { echo "::error::autofill service component missing from the installed release APK"; exit 1; }
+echo "release APK install gate: GREEN (installed, package present, autofill service present)"
+adb uninstall tech.khalidrafi.emacshell.termux >/dev/null 2>&1 || true

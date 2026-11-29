@@ -51,7 +51,7 @@ needed):
 | Package | What it is |
 |---|---|
 | =emacshell= | the app's own commands (M-x termux, apt repair, site-start) |
-| =emacshell-autofill= | the autofill store bridge (feature flag =autofill=) |
+| =autofill= (Java only) | the AutofillService; its Elisp/CLI pkg (pass store) lives in khaalidrafi/password-store-android, bundled by downstream builders |
 
 =EmacshellApplication.installVendoredPackages()= copies each to
 =files/.emacs.d/site-lisp/<name>/= on every boot and puts all of them on

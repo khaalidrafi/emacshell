@@ -22,7 +22,7 @@ repo).
 
 | Flag       | Module            | What it enables |
 |------------|-------------------|-----------------|
-| `autofill` | `feature-autofill` | Android AutofillService backed by `~/.password-store-android` — the store is an auth-source BACKEND (add `autofill` to `auth-sources`), so auth-source / password-store pkgs (and any Elisp) read and write the same plain-JSON store; pass(1) bridges both directions. See `feature-autofill/README.md`. |
+| `autofill` | `feature-autofill` | Android AutofillService: the app becomes the device's autofill PROVIDER, filling/saving passwords in OTHER apps from the standard pass(1) store `~/.password-store` (gpg entries; same store as `pass`/password-store pkgs/auth-source-pass). The Elisp side (auth-source-pass enablement, `pass-android` CLI, apt pkg) lives in its own repo: khaalidrafi/password-store-android. See `feature-autofill/README.md`. |
 
 The machine-readable registry is `scripts/emacshell-features.py`
 (`list`, `check`, `modules`); `scripts/check.sh` validates it and
@@ -57,18 +57,43 @@ Contract (what keeps features pkg-agnostic and the base app clean):
    requirements are missing (e.g. autofill is API 26+; on older
    devices the service component is simply never bound).
 3. **A feature communicates with Elisp through open, plain-file
-   formats** (the autofill store is per-entry JSON), never through
+   formats** (the autofill store is the standard pass(1) store), never through
    pkg-private APIs.
 4. **Default off.**  CI and the released APKs build with no flags
    unless a release row on the board says otherwise.
 
+## The feature bridge (Elisp <-> Android, all features)
+
+Owner order (Discord #hq, 2026-11-30): "We need to have ways for Elisp
+to communicate with Android features. In fact, all the Emacshell
+feature patches should work like this."
+
+* `FeatureBridge`/`FeatureBridgeServer` (app): a token-gated loopback
+  server the app starts whenever at least one feature module
+  contributed a handler. Port and secret live in HOME
+  (`~/emacshell-bridge-port`, `~/emacshell-bridge-secret`).
+* A feature module contributes a handler by shipping the one-line
+  asset `assets/feature-bridge/<name>` (its handler class) -- build
+  flag only, no Java change in the base app, exactly like site-lisp
+  asset directories.
+* `emacshell-bridge.el` (platform site-lisp pkg): the Elisp client;
+  `(emacshell-bridge-call "autofill" "match" '((domain . "example.com")))`.
+* First consumer: the `autofill` feature (`AutofillBridge`): the
+  password-store pkgs drive Android autofill over Elisp
+  (list/get/put/rm/match/service).
+* Tests: `tests/emacshell-bridge-tests.el` (ERT, real in-process
+  loopback round-trip; `scripts/check.sh`) +
+  `FeatureBridgeInstrumentedTest` (on-emulator, the exact wire) +
+  the release-APK install gate in `scripts/emulator-smoke.sh`.
+
 ## Feature-adjacent extras
 
-* `packages/password-store-android` — an apt-repo pkg (seeded into
-  the termux-packages tree by `scripts/build-bootstrap.sh` Patch 11,
-  published via `packages.yml` with
-  `extra_packages=password-store-android`): the `pass-android` CLI
-  over the autofill store plus pass(1) import/export bridges.
+* `password-store-android` — NOT an emacshell pkg anymore (Owner
+  order 2026-11-30, unbundling): it lives in its OWN repo
+  (khaalidrafi/password-store-android) — the Elisp + `pass-android`
+  CLI + apt pkg around the pass(1) store the autofill service reads.
+  Personalized builders (khalidmacs-android) bundle it; plain
+  Emacshell builds stay free of it.
 * `EmacshellUsageServer` (org-activity loopback bridge) is currently
   app-main glue; it is a candidate for migration to the flag model
   (`usage`) when it needs to ship separately.

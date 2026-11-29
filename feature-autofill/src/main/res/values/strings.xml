@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="autofill_service_label">Khalidmacs Autofill</string>
+    <!-- Pkg-agnostic label: settings show "<App name> Autofill".
+         Downstream personalized builders may rebrand via their
+         overlay (khalidmacs rebrands it "Khalidmacs Autofill"). -->
+    <string name="autofill_service_label">Emacshell Autofill</string>
 </resources>

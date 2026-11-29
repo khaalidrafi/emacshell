@@ -235,15 +235,16 @@ Optional capabilities compile in only when their build flag is on
 ./gradlew assembleTermuxRelease -Pemacs.features=autofill
 ```
 
-The first flag is **autofill**: an Android AutofillService backed by
-the plain-JSON store `~/.password-store-android` (per-entry files:
-`user`, `password`, `uris`).  Any Elisp package can read/write the
-store -- `auth-source` and password-store pkgs bridge through it via
-the shipped `emacshell-autofill.el` (`M-x autofill-export-auth-source`
-and friends), and the `password-store-android` apt pkg provides a
-`pass(1)`-style CLI over the same store.  Enable the service on the
-device under Settings -> System -> Autofill service -> **Khalidmacs
-Autofill**.
+The first flag is **autofill**: the app becomes the device's autofill
+PROVIDER — it fills and saves passwords in OTHER apps (browsers,
+banking apps, anything with password fields) from the standard Unix
+password store `~/.password-store`: same gpg entries, same `~/.gnupg`
+keyring, same data model as `pass(1)`, the MELPA `password-store'
+pkg and Emacs' built-in `auth-source-pass`.  The Elisp side (CLI +
+apt pkg) lives in its own repo,
+[password-store-android](https://github.com/khaalidrafi/password-store-android)
+— not bundled here (no-personal-pkgs law).  Enable the service on the
+device under Settings -> System -> Autofill service.
 ## org-activity — native Usage Access (the usage bridge)
 
 emacshell is the native Android home for
@@ -364,7 +365,7 @@ emulator reports `x86_64` (the translated kernel) rather than
 | `scripts/` | build pipeline (sync, patch, extract, bootstrap, rootfs, checks) |
 | `pins/` | sha256/commit commitments for everything downloaded (GNU APK, bootstrap, termux-app, Alpine rootfs) |
 | `feature-<name>/` | feature-flag modules (see FEATURES.md); compiled in only with `-Pemacs.features=<name>` |
-| `packages/` | emacshell-owned termux-package recipes seeded into the apt repo (password-store-android) |
+| `packages/` | emacshell-owned termux-package recipes seeded into the apt repo |
 | `patches/termux/` | the exact diffs applied to the vendored termux-app |
 | `keys/emacs-release-key.asc` | public GNU Emacs release key (for APK signature verification) |
 
