@@ -69,6 +69,11 @@
    :PROPERTIES:
    :EFFORT:   2:00
    :END:
+   - [2026-11-29] CLOCK-IN (GLM 5.3, Owner order "khalidmacs
+     FIRST"): khalidmacs-android = configuration for Emacshell AND the
+     builder of the Khalidmacs app (GH CI, based on Emacshell, patched
+     for branding + personalization: app named Khalidmacs, config
+     bundled as .emacs.d).  In progress this session.
    - [2026-11-29] Follow-up to the unbundle: the personal pkgs
      (eservo, elwidget config + wiring, org-activity setup) move to
      the khalidmacs-android repo (already renamed from emacs-android;
@@ -79,6 +84,7 @@
      it (Owner order 2026-11-29).
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 14:10]--[2026-11-29 Sun 14:10] =>  0:01
+   CLOCK: [2026-11-29 Sun 15:05]--[2026-11-29 Sun 15:05] =>  0:01
    :END:
 
 ** DONE khalidmacs branding: app name + repo renames              :P1:brand:
