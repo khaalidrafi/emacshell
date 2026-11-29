@@ -210,4 +210,4 @@ jobs:
           echo "attaching ${flavor} APKs from ${apk_tag} to ${tag}"
           rm -rf /tmp/apk && mkdir -p /tmp/apk
           gh release download "$apk_tag" --dir /tmp/apk --pattern "*-${flavor}-*.apk*"
-          ls -1 /tmp/apk | xargs -n 2 gh release upload "$tag" --clobber
+          (cd /tmp/apk && ls -1 | xargs -n 2 gh release upload "$tag" --clobber)
