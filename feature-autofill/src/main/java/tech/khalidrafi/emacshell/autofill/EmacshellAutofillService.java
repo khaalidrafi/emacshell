@@ -111,7 +111,7 @@ public final class EmacshellAutofillService extends AutofillService {
     }
 
     @Override
-    public void onSavedData(SaveRequest request, SaveCallback callback) {
+    public void onSaveRequest(SaveRequest request, SaveCallback callback) {
         List<FillContext> ctxs = request.getFillContexts();
         AssistStructure structure = ctxs.get(ctxs.size() - 1).getStructure();
         Screen screen = scan(structure);
