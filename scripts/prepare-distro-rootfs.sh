@@ -79,4 +79,4 @@ else
 fi
 
 echo "OK: ${tarball} matches pin ${pin:0:16}..."
-echo "The distro Gradle build will embed it as the emacshell/alpine-rootfs.tar.gz asset."
+echo "The distro Gradle build will embed it as the emacshell/alpine-rootfs.tgz asset."

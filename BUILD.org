@@ -220,7 +220,7 @@ Fetches the exact minirootfs named in
 the sha256, cross-checks it against the =.sha256= file Alpine
 publishes beside the tarball, and leaves it in =distro-assets/=.  The
 Gradle build re-verifies the pin and installs it as the
-=emacshell/alpine-rootfs.tar.gz= flavor asset;
+=emacshell/alpine-rootfs.tgz= flavor asset;
 =EmacshellApplication= unpacks it into
 =$PREFIX/var/lib/proot-distro/installed-rootfs/alpine= after the
 bootstrap (see DESIGN.org).

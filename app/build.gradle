@@ -344,7 +344,7 @@ def installBootstrapZip = { String flavorName ->
 // Distro flavor: bundled Alpine rootfs.
 //
 // The distro APK carries the pinned Alpine minirootfs as an asset at
-// emacshell/alpine-rootfs.tar.gz (staged on first boot by
+// emacshell/alpine-rootfs.tgz (staged on first boot by
 // EmacshellApplication/DistroRootfsStager).  The tarball is fetched and
 // verified by scripts/prepare-distro-rootfs.sh into distro-assets/
 // (gitignored); this task re-verifies the pin and installs it into the
@@ -377,12 +377,18 @@ def installAlpineRootfs = {
     if (actual != pin)
         throw new GradleException("sha256 mismatch for ${tarball}\n" +
                                   "  expected: ${pin}\n  actual:   ${actual}")
-    def target = project.file('src/distro/assets/emacshell/alpine-rootfs.tar.gz')
+    /* NOT alpine-rootfs.tar.gz: aapt/aapt2 decompress assets whose
+       name ends in ".gz" and strip the suffix -- the asset would land
+       as a plain tar under a name the app never opens (the bug behind
+       every "Failed to stage Alpine rootfs: FileNotFoundException" in
+       the 2026-11-30 khalidmacs launch logs).  ".tgz" passes through
+       verbatim; DistroRootfsStager opens it and gunzips itself. */
+    def target = project.file('src/distro/assets/emacshell/alpine-rootfs.tgz')
     target.parentFile.mkdirs()
     copy {
         from tarball
         into target.parentFile
-        rename { 'alpine-rootfs.tar.gz' }
+        rename { 'alpine-rootfs.tgz' }
     }
     println("Installed pinned Alpine rootfs for the distro flavor " +
             "(sha256 ${actual.substring(0, 12)}...)")

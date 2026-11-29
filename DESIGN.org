@@ -83,7 +83,7 @@ system =am= wrapper.
      |    progress + error dialogs need a window)
      |        |- libtermux-bootstrap.so (embedded zip, custom prefix)
      |        |     -> files/usr          (apt, bash, coreutils, ...)
-     |        |- [distro] unpack the alpine-rootfs.tar.gz asset
+     |        |- [distro] unpack the alpine-rootfs.tgz asset
      |              -> files/usr/var/lib/proot-distro/installed-rootfs/alpine
      v
  steady state: Emacs is the app; the environment is one M-x away
@@ -125,7 +125,7 @@ sha256 pin in =pins/alpine-rootfs-aarch64.sha256=, verified by
 | applicationId | =tech.khalidrafi.emacshell.termux= | =tech.khalidrafi.emacshell.distro= |
 | label | Emacshell (Termux) | Emacshell (Distro) |
 | bootstrap | custom-prefix base set | same + =proot=, =proot-distro= |
-| extra asset | — | =emacshell/alpine-rootfs.tar.gz= |
+| extra asset | — | =emacshell/alpine-rootfs.tgz= |
 | init.el | =emacshell-open-terminal= | + the distro commands (see below) |
 | first boot | unpack bootstrap | unpack bootstrap, then stage rootfs |
 
