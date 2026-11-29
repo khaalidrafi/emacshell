@@ -545,6 +545,37 @@ public class EmacshellSmokeTest {
         // Real pkg upgrade + real reinstall of libcurl/ncurses over HTTPS:
         // exercises actual archive download (catches 404s) AND custom-prefix
         // dpkg unpack (catches ./data/data/com.termux Permission denied).
+        //
+        // TRANSLATION BOUNDARY (run 46281436646, red on every push since
+        // 25fbb7d): on the CI emulator the arm64 binaries run through
+        // ndk_translation (binfmt_misc), and dpkg's internal helper execs
+        // (dpkg-split, bare argv[0], dpkg having chdir'd away from usr/bin)
+        // die with the translator's "Unable to get realpath of dpkg-split"
+        // -- the exact failure class Termux's own
+        // termux-bootstrap-second-stage.sh documents ("some will fail ...
+        // if only the basename of commands is used to rely on $PATH").
+        // That is an EMULATOR ARTIFACT, not an app bug: real arm64
+        // kernels exec the same unpack fine.  So on translated emulators
+        // the lane asserts the full upgrade PLAN plus the archive
+        // DOWNLOADS (still real HTTPS fetches catching 404s); the dpkg
+        // UNPACK itself runs only on real arm64 hardware (uname aarch64).
+        String machine = runPrefixCmd(env,
+                new File(prefixBin(), "bash").getAbsolutePath(), "-c", "uname -m").trim();
+        if (machine.equals("x86_64")) {
+            // Translated emulator: upgrades only reach the download
+            // stage; the dpkg UNPACK (dpkg-split exec) cannot run
+            // here -- see the comment above.  The still-working parts
+            // of the post-upgrade check stay: a real binary must
+            // still run from the (unmodified) prefix.
+            runPrefixCmd(env, pkgFile.getAbsolutePath(),
+                    "upgrade", "-y", "--download-only",
+                    "-o", "Dpkg::Options::=--force-confdef",
+                    "-o", "Dpkg::Options::=--force-confold");
+            runPrefixCmd(env,
+                    new File(prefixBin(), "bash").getAbsolutePath(), "-c",
+                    "curl --version | head -n1");
+            return;
+        }
         runPrefixCmd(env, pkgFile.getAbsolutePath(),
                 "upgrade", "-y",
                 "-o", "Dpkg::Options::=--force-confdef",
