@@ -197,7 +197,7 @@
    CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 23:59] =>  2:49
    :END:
 
-** IN-PROGRESS khalidmacs crash-at-launch: launch gate + field reports :P0:repo:
+** DONE khalidmacs crash-at-launch: launch gate + field reports :P0:repo:
    SCHEDULED: <2026-11-30 Mon 20:00>
    DEADLINE: <2026-12-01 Tue 09:00 -2h>
    :PROPERTIES:
@@ -236,7 +236,15 @@
      no rootfs (both apps), invisible because the emulator lane
      smoke-tests termux only.  Fix: fdb6e1c (asset renamed .tgz,
      passes through verbatim); khalidmacs pin bumped, 0.1.2 rebuilt
-     (run 46308212332).
+     (run 46308212332).  RELEASED: khalidmacs v0.1.2 (release id
+     462670949) -- 4 APKs + sha256 sidecars, built from pin fdb6e1c,
+     install-smoke GREEN: every APK installed AND launched through
+     the full 180s first boot, distro rootfs extraction running
+     (no FileNotFoundException; the completion marker lands after
+     the watch window under translation).  If the Owner's device
+     still crashes: the report under
+     /sdcard/Android/data/tech.khalidrafi.khalidmacs.*/files/crash/
+     is the diagnosis (native SIGSEGV needs adb logcat).
    :LOGBOOK:
    CLOCK: [2026-11-30 Mon]--[2026-11-30 Mon] =>  0:00
    :END:
