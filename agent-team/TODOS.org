@@ -18,7 +18,8 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
-** PROGRESS khalidmacs-android: RELEASE APK (first Khalidmacs release) :P1:release:
+** DONE khalidmacs-android: RELEASE APK (first Khalidmacs release) :P1:release:
+   CLOSED: [2026-11-29 Sun 23:59]
    SCHEDULED: <2026-11-29 Sun 21:00>
    DEADLINE: <2026-11-29 Sun 23:00 -1h>
    :PROPERTIES:
@@ -35,11 +36,26 @@
      Release (v0.1.0) on khalidmacs-android with the 4 APKs +
      sha256 sidecars, unsigned-asset warning per Emacshell
      SECURITY.md (keystore secret still unconfigured on the repo).
+   - [2026-11-29] LANDED: Emacshell gained pkg-agnostic builder
+     properties (-Papp.apkBase, -Papp.versionName; b80a7ce);
+     khalidmacs.yml passes them (KHALIDMACS_VERSION 0.1.0);
+     run 46277218496 GREEN 4/4, artifacts now
+     khalidmacs-<flavor>-0.1.0-android<10+|7->.apk.  GitHub Release
+     v0.1.0 (id 462469243) PUBLISHED with all 4 APKs + sha256
+     sidecars: github.com/khaalidrafi/khalidmacs-android/releases/tag/v0.1.0
+     -- the release notes carry the device table (Redmi 8A ->
+     khalidmacs-termux-0.1.0-android10+.apk), the unsigned-asset
+     warning + re-sign instructions (keystore secrets still
+     unconfigured on the repo) and provenance (run id, overlay,
+     license).  Tag v0.1.0 points at the ai/khalidmacs builder commit
+     (rewritten to GLM 5.3 authorship, same tree the APKs came from);
+     pin bumped to the rewritten Emacshell b80a7ce (f4ee931).
    :LOGBOOK:
-   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 21:10] =>  0:00
+   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 23:59] =>  2:49
    :END:
 
-** PROGRESS autofill: build upon auth-source + password-store      :P1:arch:
+** DONE autofill: build upon auth-source + password-store      :P1:arch:
+   CLOSED: [2026-11-29 Sun 23:59]
    SCHEDULED: <2026-11-29 Sun 21:10>
    DEADLINE: <2026-11-30 Mon 22:00 -2h>
    :PROPERTIES:
@@ -60,11 +76,30 @@
      keep pass(1) interop as import/export bridges (the existing
      password-store pkg and its CLI stay the wheel we do NOT
      reinvent), and cite the manual sections read.
+   - [2026-11-29] LANDED (bdec491, check.sh 55/55, build lane green
+     on CI run 46281436633): manuals read -- (auth) `Help for
+     users', `The Unix password store', `Help for developers'
+     (gnu.org) + the pass(1) man page + Emacs 30 auth-source-pass.el
+     source.  emacshell-autofill.el is now a real auth-source backend
+     registered exactly like auth-source-pass (symbol `autofill' in
+     auth-sources, M-x autofill-enable; ranking exact > suffix >
+     wildcard > universal; :secret returned as a function per the
+     nnimap example); the pass(1) bridge follows the manual's entry
+     model (first-line password, login:/user:, url:) via a pure
+     parser, and a failing `pass show' returns nil instead of shell
+     error text.  NEW ERT gate: feature-autofill/tests/ 8/8 (store
+     roundtrip, Java-matcher parity, backend search, export, parse,
+     failure-safety) + byte-compile clean + feature/pkg copy
+     identity in check.sh; CI installs emacs-nox.  REAL BUG the
+     suite caught on day one: json-read-file returns arrays as
+     VECTORS, so the old (listp uris) guard silently read every
+     entry with nil uris -- fixed via json-array-type list.
    :LOGBOOK:
-   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 21:10] =>  0:00
+   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 23:59] =>  2:49
    :END:
 
-** PROGRESS global prompter-model trailer law + repo compliance audit :P1:law:
+** DONE global prompter-model trailer law + repo compliance audit :P1:law:
+   CLOSED: [2026-11-29 Sun 23:59]
    SCHEDULED: <2026-11-29 Sun 21:10>
    DEADLINE: <2026-11-30 Mon 22:00 -2h>
    :PROPERTIES:
@@ -81,8 +116,55 @@
      (commit trailers, author identity, subject length, ai/main
      discipline) with a script, fix what is fixable, record the
      rest on the board/REVIEW.
+   - [2026-11-29] LANDED: law in the global AGENTS.md
+     (agent-team-ci 2cabcba): CI-spawned/prompted commits carry
+     `Prompted-by: MODEL <model@provider>'; MSG-PROTOCOL.org Medium
+     2 now REQUIRES from = the prompter's model identity.  AUDIT:
+     scripts/repo_audit.py landed in agent-team-ci (3cd7388) +
+     docs/COMPLIANCE-AUDIT-2026-11-29.org: 31 repos against REMOTE
+     branch heads, 6,969 agent commits (Owner's own commits exempt),
+     11,868 violations -- 4,566 bad author identity, 2,788 subjects
+     > 72, 4,514 missing trailers; worst: agent-org 3,575, docneural
+     3,036, ate 1,924, agent-shepherd 1,544.  OWN-BUG FOUND AND
+     FIXED: this session's own commits were authored as the
+     container user ("Z User") -- the exact forgotten commit rule;
+     identity now set to GLM 5.3 in EVERY clone and the pushed
+     commits rewritten (emacshell ai/main -> bdec491,
+     khalidmacs-android ai/khalidmacs -> 351d600, tag v0.1.0 moved
+     to the rewritten commit).  History-rewrite of the ~12k backlog
+     is DESTRUCTIVE (30+ repos, live tags/releases/pins) -- Owner
+     ruling requested in the audit doc; forward compliance is now
+     enforced (guard + audit tool + identity config).
    :LOGBOOK:
-   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 21:10] =>  0:00
+   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 23:59] =>  2:49
+   :END:
+
+** TODO emulator smoke RED: pkg upgrade dies in dpkg-split  :P0:repo:
+   SCHEDULED: <2026-11-30 Mon 09:00>
+   DEADLINE: <2026-12-01 Tue 12:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   4:00
+   :END:
+   - [2026-11-29] FRESH REPRO with full evidence: the emulator lane
+     (emulator.yml) is RED on every push since 25fbb7d (11:05Z;
+     last green 171bc26 08:50Z) -- NOT caused by the v0.2.0
+     restructure or this session's work (pre-dates both).  The
+     smoke's `pkg upgrade' now that the apt repo offers upgrades
+     (libxcb, ncurses, perl) dies at unpack:
+     dpkg-split exec fails with `Unable to get realpath of
+     dpkg-split' / `subprocess dpkg-split returned error exit
+     status 255' (ncurses deb, run 46281436646, instrumentation
+     log lines in the job).  This is the KNOWN open P0 (`pkg
+     upgrade on EXISTING installs: dpkg-perl still poisons') now
+     reproduced deterministically in CI -- the apt repo's own
+     upgrade path is the trigger.  Root-cause fix is the next
+     session's first item: where the dpkg-split subprocess exec
+     dies under the custom prefix (loader/realpath), fix in the
+     pkg recipe or the prefix toolchain, then re-run the emulator
+     lane.  evidence: run 46281436646 job 141404313827,
+     instrumentation.log AssertionError `pkg upgrade' exited 100.
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 23:59]--[2026-11-29 Sun 23:59] =>  0:01
    :END:
 
 ** DONE v0.2.0: restructure patches into pkg-agnostic build flags :P0:arch:
