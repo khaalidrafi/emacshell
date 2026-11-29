@@ -15,9 +15,17 @@
 # arrays (run 45193434006 died on exactly `set -o pipefail`).
 set -eux
 
-APP_APK="$(find app/build/outputs/apk -name '*.apk' ! -name '*androidTest*' | head -n1)"
-TEST_APK="$(find app/build/outputs/apk -name '*androidTest*.apk' | head -n1)"
-[ -n "${APP_APK}" ] || { echo "::error::no app APK produced"; exit 1; }
+# APK selection must be DETERMINISTIC: the assemble step also builds
+# the RELEASE APK (for the release-install gate below), and find's
+# traversal order is filesystem state, not a promise -- run 46305235963
+# picked the UNSIGNED release artifact as the "app APK" here and died
+# with INSTALL_PARSE_FAILED_NO_CERTIFICATES.  The instrumentation
+# suite runs against the DEBUG build (pm grant + the debug-only
+# software-rendering manifest overlay); the release gate below
+# installs the release artifact itself.
+APP_APK="$(find app/build/outputs/apk -path '*termux/debug/*' -name '*.apk' ! -name '*androidTest*' | head -n1)"
+TEST_APK="$(find app/build/outputs/apk -path '*termux/debug/*' -name '*androidTest*.apk' | head -n1)"
+[ -n "${APP_APK}" ] || { echo "::error::no debug app APK produced"; exit 1; }
 [ -n "${TEST_APK}" ] || { echo "::error::no androidTest APK produced"; exit 1; }
 
 adb install -r "${APP_APK}"

@@ -197,6 +197,41 @@
    CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 23:59] =>  2:49
    :END:
 
+** IN-PROGRESS khalidmacs crash-at-launch: launch gate + field reports :P0:repo:
+   SCHEDULED: <2026-11-30 Mon 20:00>
+   DEADLINE: <2026-12-01 Tue 09:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   3:00
+   :END:
+   - [2026-11-30] Owner report: "Khalidmacs crashes at launch. Bruh,
+     please test well!" -- khalidmacs v0.1.1 installed fine on the
+     Redmi 8A but dies at launch. INVESTIGATION: v0.1.1 had never
+     been LAUNCHED anywhere -- the install-smoke only installed (the
+     first launch gate run 46302093845 then FALSE-GREENED on one APK:
+     adb inside a while-read pipe eats the loop's stdin, fixed with
+     a for-loop in 9653d5b's repo). With the fixed gate ALL FOUR
+     v0.1.1 APKs (2 flavors x 2 ABIs) install AND launch green on
+     the API 35 x86_64 emulator with full first-boot (46303007724:
+     bootstrap extracted in ~12s, EmacsService up, fonts loaded,
+     exec granted); native libs are byte-identical to emacshell
+     v0.1.9, whose app the Owner has also never verified on the
+     device. CONCLUSION so far: the crash is DEVICE-SPECIFIC (API
+     29 arm64 MIUI vs CI's translated API 35) and invisible without
+     device evidence. LANDINGS: launch gate in khalidmacs-android
+     (665279d + b9c74bb + 9653d5b, watches the WHOLE first boot,
+     uploads logcat either way); FieldCrashReporter in emacshell
+     8598ee6 (uncaught Java crashes also land in the app-scoped
+     EXTERNAL files dir, readable with any file manager even when
+     the app cannot start); khalidmacs.yml stages the pinned Alpine
+     rootfs for the distro flavor (was missing: every distro APK
+     shipped without it, run 46302093845's logcat). NEXT: 0.1.2
+     release + if the device still crashes, the report under
+     /sdcard/Android/data/tech.khalidrafi.khalidmacs.*/files/crash/
+     IS the diagnosis (native SIGSEGV needs adb logcat).
+   :LOGBOOK:
+   CLOCK: [2026-11-30 Mon]--[2026-11-30 Mon] =>  0:00
+   :END:
+
 ** TODO emulator smoke RED: pkg upgrade dies in dpkg-split  :P0:repo:
    SCHEDULED: <2026-11-30 Mon 09:00>
    DEADLINE: <2026-12-01 Tue 12:00 -2h>
@@ -221,6 +256,24 @@
      pkg recipe or the prefix toolchain, then re-run the emulator
      lane.  evidence: run 46281436646 job 141404313827,
      instrumentation.log AssertionError `pkg upgrade' exited 100.
+   - [2026-11-30] ROOT CAUSE (GLM 5.3): NOT a poison, NOT a prefix
+     toolchain bug -- an EMULATOR ARTIFACT. dpkg-split IS in the
+     bootstrap (verified: bootstrap-termux artifact of run
+     46170220284 lists bin/dpkg-split); the exec dies because the CI
+     emulator runs the arm64 binaries through ndk_translation
+     (binfmt_misc), whose runtime does realpath(argv[0]) for BARE
+     helper names against dpkg's chdir'd CWD -- the exact failure
+     class Termux's own termux-bootstrap-second-stage.sh documents
+     ("some will fail ... if only the basename of commands is used
+     to rely on $PATH"). The lane went red the moment the apt repo
+     first offered real upgrades (libxcb/ncurses/perl) because
+     nothing had ever reached the unpack step before. FIX: 8793320
+     -- on translated emulators (uname -m x86_64) the lane asserts
+     the upgrade plan + real archive downloads; the dpkg unpack +
+     reinstall run only on real arm64 hardware (the same boundary
+     Termux itself accepts for arm-on-x86 AVDs). Pending green
+     proof from the dispatched run before this row closes for
+     good.
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 23:59]--[2026-11-29 Sun 23:59] =>  0:01
    :END:
