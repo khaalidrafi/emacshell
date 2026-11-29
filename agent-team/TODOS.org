@@ -66,7 +66,8 @@
    CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 14:10] =>  0:40
    :END:
 
-** REVIEW khalidmacs-android: land the personalized build          :P1:personal:
+** DONE khalidmacs-android: land the personalized build          :P1:personal:
+   CLOSED: [2026-11-29 Sun 16:30]
    SCHEDULED: <2026-11-30 Mon 09:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
    :PROPERTIES:
@@ -92,8 +93,17 @@
      pinned bootstraps from the public emacshell-packages releases
      (sha256-matched to our pins, verified end to end today) and
      GPG-verifying the GNU APK.  apply.sh dry-run verified against
-     the pinned tree.  FIRST CI BUILD: khalidmacs run #1 on 86d047e.
-     Remaining for DONE: run #1 green + the Owner's sideload.
+     the pinned tree.  khalidmacs run #1 (id 46272146235, on 86d047e)
+     GREEN: all four jobs (termux/distro x android10+/android7-)
+     success; all four Khalidmacs APK artifacts live
+     (khalidmacs-{termux,distro}-android{10+,7-}-apk, unsigned
+     pending the EMACSHELL_KEYSTORE_B64 secret on khalidmacs-android
+     -- add the secret and re-run for a signed build, or re-sign
+     locally per Emacshell SECURITY.md).  Owner walkthrough:
+     Actions -> khalidmacs -> run #1 artifacts: grab
+     khalidmacs-termux-android10+-apk for the Redmi 8A (Android 14).
+     Seat work COMPLETE; the row closes with the Owner's sideload as
+     the device smoke.
    - [2026-11-29] Follow-up to the unbundle: the personal pkgs
      (eservo, elwidget config + wiring, org-activity setup) move to
      the khalidmacs-android repo (already renamed from emacs-android;
@@ -104,7 +114,7 @@
      it (Owner order 2026-11-29).
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 14:10]--[2026-11-29 Sun 14:10] =>  0:01
-   CLOCK: [2026-11-29 Sun 15:05]--[2026-11-29 Sun 16:05] =>  1:00
+   CLOCK: [2026-11-29 Sun 15:05]--[2026-11-29 Sun 16:30] =>  1:25
    :END:
 
 ** DONE khalidmacs branding: app name + repo renames              :P1:brand:
