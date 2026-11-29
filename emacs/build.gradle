@@ -37,7 +37,7 @@ android {
         // shipped APKs are unaffected: their merge always uses the
         // app's placeholder values.
         manifestPlaceholders.EMACSHELL_APPLICATION_ID =
-                project.properties.applicationIdTermux
+                rootProject.ext.applicationIdTermux
     }
 
     // The flavors exist ONLY to compile a per-flavor BuildConfig constant
@@ -50,11 +50,11 @@ android {
     productFlavors {
         termux {
             buildConfigField 'String', 'EMACSHELL_PACKAGE_NAME',
-                             "\"${project.properties.applicationIdTermux}\""
+                             "\"${rootProject.ext.applicationIdTermux}\""
         }
         distro {
             buildConfigField 'String', 'EMACSHELL_PACKAGE_NAME',
-                             "\"${project.properties.applicationIdDistro}\""
+                             "\"${rootProject.ext.applicationIdDistro}\""
         }
     }
 

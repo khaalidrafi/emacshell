@@ -93,12 +93,14 @@ fi
 # Law: the applicationIds are derived from -Papp.appIdBase (default
 # 'emacshell') in app/build.gradle, tech.khalidrafi.<base>.termux/.distro
 # -- different from each other and from the upstream package names.
-if grep -q "appIdBase = project.findProperty('app.appIdBase') ?: 'emacshell'" app/build.gradle \
-   && grep -q 'applicationId "tech.khalidrafi.\${appIdBase}.termux"' app/build.gradle \
-   && grep -q 'applicationId "tech.khalidrafi.\${appIdBase}.distro"' app/build.gradle; then
-    ok "applicationIds derived from -Papp.appIdBase (app/build.gradle)"
+if grep -q "appIdBase = (findProperty('app.appIdBase') ?: 'emacshell').toString()" build.gradle \
+   && grep -q 'applicationIdTermux = "tech.khalidrafi.\${appIdBase}.termux"' build.gradle \
+   && grep -q 'applicationId rootProject.ext.applicationIdTermux' app/build.gradle \
+   && grep -q 'applicationId rootProject.ext.applicationIdDistro' app/build.gradle \
+   && ! grep -rq 'project.properties.applicationId' app emacs/build.gradle termux-shared/build.gradle; then
+    ok "applicationIds derived from -Papp.appIdBase (root, in sync across :app/:emacs/:termux-shared)"
 else
-    bad "applicationIds derived from -Papp.appIdBase (app/build.gradle)"
+    bad "applicationIds derived from -Papp.appIdBase (root build.gradle derivation or module sync)"
 fi
 
 # Helper: print a manifest with its <!-- ... --> comments removed, so

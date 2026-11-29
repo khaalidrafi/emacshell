@@ -27,11 +27,11 @@ android {
     productFlavors {
         termux {
             buildConfigField 'String', 'EMACSHELL_PACKAGE_NAME',
-                             "\"${project.properties.applicationIdTermux}\""
+                             "\"${rootProject.ext.applicationIdTermux}\""
         }
         distro {
             buildConfigField 'String', 'EMACSHELL_PACKAGE_NAME',
-                             "\"${project.properties.applicationIdDistro}\""
+                             "\"${rootProject.ext.applicationIdDistro}\""
         }
     }
 

@@ -13,3 +13,18 @@ plugins {
     id 'com.android.application' version '8.7.3' apply false
     id 'com.android.library' version '8.7.3' apply false
 }
+
+// The two applicationIds, derived ONCE here so :app, :emacs and
+// :termux-shared stay in sync (the library BuildConfig constants and
+// the manifest placeholder default read the same values).  The base
+// is the builder property -Papp.appIdBase=<name> (default
+// 'emacshell'): downstream personalized builders pass their own base
+// so the personal app installs SIDE BY SIDE with the Emacshell apps
+// (Owner order 2026-11-30) instead of fighting over ids/signatures.
+// The ids must differ from org.gnu.emacs and com.termux
+// (side-by-side installability is project law) and from each other.
+ext {
+    appIdBase = (findProperty('app.appIdBase') ?: 'emacshell').toString()
+    applicationIdTermux = "tech.khalidrafi.${appIdBase}.termux"
+    applicationIdDistro = "tech.khalidrafi.${appIdBase}.distro"
+}
