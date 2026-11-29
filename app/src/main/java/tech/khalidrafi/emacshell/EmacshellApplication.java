@@ -77,6 +77,13 @@ public final class EmacshellApplication extends Application
 
         /* --- Termux half (mirrors com.termux.app.TermuxApplication) --- */
         TermuxCrashUtils.setCrashHandler(this);
+        /* Field-crash copy (see FieldCrashReporter): Termux's report
+           lands in the private files dir, unreadable when the app
+           cannot start; this one goes to the app-scoped EXTERNAL
+           files dir where any file manager can read it.  Installed
+           immediately after Termux's handler, before anything below
+           can crash. */
+        FieldCrashReporter.install(this);
         setLogLevel();
 
         /* --- Emacshell storage-setup receiver ---
