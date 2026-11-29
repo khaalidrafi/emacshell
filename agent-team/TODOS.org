@@ -58,7 +58,10 @@
      termux/0005 removed; site-lisp discovery is now DYNAMIC (any dir
      under assets/emacshell/ becomes site-lisp).  (5) verification
      build dispatched (base + autofill flag, bootstrap 46170220284)
-     -- stays REVIEW until that run is green.
+     and GREEN: run 46270907402 on b81a6d5 (after the onSaveRequest
+     compile fix; first attempt 46270283748 failed with a wrong
+     callback name, caught by exactly this verification lane).
+     v0.2.0 VERIFIED on CI end to end.
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 14:10] =>  0:40
    :END:
@@ -74,6 +77,23 @@
      builder of the Khalidmacs app (GH CI, based on Emacshell, patched
      for branding + personalization: app named Khalidmacs, config
      bundled as .emacs.d).  In progress this session.
+   - [2026-11-29] BUILDER LANDED (ai/khalidmacs 86d047e in
+     khalidmacs-android; repo renames were already in place):
+     app/pins/emacshell.txt pins Emacshell b81a6d5 (the CI-green
+     v0.2.0 state); app/apply.sh is the overlay (fail-loud: termux
+     label exactly "Khalidmacs", distro "Khalidmacs (Distro)"; this
+     repo's config files ship inside the APK as the `khalidmacs'
+     site-lisp package and Emacshell's site-start loads them for
+     every INTERACTIVE session, so the config reaches installs whose
+     first-boot init.el predates it; batch guarded); app/khalidmacs.el
+     is the entry (byte-compile clean);
+     .github/workflows/khalidmacs.yml builds all 4 flavor x api
+     variants with feature flags (default autofill), downloading the
+     pinned bootstraps from the public emacshell-packages releases
+     (sha256-matched to our pins, verified end to end today) and
+     GPG-verifying the GNU APK.  apply.sh dry-run verified against
+     the pinned tree.  FIRST CI BUILD: khalidmacs run #1 on 86d047e.
+     Remaining for DONE: run #1 green + the Owner's sideload.
    - [2026-11-29] Follow-up to the unbundle: the personal pkgs
      (eservo, elwidget config + wiring, org-activity setup) move to
      the khalidmacs-android repo (already renamed from emacs-android;
@@ -84,7 +104,7 @@
      it (Owner order 2026-11-29).
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 14:10]--[2026-11-29 Sun 14:10] =>  0:01
-   CLOCK: [2026-11-29 Sun 15:05]--[2026-11-29 Sun 15:05] =>  0:01
+   CLOCK: [2026-11-29 Sun 15:05]--[2026-11-29 Sun 16:05] =>  1:00
    :END:
 
 ** DONE khalidmacs branding: app name + repo renames              :P1:brand:
