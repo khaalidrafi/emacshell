@@ -25,6 +25,10 @@ on:
         description: 'Run id of a completed "bootstrap" workflow whose artifacts to use'
         required: false
         default: ''
+      emacs_features:
+        description: 'Feature flags for the build (-Pemacs.features=...), e.g. autofill'
+        required: false
+        default: ''
 
 permissions:
   actions: read   # download-artifact from another workflow run
@@ -74,6 +78,7 @@ jobs:
     env:
       FLAVOR: ${{ matrix.flavor }}
       GNU_API: ${{ matrix.gnu_api }}
+      EMACS_FEATURES: ${{ inputs.emacs_features }}
     steps:
       - uses: actions/checkout@v4
 
@@ -220,8 +225,13 @@ jobs:
           set -euo pipefail
           chmod +x gradlew
           cap="$(printf '%s' "${FLAVOR}" | sed 's/^./\U&/')"
+          FEAT_ARGS=""
+          if [ -n "${EMACS_FEATURES}" ]; then
+            FEAT_ARGS="-Pemacs.features=${EMACS_FEATURES}"
+          fi
+          # shellcheck disable=SC2086
           ./gradlew --no-daemon --stacktrace \
-            "-PgnuApkApi=${GNU_API}" "assemble${cap}Release"
+            "-PgnuApkApi=${GNU_API}" ${FEAT_ARGS} "assemble${cap}Release"
 
       - name: Run JVM unit tests (termux, android10+)
         if: matrix.flavor == 'termux' && matrix.gnu_api == 29
