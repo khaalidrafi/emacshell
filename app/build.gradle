@@ -123,10 +123,25 @@ android {
         }
     }
 
+    signingConfigs {
+        debug {
+            def ds = rootProject.file('debug.keystore')
+            if (ds.exists()) {
+                storeFile ds
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
     // Only one build type matters today; release is signed in CI with
-    // apksigner (see .github/workflows/build.yml), so no signingConfig
+    // apksigner (see .github/workflows/build.yml), so no release signingConfig
     // is configured here and local release builds are simply unsigned.
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false // revisit after the first on-device pass; REVIEW.org
             shrinkResources false
@@ -189,13 +204,15 @@ android {
     }
 
     applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            // emacshell-<flavor>-<versionName>-android<10+|7->[-universal].apk
-            def abi = output.getFilter(com.android.build.OutputFile.ABI)
-            def androidLabel = (gnuApkApi == 29) ? 'android10+' : 'android7-'
-            outputFileName = new File(
-                "emacshell-${variant.flavorName}-${variant.versionName}-${androidLabel}" +
-                (abi ? "-${abi}" : "") + ".apk")
+        if (variant.buildType.name == 'release') {
+            variant.outputs.all { output ->
+                // emacshell-<flavor>-<versionName>-android<10+|7->[-universal].apk
+                def abi = output.getFilter(com.android.build.OutputFile.ABI)
+                def androidLabel = (gnuApkApi == 29) ? 'android10+' : 'android7-'
+                outputFileName = new File(
+                    "emacshell-${variant.flavorName}-${variant.versionName}-${androidLabel}" +
+                    (abi ? "-${abi}" : "") + ".apk")
+            }
         }
     }
 }
@@ -374,6 +391,27 @@ android.applicationVariants.all { variant ->
     if (!variant.flavorName) return
     variant.preBuildProvider.get().dependsOn installBootstrapTask,
                                                   installDistroRootfsTask
+    if (variant.name == 'termuxDebug') {
+        def srcDir = layout.buildDirectory.dir("outputs/apk/termux/debug").get().asFile
+        def dstDir = layout.buildDirectory.dir("outputs/apk/debug").get().asFile
+        variant.assembleProvider.configure {
+            doLast {
+                def srcApk = new File(srcDir, "app-termux-debug.apk")
+                if (srcApk.exists()) {
+                    dstDir.mkdirs()
+                    java.nio.file.Files.copy(
+                        srcApk.toPath(),
+                        new File(dstDir, "app-debug.apk").toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    def meta = new File(srcDir, "output-metadata.json")
+                    if (meta.exists()) {
+                        new File(dstDir, "output-metadata.json").text =
+                            meta.text.replace('"app-termux-debug.apk"', '"app-debug.apk"')
+                    }
+                }
+            }
+        }
+    }
 }
 
 // Same per-VARIANT (not per-flavor) registration trap as above:
