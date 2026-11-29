@@ -228,6 +228,15 @@
      release + if the device still crashes, the report under
      /sdcard/Android/data/tech.khalidrafi.khalidmacs.*/files/crash/
      IS the diagnosis (native SIGSEGV needs adb logcat).
+   - [2026-11-30, later] ROOT CAUSE OF THE DISTRO BUG: aapt/aapt2
+     DECOMPRESS packaged assets whose name ends in ".gz" and strip
+     the suffix -- the rootfs landed as a PLAIN tar under
+     alpine-rootfs.tar while DistroRootfsStager opened
+     alpine-rootfs.tar.gz.  EVERY distro build ever shipped staged
+     no rootfs (both apps), invisible because the emulator lane
+     smoke-tests termux only.  Fix: fdb6e1c (asset renamed .tgz,
+     passes through verbatim); khalidmacs pin bumped, 0.1.2 rebuilt
+     (run 46308212332).
    :LOGBOOK:
    CLOCK: [2026-11-30 Mon]--[2026-11-30 Mon] =>  0:00
    :END:
