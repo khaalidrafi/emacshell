@@ -490,6 +490,9 @@ dependencies {
 
     implementation project(':terminal-view')
     implementation project(':termux-shared')
+    // The feature bridge: EmacshellApplication starts its server and
+    // discovers feature handlers (the platform side of FEATURES.md).
+    implementation project(':bridge')
 
     // GNU Emacs Android layer (activities, service, provider, patched
     // Java sources, prebuilt native libraries and assets).

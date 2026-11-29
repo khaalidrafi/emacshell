@@ -341,8 +341,11 @@ fi
 # the autofill feature ships its handler registration asset.
 bridge_el="app/src/emacshell/assets/emacshell/emacshell-bridge/emacshell-bridge.el"
 if [ -f "${bridge_el}" ] \
-   && [ -f app/src/main/java/tech/khalidrafi/emacshell/FeatureBridge.java ] \
-   && [ -f app/src/main/java/tech/khalidrafi/emacshell/FeatureBridgeServer.java ] \
+   && [ -f bridge/src/main/java/tech/khalidrafi/emacshell/FeatureBridge.java ] \
+   && [ -f bridge/src/main/java/tech/khalidrafi/emacshell/FeatureBridgeServer.java ] \
+   && grep -q "include ':bridge'" settings.gradle \
+   && grep -q "implementation project(':bridge')" app/build.gradle \
+   && grep -q "implementation project(':bridge')" feature-autofill/build.gradle \
    && [ -f feature-autofill/src/main/assets/feature-bridge/autofill ] \
    && grep -q 'tech.khalidrafi.emacshell.autofill.AutofillBridge' \
         feature-autofill/src/main/assets/feature-bridge/autofill; then

@@ -44,6 +44,12 @@ rootProject.name = 'emacshell'
 
 include ':app', ':emacs', ':termux-shared', ':terminal-emulator', ':terminal-view'
 
+// The feature bridge (platform infra, NOT a feature flag): the
+// Elisp-to-Android channel (Owner order 2026-11-30). Its own module
+// because BOTH sides consume it: the app starts the server,
+// feature modules (feature-<name>) implement its handler interface.
+include ':bridge'
+
 // ---------------------------------------------------------------------------
 // Feature flags (Owner order 2026-11-29): our optional capabilities are
 // BUILD FLAGS, like ./configure --with-* on PC.  A feature module is

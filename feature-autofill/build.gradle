@@ -39,5 +39,10 @@ android {
     }
 }
 
-// No external dependencies: android.service.autofill + org.json are
-// platform APIs.
+dependencies {
+    // The feature bridge: AutofillBridge implements its handler
+    // interface (the app discovers it via the feature-bridge asset).
+    implementation project(':bridge')
+}
+
+// Nothing else: android.service.autofill + org.json are platform APIs.

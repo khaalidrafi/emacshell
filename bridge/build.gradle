@@ -1,0 +1,37 @@
+// :bridge -- the Elisp-to-Android feature bridge (platform infra).
+//
+// Own module because BOTH sides consume it: :app starts
+// FeatureBridgeServer at boot, feature modules (feature-<name>, see
+// FEATURES.md) implement the FeatureBridge handler interface.  A
+// library module cannot depend on the application module, so the
+// interface and the server live here (Owner order 2026-11-30: "We
+// need to have ways for Elisp to communicate with Android features.
+// In fact, all the Emacshell feature patches should work like this.")
+//
+// Not behind a build flag: it is part of the platform (like
+// termux-shared); with zero feature handlers registered the server
+// never starts, so base builds pay nothing.
+
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'tech.khalidrafi.emacshell'
+    compileSdk project.properties.compileSdkVersion.toInteger()
+    defaultConfig {
+        minSdk project.properties.minSdkVersion.toInteger()
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+// No external dependencies: android.provider/org.json are platform APIs.
