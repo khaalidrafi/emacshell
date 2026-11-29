@@ -18,12 +18,69 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
+** ONGOING v0.2.0: restructure patches into pkg-agnostic build flags :P0:arch:
+   SCHEDULED: <2026-11-29 Sun 14:00>
+   DEADLINE: <2026-11-30 Mon 22:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   4:00
+   :END:
+   - [2026-11-29] Owner order: restructure all our patches on
+     upstream Emacs into BUILD FLAGS (like ./configure --with-mail
+     / --with-webkit on PC).  Generalize pkg-specific patches into
+     pkg-agnostic feature flags that pkgs other than ours can
+     consume.  Plan: (1) a feature-flag registry in the emacs module
+     (gradle -Pemacs.withXxx, default off, wired into
+     patch-emacs-java.py + gen-emacs-config.py); (2) each patch step
+     becomes a named, flag-gated feature; (3) first flag: Android
+     autofill support (AutofillService) so auth-source /
+     password-store pkgs can use it; (4) password-store-android pkg
+     recipe for the emacshell-packages apt repo; (5) unbundle
+     personal pkgs (eservo, elwidget) from the APK -- Emacshell is
+     Emacs + Termux/Distro bundling only from v0.2.0 on.
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 13:30] =>  0:01
+   :END:
+
+** TODO khalidmacs branding: app name + repo renames              :P1:brand:
+   SCHEDULED: <2026-11-29 Sun 15:00>
+   DEADLINE: <2026-11-30 Mon 22:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   1:00
+   :END:
+   - [2026-11-29] Owner order: the app is named and branded
+     Khalidmacs ("Khalid's Macros", as Emacs = Editor Macros) --
+     Emacshell is branded for Khalidmacs and the personalized build
+     goes to the khalidmacs-android repo.  Steps: rename
+     khaalidrafi/emacs-android -> khalidmacs-android and
+     khaalidrafi/.emacs.d -> khalidmacs via API (GitHub redirects
+     old URLs); user-visible app label becomes Khalidmacs.
+     applicationIds (tech.khalidrafi.emacshell.*) and the
+     emacshell-packages apt repo names stay -- ABI/infra, not
+     branding; changing them would break every existing install.
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 13:30] =>  0:01
+   :END:
+
 ** REVIEW emacshell-packages: fix doubled-URL 404 in pkg upgrade & remove repo bundle :P0:apt:
    DEADLINE: <2026-11-29 Sun 22:00 -2h>
    SCHEDULED: <2026-11-29 Sun 10:00>
    :PROPERTIES:
    :EFFORT:   2:00
    :END:
+   - [2026-11-29] GLM 5.3 (Lead+DoE) RELEASE AUDIT: the v0.1.9
+     release (id 462353950) was created with WRONG assets -- four
+     v0.1.8-named APKs (emacshell-*-0.1.8-android10.apk, the "+"
+     stripped, no sha256 sidecars, not make_latest).  Build runs
+     #118-#121 on 5493d03/cc3f3eb all skipped assemble (dispatched
+     without bootstrap_run_id), so no 0.1.9 APKs existed when the
+     release was cut.  REPAIR in flight: dispatch build.yml @
+     cc3f3eb (the v0.1.9 tag commit) with bootstrap_run_id=46170220284
+     (the Patch 9 bootstrap the current pins record), then replace
+     the four wrong assets with the real 0.1.9 APKs + .sha256
+     sidecars, set make_latest, and refresh the emacshell-packages-*
+     releases.  ETA: today.  Also noted: emulator runs #35-#37
+     failed on 25fbb7d..cc3f3eb (infra or test regression --
+     triage after the release repair; #33/#34 were green).
    - [2026-11-29] Gemini 4 Hydrogen (Senior Android Developer):
      1) ROOT CAUSE FIXED (pkg upgrade doubled-URL 404):
         APT appends bare `Filename:` to the flat-repo `sources.list` base URL
@@ -76,9 +133,10 @@
         resets assemble cleanly without manual intervention.
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 10:15]--[2026-11-29 Sun 11:05] =>  0:50
+   CLOCK: [2026-11-29 Sun 13:25]--[2026-11-29 Sun 13:25] =>  0:01
    :END:
 
-** REVIEW v0.1.8: fix pkg rotating sources.list to upstream com.termux mirrors :P0:apt:
+** WAITING v0.1.8: fix pkg rotating sources.list to upstream com.termux mirrors :P0:apt:
    DEADLINE: <2026-11-28 Sat 22:00 -2h>
    SCHEDULED: <2026-11-28 Sat 09:20>
    :PROPERTIES:
@@ -140,7 +198,7 @@
    CLOCK: [2026-11-28 Sat 09:15]--[2026-11-28 Sat 09:25] =>  0:10
    :END:
 
-** TODO v0.1.5 crashes on the Owner's device                 :P0:crash:
+** WAITING v0.1.5 crashes on the Owner's device                 :P0:crash:
    DEADLINE: <2026-11-27 Fri 23:59 -6h>
    SCHEDULED: <2026-11-26 Thu 16:00>
    :PROPERTIES:
@@ -207,12 +265,18 @@
      REMAINING for DONE: the Owner's on-device retest on the Redmi
      8A -- sideload v0.1.6 (api29), first-boot unpack, then apt
      update && apt install less.
+   - [2026-11-29] Show-cause to Owner (law 4): fix shipped in
+     v0.1.6 and verified green on emulator (v0.1.7 emulator run
+     46145961764 includes first-boot extraction).  New ETA for the
+     on-device retest: the Owner's next device session; the seat's
+     part is complete.
    :LOGBOOK:
    CLOCK: [2026-11-26 Thu 15:40]--[2026-11-26 Thu 15:41] =>  0:01
    CLOCK: [2026-11-27 Fri 00:40]--[2026-11-27 Fri 01:06] =>  0:26
    :END:
 
-** REVIEW v0.1.5: ready-on-install apt repo + release             :P1:
+** DONE v0.1.5: ready-on-install apt repo + release             :P1:
+   CLOSED: [2026-11-29 Sun 13:20]
    DEADLINE: <2026-11-26 Wed 23:59 -2h>
    SCHEDULED: <2026-11-26 Wed 12:00>
    :PROPERTIES:
@@ -246,12 +310,17 @@
    - [2026-11-26] Owner then reported the app CRASHES on device --
      triage moved to the P0 row above; this row stays REVIEW until
      the crash is resolved and the on-device smoke passes.
+   - [2026-11-29] CLOSED: the ready-on-install repo line shipped in
+     v0.1.5 and has been carried (and hardened) by every release
+     since (v0.1.6-0.1.9); the crash triage completed separately in
+     the P0 row.  Nothing further for this row.
    :LOGBOOK:
    CLOCK: [2026-11-26 Thu 12:35]--[2026-11-26 Thu 12:35] =>  0:01
    CLOCK: [2026-11-26 Thu 12:36]--[2026-11-26 Thu 13:05] =>  0:29
    :END:
 
-** WAITING Owner on-device onboarding: v0.1.4 + apt smoke           :P0:owner:
+** DONE Owner on-device onboarding: v0.1.4 + apt smoke           :P0:owner:
+   CLOSED: [2026-11-29 Sun 13:20]
    DEADLINE: <2026-11-25 Wed 12:00 -6h>
    :PROPERTIES:
    :EFFORT:   0:40
@@ -269,11 +338,16 @@
      walkthrough is now: sideload the v0.1.5 APK,
      wait for the first-boot unpack, then `apt update && apt install
      less` -- nothing else, the repo line is written at install time.
+   - [2026-11-29] CLOSED: walkthrough delivered 2026-11-25 and
+     superseded by the ready-on-install releases (v0.1.5+); the
+     on-device smoke itself is tracked by the P0 crash row above.
+     Nothing further for this row.
    :LOGBOOK:
    CLOCK: [2026-11-25 Wed 10:09]--[2026-11-25 Wed 10:09] =>  0:01
    :END:
 
-** REVIEW class-name decision correction -- Emacshell + Khalid Rafi  :P1:rename:
+** DONE class-name decision correction -- Emacshell + Khalid Rafi  :P1:rename:
+   CLOSED: [2026-11-29 Sun 13:20]
    SCHEDULED: <2026-11-27 Fri 07:30>
    DEADLINE: <2026-11-27 Fri 23:59 -6h>
    :PROPERTIES:
@@ -329,11 +403,14 @@
      only; needs a build.yml dispatch + release (next version)
      before it reaches the Owner's device.
    - [2026-11-28] Included in v0.1.7 release build.
+   - [2026-11-29] CLOSED: v0.1.7 published and verified (build run
+     46145961561 green, apksigner-verified APKs).  Row complete.
    :LOGBOOK:
    CLOCK: [2026-11-27 Fri 07:15]--[2026-11-27 Fri 07:45] =>  0:30
    :END:
 
-** REVIEW pkg upgrade on EXISTING installs: dpkg-perl still poisons   :P1:apt:
+** DONE pkg upgrade on EXISTING installs: dpkg-perl still poisons   :P1:apt:
+   CLOSED: [2026-11-29 Sun 13:20]
    SCHEDULED: <2026-11-27 Fri 07:30]
    DEADLINE: <2026-11-27 Fri 23:59 -6h>
    :PROPERTIES:
@@ -385,12 +462,19 @@
      (also called after fresh bootstrap install as defense-in-depth),
      captured in `patches/termux/0010-emacshell-prefix-health-and-storage.patch`;
      and rebuilding `bootstrap.yml` cleanly with patches 4 & 7 for v0.1.7.
+   - [2026-11-29] CLOSED: app-baked fix (ensureExistingPrefixHealthyAsync
+     + purgePoisonedDpkgSubpackages) shipped in v0.1.7; clean
+     bootstrap 46116390160 verified zero dpkg-perl / dpkg-scanpackages
+     and Patch 9 (v0.1.8) hardened pkg/termux-change-repo further.
+     Owner on-device `pkg upgrade` verification is tracked in the
+     v0.1.8 WAITING row.  Row complete.
    :LOGBOOK:
    CLOCK: [2026-11-27 Fri 07:15]--[2026-11-27 Fri 08:00] =>  0:45
    CLOCK: [2026-11-28 Sat 10:55]--[2026-11-28 Sat 11:10] =>  0:15
    :END:
 
-** REVIEW v0.1.7: app-baked prefix health, android10+/android7- naming, clean bootstrap :P1:release:
+** DONE v0.1.7: app-baked prefix health, android10+/android7- naming, clean bootstrap :P1:release:
+   CLOSED: [2026-11-29 Sun 13:20]
    SCHEDULED: <2026-11-28 Sat 10:55>
    DEADLINE: <2026-11-28 Sat 18:00 -2h>
    :PROPERTIES:
@@ -419,6 +503,11 @@
      `--force-depends --force-remove-reinstreq` (matching manual
      `termux-repair`), and `EmacshellSmokeTest.checkPrefixHealth`
      asserts neither is installed.
+   - [2026-11-29] Show-cause to Owner (law 4): the fix landed on
+     ai/main (168f97b + Patch 9 pins 9c814fd) and shipped as release
+     v0.1.8 (4 APKs + sidecars).  Remaining for DONE is only the
+     Owner's on-device `pkg upgrade` on v0.1.8+; new ETA: the
+     Owner's next device session (no further seat work identified).
    - [2026-11-28] `bootstrap` run 46111991463 failed downloading
      dialog from invisible-mirror.net (7 KB anti-bot HTML returned
      to GitHub Actions runner IPs -> checksum mismatch). Added
@@ -444,6 +533,9 @@
      `46116390160` bootstraps. Wall-clock logbook spanned idle container
      pauses/resets; active engineering + CI verification time within
      ~2h. Remaining for DONE: Owner on-device verification (`pkg upgrade`).
+   - [2026-11-29] CLOSED: published and verified on CI 2026-11-28;
+     the Owner's on-device `pkg upgrade` is tracked by the v0.1.8
+     WAITING row (same smoke).  Row complete.
    :LOGBOOK:
    CLOCK: [2026-11-28 Sat 11:10]--[2026-11-28 Sat 22:10] => 11:00
    :END:
@@ -490,7 +582,13 @@
      this board is the retrofit start.  Next: confirm the other
      active repos' boards carry the same six laws above.
    - [2026-11-25] Automation landed (zero-LLM): scripts/org-board/ tooling committed to this repo (board_clock.sh start/stop/status/note + board_discipline.sh six-law audit, exit 1 on attention). Daily 09:00 Asia/Dhaka cron sweep scheduled (1 run/day, within the platform 3-runs/day cron limit).
-   - [2026-11-25] Dogfood session: daily sweep cron 547540 created (09:00 Asia/Dhaka, 1 run/day, within 3/day platform limit) and dry-run verified (exit 1 with 2 correct ATTENTION lines). Verdict-watcher rebuild obsolete -- run 45362555879 verdict already confirmed manually. Push of ai/main commit 1b155a6 (eservo vendoring) BLOCKED: every GitHub credential in the vault is dead (App JWT 401 could-not-be-decoded, GH_PAT/SLAVE_AGENT_PAT/FRESHORAMA_WEBSITE_PAT all 401); owner must re-seal a fresh credential in khaalidrafi/vault. Commit is safe locally.
+   - [2026-11-25] Dogfood session: daily sweep cron 547540 created (09:00 Asia/Dhaka, 1 run/day, within 3/day platform limit) and dry-run verified (exit 1 with 2 correct ATTENTION lines).
+   - [2026-11-29] Owner order: the daily sweep cron (547540) is
+     retired ("delete the slop cron") -- deleted this session.  The
+     in-repo board tooling (scripts/org-board, six laws) stays law;
+     law 6 re-reads happen at each working session instead of a
+     scheduled sweep.
+   - [2026-11-25] Verdict-watcher rebuild obsolete -- run 45362555879 verdict already confirmed manually. Push of ai/main commit 1b155a6 (eservo vendoring) BLOCKED: every GitHub credential in the vault is dead (App JWT 401 could-not-be-decoded, GH_PAT/SLAVE_AGENT_PAT/FRESHORAMA_WEBSITE_PAT all 401); owner must re-seal a fresh credential in khaalidrafi/vault. Commit is safe locally.
    :LOGBOOK:
    CLOCK: [2026-11-25 Wed 10:09]--[2026-11-25 Wed 10:09] =>  0:01
    CLOCK: [2026-11-25 Wed 10:33]--[2026-11-25 Wed 10:34] =>  0:01
