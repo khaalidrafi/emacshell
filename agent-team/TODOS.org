@@ -18,6 +18,73 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
+** PROGRESS khalidmacs-android: RELEASE APK (first Khalidmacs release) :P1:release:
+   SCHEDULED: <2026-11-29 Sun 21:00>
+   DEADLINE: <2026-11-29 Sun 23:00 -1h>
+   :PROPERTIES:
+   :EFFORT:   1:30
+   :END:
+   - [2026-11-29] Owner (Discord #hq): "Where is khalidmacs-android
+     release APK?" -- run #1 (46272146235) artifacts are CI artifacts
+     only; no GitHub Release exists.  GAP also found: the artifacts
+     carry the file name emacshell-*.apk (naming not branded).  Plan:
+     (1) Emacshell gains a pkg-agnostic builder property
+     -Papp.apkBase=<name> (default emacshell); (2) khalidmacs.yml
+     passes -Papp.apkBase=khalidmacs and overrides versionName to
+     Khalidmacs' own 0.1.0; (3) re-dispatch, publish the first
+     Release (v0.1.0) on khalidmacs-android with the 4 APKs +
+     sha256 sidecars, unsigned-asset warning per Emacshell
+     SECURITY.md (keystore secret still unconfigured on the repo).
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 21:10] =>  0:00
+   :END:
+
+** PROGRESS autofill: build upon auth-source + password-store      :P1:arch:
+   SCHEDULED: <2026-11-29 Sun 21:10>
+   DEADLINE: <2026-11-30 Mon 22:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   1:30
+   :END:
+   - [2026-11-29] Owner (Discord #hq): read the GNU manuals on
+     auth-source and password-store; are we building upon the
+     existing password-store pkg or writing from scratch?  "Don't
+     reinvent the wheel."  AUDIT RESULT: password-store-android is
+     NOT built into Emacshell (base APK/bootstrap carry nothing;
+     the recipe only seeds the pinned tree for on-demand
+     extra_packages builds); the autofill Elisp bridge is however a
+     NEW parallel API with only a one-way export OUT of auth-source
+     -- auth-source consumers cannot read the store.  FIX PLAN:
+     make emacshell-autofill.el a real auth-source backend (the
+     auth manual's extension path, mirroring auth-source-pass)
+     so auth-source pkgs (any Elisp) consume the store directly,
+     keep pass(1) interop as import/export bridges (the existing
+     password-store pkg and its CLI stay the wheel we do NOT
+     reinvent), and cite the manual sections read.
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 21:10] =>  0:00
+   :END:
+
+** PROGRESS global prompter-model trailer law + repo compliance audit :P1:law:
+   SCHEDULED: <2026-11-29 Sun 21:10>
+   DEADLINE: <2026-11-30 Mon 22:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   1:00
+   :END:
+   - [2026-11-29] Owner (Discord #hq) NEW GLOBAL RULE: if a team
+     lead or any member spawns/prompts another agent through CI,
+     those commits MUST carry an extra trailer with the prompter
+     model name.  All members MUST follow the MSG-PROTOCOL dispatch
+     format (from/to/repo/item/evidence/verdict/ts) so members know
+     who is talking/prompting.  Plan: (1) add the law to the global
+     AGENTS.md (agent-team-ci) + a law-brief reference; (2) audit
+     ALL repos with local AGENTS.md against global + local law
+     (commit trailers, author identity, subject length, ai/main
+     discipline) with a script, fix what is fixable, record the
+     rest on the board/REVIEW.
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 21:10]--[2026-11-29 Sun 21:10] =>  0:00
+   :END:
+
 ** DONE v0.2.0: restructure patches into pkg-agnostic build flags :P0:arch:
    CLOSED: [2026-11-29 Sun 14:10]
    SCHEDULED: <2026-11-29 Sun 14:00>
