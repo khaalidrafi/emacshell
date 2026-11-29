@@ -24,6 +24,33 @@
    :PROPERTIES:
    :EFFORT:   3:00
    :END:
+   - [2026-11-30] LANDED: (1) password-store-android is its own REPO
+     (khaalidrafi/password-store-android, 4c292a0; AGENTS.md from day
+     one per the new global law + HUMANS.md + 5/5 ERT): the autofill
+     provider reads THE pass store -- PassStore.java replaced the
+     JSON AutofillStore (pass(1) data model, gpg from $PREFIX, saves
+     encrypted to the nearest .gpg-id recipients); Elisp + CLI moved
+     OUT of emacshell (packages/password-store-android deleted);
+     bundled by khalidmacs at a pin.  (2) The generic feature bridge
+     (:bridge module -- FeatureBridge/FeatureBridgeServer loopback,
+     token-gated, ~/emacshell-bridge-{port,secret}; handler asset
+     feature-bridge/<name>; platform client emacshell-bridge.el,
+     ERT 6/6 with a real in-process round-trip; AutofillBridge =
+     list/get/put/rm/match/service so Elisp drives Android autofill;
+     instrumented FeatureBridgeInstrumentedTest).  check.sh 59/59.
+     Three CI-red build bugs found and fixed on the way: library
+     modules cannot depend on :app (the :bridge module), termux-shared
+     Logger import (android.util.Log), appId derivation moved to the
+     ROOT build.gradle (null placeholders in :emacs/:termux-shared).
+     (3) khalidmacs v0.1.1 RELEASED, SIGNED and INSTALL-TESTED:
+     keystore generated + secrets set (sealed in the vault), release
+     APKs carry v2/v3 signing blocks (verified), the new
+     install-smoke job boots the KVM emulator and installs every
+     produced APK (asserts own package ids
+     tech.khalidrafi.khalidmacs.{termux,distro} + Khalidmacs label);
+     Emacshell's emulator lane gained the release-APK install gate
+     too.  Full green run: 46292974129 (4 build + install-smoke).
+     Release: github.com/khaalidrafi/khalidmacs-android/releases/tag/v0.1.1
    - [2026-11-30] Owner (Discord #hq), three orders in one day:
      (1) "Stupid! Can't install Khalidmacs: 'App not installed as
      package appears to be invalid'" -- the v0.1.0 release APKs were
