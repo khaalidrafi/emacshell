@@ -554,7 +554,7 @@ replacement = r'''termux_step_post_make_install() {
 				offline)
 					if [ "\$allow_offline" = "true" ] && has_local_repo_index; then
 						ensure_pkgcache
-						echo "[!] Could not reach \${REPO_URL}; using bundled/cached package index."
+						echo "[!] Could not reach \${REPO_URL}; using cached package index."
 					else
 						apt update
 					fi

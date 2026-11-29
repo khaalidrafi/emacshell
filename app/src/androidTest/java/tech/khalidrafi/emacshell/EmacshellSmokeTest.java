@@ -388,6 +388,12 @@ public class EmacshellSmokeTest {
         launchMainActivity();
         ensureBootstrap();
 
+        // Verify the APK no longer bundles an offline emacshell-packages
+        // repository (removed to keep APK size small).
+        String[] bundledRepo = target().getAssets().list("emacshell-packages");
+        assertTrue("APK must not bundle assets/emacshell-packages",
+                bundledRepo == null || bundledRepo.length == 0);
+
         File filesDir = target().getFilesDir();
         File sources = new File(filesDir, "usr/etc/apt/sources.list");
         assertTrue("apt sources.list missing after bootstrap", sources.isFile());
@@ -395,29 +401,22 @@ public class EmacshellSmokeTest {
         File pkgFile = new File(prefixBin(), "pkg");
         assertTrue("bin/pkg missing after bootstrap", pkgFile.isFile());
         // TermuxInstaller upgrades pkg to v2 (skip-fetch when Release
-        // unchanged), strips upstream mirrors, seeds the bundled
-        // emacshell-packages index, and purges pre-patch-4 dpkg-perl /
-        // dpkg-scanpackages right after staging moves to usr/; poll
-        // briefly in case ensureBootstrap() saw bin/bash immediately
+        // unchanged), strips upstream mirrors, and purges pre-patch-4
+        // dpkg-perl / dpkg-scanpackages right after staging moves to usr/;
+        // poll briefly in case ensureBootstrap() saw bin/bash immediately
         // after renameTo().
-        String listPrefix = "github.com_khaalidrafi_emacshell_releases_download_emacshell-packages-v1_._";
-        File seededRelease = new File(filesDir, "usr/var/lib/apt/lists/" + listPrefix + "Release");
-        File seededPackages = new File(filesDir, "usr/var/lib/apt/lists/" + listPrefix + "Packages");
         long healthDeadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(45);
         while (System.currentTimeMillis() < healthDeadline) {
             String pkgText = readAll(pkgFile);
-            if (pkgText.contains("custom-prefix pkg wrapper v2")
-                    && seededRelease.isFile() && seededRelease.length() > 0
-                    && seededPackages.isFile() && seededPackages.length() > 0)
+            if (pkgText.contains("custom-prefix pkg wrapper v2"))
                 break;
             Thread.sleep(500);
         }
-        assertTrue("bin/pkg must enforce emacshell-packages v2: " + readAll(pkgFile),
-                readAll(pkgFile).contains("custom-prefix pkg wrapper v2"));
-        assertTrue("bundled emacshell-packages Release missing after bootstrap: " + seededRelease,
-                seededRelease.isFile() && seededRelease.length() > 0);
-        assertTrue("bundled emacshell-packages Packages missing after bootstrap: " + seededPackages,
-                seededPackages.isFile() && seededPackages.length() > 0);
+        String pkgScript = readAll(pkgFile);
+        assertTrue("bin/pkg must enforce emacshell-packages v2: " + pkgScript,
+                pkgScript.contains("custom-prefix pkg wrapper v2"));
+        assertFalse("bin/pkg must not reference removed repo bundle: " + pkgScript,
+                pkgScript.contains("bundled/"));
 
         File mirrorsDir = new File(filesDir, "usr/etc/termux/mirrors");
         for (String region : new String[] {
@@ -447,56 +446,47 @@ public class EmacshellSmokeTest {
         assertFalse("dpkg-scanpackages must not be installed in var/lib/dpkg/status",
                 dpkgScanpackagesInstalled);
 
-        // Verify the bundled index resolves package policy offline BEFORE
-        // any `pkg update' runs.
         // Run with CWD = usr/bin: on x86_64 CI emulators executing arm64
         // binaries via ndk_translation binfmt_misc, bare PATH-resolved
         // argv[0] names (id, grep, dirname, mkdir, dpkg) fail realpath(argv[0])
         // unless present in CWD. Real arm64 kernels ignore CWD here.
         File prefixDir = new File(filesDir, "usr");
-        ProcessBuilder policyPb = new ProcessBuilder(
-                new File(prefixBin(), "apt-cache").getAbsolutePath(), "policy", "bash");
-        policyPb.directory(prefixBin());
-        policyPb.redirectErrorStream(true);
-        policyPb.environment().put("HOME", filesDir.getAbsolutePath());
-        policyPb.environment().put("PREFIX", prefixDir.getAbsolutePath());
-        policyPb.environment().put("PATH", prefixBin().getAbsolutePath());
-        policyPb.environment().put("TMPDIR", new File(prefixDir, "tmp").getAbsolutePath());
-        policyPb.environment().remove("LD_LIBRARY_PATH");
-        policyPb.environment().remove("LD_PRELOAD");
-        Process policyProc = policyPb.start();
-        String policyOut = readStream(policyProc);
-        int policyRc = policyProc.waitFor();
-        assertEquals("`apt-cache policy bash' exited non-zero: " + policyOut, 0, policyRc);
-        assertTrue("bundled emacshell-packages index not visible to apt-cache before update: "
-                        + policyOut,
-                policyOut.contains("emacshell-packages-v1"));
+        java.util.Map<String, String> env = new java.util.HashMap<>();
+        env.put("HOME", filesDir.getAbsolutePath());
+        env.put("PREFIX", prefixDir.getAbsolutePath());
+        env.put("PATH", prefixBin().getAbsolutePath());
+        env.put("TMPDIR", new File(prefixDir, "tmp").getAbsolutePath());
+        env.put("DEBIAN_FRONTEND", "noninteractive");
 
-        // Exercise real `pkg --check-mirror update': when the bundled index
-        // matches the remote Release, pkg skips fetching Packages.gz,
-        // records the ETag, and reuses the 0-byte HEAD check on repeat runs.
-        ProcessBuilder pb = new ProcessBuilder(
-                pkgFile.getAbsolutePath(), "--check-mirror", "update");
-        pb.directory(prefixBin());
-        pb.redirectErrorStream(true);
-        pb.environment().putAll(policyPb.environment());
-        Process proc = pb.start();
-        String pkgOut = readStream(proc);
-        int rc = proc.waitFor();
-        assertEquals("`pkg --check-mirror update' exited non-zero: " + pkgOut, 0, rc);
-        assertTrue("expected skip-fetch message when repo matches bundled index, got: " + pkgOut,
-                pkgOut.contains("skipping index fetch") || pkgOut.contains("Get:"));
+        String listPrefix = "github.com_khaalidrafi_emacshell_releases_download_emacshell-packages-v1_._";
+        File listsDir = new File(filesDir, "usr/var/lib/apt/lists");
+        File fetchedRelease = new File(listsDir, listPrefix + "Release");
+        File etagFile = new File(listsDir, ".emacshell-emacshell-packages-v1.etag");
 
-        // Second invocation hits the saved ETag HEAD fast-path when up to date.
-        ProcessBuilder pb2 = new ProcessBuilder(
-                pkgFile.getAbsolutePath(), "--check-mirror", "update");
-        pb2.directory(prefixBin());
-        pb2.redirectErrorStream(true);
-        pb2.environment().putAll(policyPb.environment());
-        Process proc2 = pb2.start();
-        String pkgOut2 = readStream(proc2);
-        int rc2 = proc2.waitFor();
-        assertEquals("second `pkg --check-mirror update' exited non-zero: " + pkgOut2, 0, rc2);
+        // Exercise real `pkg --check-mirror update': fetches Release +
+        // Packages.* from GitHub Releases and saves ETag.
+        String pkgOut = runPrefixCmd(env, pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        assertTrue("fetched Release missing after pkg update: " + fetchedRelease,
+                fetchedRelease.isFile() && fetchedRelease.length() > 0);
+        assertTrue("saved ETag file missing after pkg update: " + etagFile,
+                etagFile.isFile() && etagFile.length() > 0);
+        File[] listFiles = listsDir.listFiles();
+        boolean hasPackagesIndex = false;
+        if (listFiles != null) {
+            for (File f : listFiles) {
+                if (f.getName().startsWith(listPrefix + "Packages") && f.length() > 0) {
+                    hasPackagesIndex = true;
+                    break;
+                }
+            }
+        }
+        assertTrue("fetched Packages index missing after pkg update (" + pkgOut + ")",
+                hasPackagesIndex);
+
+        // Second invocation hits the saved ETag HEAD fast-path and skips fetch.
+        String pkgOut2 = runPrefixCmd(env, pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        assertTrue("expected repeat pkg update to skip index fetch, got: " + pkgOut2,
+                pkgOut2.contains("skipping index fetch"));
 
         String sourcesAfterPkg = readAll(sources);
         assertTrue("sources.list must still point at emacshell-packages-v1 after pkg update: "
@@ -510,15 +500,80 @@ public class EmacshellSmokeTest {
             }
         }
 
-        ProcessBuilder upgPb = new ProcessBuilder(
-                new File(prefixBin(), "apt-get").getAbsolutePath(), "upgrade", "--dry-run");
-        upgPb.directory(prefixBin());
-        upgPb.redirectErrorStream(true);
-        upgPb.environment().putAll(policyPb.environment());
-        Process upgProc = upgPb.start();
-        String upgOut = readStream(upgProc);
-        int upgRc = upgProc.waitFor();
-        assertEquals("`apt-get upgrade --dry-run' exited non-zero: " + upgOut, 0, upgRc);
+        // Verify every Filename: entry in the fetched APT index is a bare
+        // relative .deb name (never a full https:// URL or colon-epoch name).
+        String dumpAvail = runPrefixCmd(env,
+                new File(prefixBin(), "apt-cache").getAbsolutePath(), "dumpavail");
+        int filenameCount = 0;
+        for (String line : dumpAvail.split("\n")) {
+            if (line.startsWith("Filename:")) {
+                filenameCount++;
+                String val = line.substring("Filename:".length()).trim();
+                assertFalse("Packages Filename must be relative, got: " + val,
+                        val.startsWith("http://") || val.startsWith("https://")
+                                || val.startsWith("/") || val.startsWith("./"));
+                assertFalse("Packages Filename must not contain ':' epoch: " + val,
+                        val.contains(":"));
+            }
+        }
+        assertTrue("apt-cache dumpavail produced no Filename entries", filenameCount > 0);
+
+        // Verify resolved download URIs contain NO doubled repo URLs and NO /./.
+        String expectedBase = "https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1/";
+        String[] uriChecks = {
+            runPrefixCmd(env, new File(prefixBin(), "apt-get").getAbsolutePath(),
+                    "install", "-y", "--reinstall", "--print-uris",
+                    "libcurl", "termux-tools", "ncurses"),
+            runPrefixCmd(env, new File(prefixBin(), "apt-get").getAbsolutePath(),
+                    "full-upgrade", "-y", "--print-uris")
+        };
+        for (String uriOut : uriChecks) {
+            for (String line : uriOut.split("\n")) {
+                String t = line.trim();
+                if (!t.startsWith("'"))
+                    continue;
+                String url = t.split("\\s+")[0].replace("'", "");
+                assertTrue("URI must start with " + expectedBase + ", got: " + url,
+                        url.startsWith(expectedBase));
+                assertFalse("Doubled URL detected in apt-get URI: " + url,
+                        url.indexOf("https://", 8) >= 0);
+                assertFalse("Dirty /./ segment detected in apt-get URI: " + url,
+                        url.contains("/./"));
+            }
+        }
+
+        // Real pkg upgrade + real reinstall of libcurl/ncurses over HTTPS:
+        // exercises actual archive download (catches 404s) AND custom-prefix
+        // dpkg unpack (catches ./data/data/com.termux Permission denied).
+        runPrefixCmd(env, pkgFile.getAbsolutePath(),
+                "upgrade", "-y",
+                "-o", "Dpkg::Options::=--force-confdef",
+                "-o", "Dpkg::Options::=--force-confold");
+        runPrefixCmd(env, new File(prefixBin(), "apt-get").getAbsolutePath(),
+                "install", "-y", "--reinstall",
+                "-o", "Dpkg::Options::=--force-confdef",
+                "-o", "Dpkg::Options::=--force-confold",
+                "libcurl", "ncurses");
+
+        String postUpgradeOut = runPrefixCmd(env,
+                new File(prefixBin(), "bash").getAbsolutePath(), "-c",
+                "curl --version | head -n1");
+        assertTrue("curl --version failed after upgrade/reinstall: " + postUpgradeOut,
+                postUpgradeOut.contains("curl "));
+    }
+
+    private String runPrefixCmd(java.util.Map<String, String> env, String... cmd) throws Exception {
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+        pb.directory(prefixBin());
+        pb.redirectErrorStream(true);
+        pb.environment().putAll(env);
+        pb.environment().remove("LD_LIBRARY_PATH");
+        pb.environment().remove("LD_PRELOAD");
+        Process proc = pb.start();
+        String out = readStream(proc);
+        int rc = proc.waitFor();
+        assertEquals("command `" + String.join(" ", cmd) + "' exited " + rc + ":\n" + out, 0, rc);
+        return out;
     }
 
     private static String readStream(Process proc) throws Exception {

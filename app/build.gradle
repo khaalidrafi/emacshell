@@ -54,8 +54,8 @@ if (gnuApkMarker.exists()) {
             "(build/gnu-apk-extracted) but -PgnuApkApi=${gnuApkApi}. Re-run " +
             "scripts/extract-gnu-apk.sh ${gnuApkApi} arm64-v8a before assembling.")
     }
-} else if (file('emacs/src/main/jniLibs/arm64-v8a').exists()
-           && file('emacs/src/main/jniLibs/arm64-v8a').list().length > 0) {
+} else if (rootProject.file('emacs/src/main/jniLibs/arm64-v8a').exists()
+           && rootProject.file('emacs/src/main/jniLibs/arm64-v8a').list().length > 0) {
     logger.warn('WARNING: no build/gnu-apk-extracted marker but jniLibs exist; ' +
                 "assembling as api-${gnuApkApi} on trust. Re-run scripts/extract-gnu-apk.sh to record provenance.")
 }
@@ -193,6 +193,12 @@ android {
         abortOnError false
     }
 
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+        }
+    }
+
     variantFilter { variant ->
         def names = variant.flavors*.name
         // When running generic assembleDebug (e.g. AI Studio preview), only
@@ -271,9 +277,35 @@ def installBootstrapZip = { String flavorName ->
             "would install a prefix that no emacshell binary can use.")
     }
     if (!zipFile.exists()) {
-        throw new GradleException(
-            "bootstrap zip not found at ${zipFile} for flavor '${flavorName}'. " +
-            "See pins/bootstrap-${flavorName}.sha256 for the expected layout.")
+        def repoTag = (flavorName == 'termux')
+            ? 'emacshell-packages-v1'
+            : "emacshell-packages-${flavorName}-v1"
+        def url = "https://github.com/khaalidrafi/emacshell/releases/download/${repoTag}/bootstrap-${arch}.zip"
+        expectedDir.mkdirs()
+        def tmpZip = new File(expectedDir, "bootstrap-${arch}.zip.tmp")
+        tmpZip.delete()
+        println("Bootstrap zip missing at ${zipFile}; downloading pinned '${flavorName}' bootstrap from ${url}")
+        def proc = ['curl', '-fSL', '--retry', '3', '--retry-delay', '5', '--connect-timeout', '30',
+                    '-o', tmpZip.absolutePath, url].execute()
+        proc.waitForProcessOutput(System.out, System.err)
+        if (proc.exitValue() != 0 || !tmpZip.exists()) {
+            tmpZip.delete()
+            throw new GradleException(
+                "bootstrap zip not found at ${zipFile} and download from ${url} failed " +
+                "(curl exit ${proc.exitValue()}). See pins/bootstrap-${flavorName}.sha256.")
+        }
+        def dlDigest = java.security.MessageDigest.getInstance('SHA-256')
+        tmpZip.withInputStream { is -> def buf = new byte[8192]
+            int n; while ((n = is.read(buf)) > 0) { dlDigest.update(buf, 0, n) } }
+        def dlActual = dlDigest.digest().collect { String.format('%02x', it) }.join()
+        if (dlActual != pin) {
+            tmpZip.delete()
+            throw new GradleException(
+                "Downloaded bootstrap zip from ${url} failed sha256 verification\n" +
+                "  expected: ${pin}\n  actual:   ${dlActual}")
+        }
+        java.nio.file.Files.move(tmpZip.toPath(), zipFile.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
     def digest = java.security.MessageDigest.getInstance('SHA-256')
     zipFile.withInputStream { is -> def buf = new byte[8192]
@@ -311,11 +343,17 @@ def installAlpineRootfs = {
     if (!url || !pin)
         throw new GradleException("${pinFile} is malformed (need url= and sha256=).")
     def tarball = rootProject.file("distro-assets/${url.tokenize('/').last()}")
-    if (!tarball.exists())
-        throw new GradleException(
-            "Alpine rootfs not found at ${tarball}.\n" +
-            "Run scripts/prepare-distro-rootfs.sh (or check out the CI artifact) " +
-            "before building the distro flavor.")
+    if (!tarball.exists()) {
+        println("Alpine rootfs missing at ${tarball}; running scripts/prepare-distro-rootfs.sh")
+        def script = rootProject.file('scripts/prepare-distro-rootfs.sh')
+        def proc = ['bash', script.absolutePath].execute(null, rootProject.projectDir)
+        proc.waitForProcessOutput(System.out, System.err)
+        if (proc.exitValue() != 0 || !tarball.exists()) {
+            throw new GradleException(
+                "Alpine rootfs not found at ${tarball} and scripts/prepare-distro-rootfs.sh failed " +
+                "(exit ${proc.exitValue()}).")
+        }
+    }
     def digest = java.security.MessageDigest.getInstance('SHA-256')
     tarball.withInputStream { is -> def buf = new byte[8192]
         int n; while ((n = is.read(buf)) > 0) { digest.update(buf, 0, n) } }
@@ -440,6 +478,9 @@ dependencies {
     // GNU Emacs Android layer (activities, service, provider, patched
     // Java sources, prebuilt native libraries and assets).
     implementation project(':emacs')
+
+    // Unit test stack (JVM only; no runtime weight).
+    testImplementation 'junit:junit:4.13.2'
 
     // Instrumented test stack (androidTest only; no runtime weight).
     androidTestImplementation 'androidx.test:runner:1.5.2'

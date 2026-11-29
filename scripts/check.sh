@@ -237,34 +237,21 @@ fi
 
 for flavor in termux distro; do
     repo_dir="app/src/${flavor}/assets/emacshell-packages"
-    if [ "${flavor}" = "termux" ]; then
-        repo_tag="emacshell-packages-v1"
+    if [ ! -e "${repo_dir}" ]; then
+        ok "no bundled ${flavor} emacshell-packages assets (APK size check)"
     else
-        repo_tag="emacshell-packages-${flavor}-v1"
-    fi
-    if "${PYTHON3}" - "${flavor}" "${repo_tag}" "${repo_dir}" <<'EOF' 2>/dev/null
-import hashlib, os, re, sys
-flavor, repo_tag, repo_dir = sys.argv[1], sys.argv[2], sys.argv[3]
-rel_path = os.path.join(repo_dir, "Release")
-pkg_path = os.path.join(repo_dir, "Packages")
-with open(rel_path, "r", encoding="utf-8") as f:
-    rel = f.read()
-with open(pkg_path, "rb") as f:
-    pkg = f.read()
-assert f"Codename: emacshell-{flavor}" in rel
-m = re.search(r"^\s*([0-9a-f]{64})\s+(\d+)\s+Packages\s*$", rel, re.M)
-assert m is not None
-assert hashlib.sha256(pkg).hexdigest() == m.group(1)
-assert len(pkg) == int(m.group(2))
-pkg_txt = pkg.decode("utf-8")
-assert f"Filename: https://github.com/khaalidrafi/emacshell/releases/download/{repo_tag}/" in pkg_txt
-EOF
-    then
-        ok "bundled ${flavor} emacshell-packages index matches Release"
-    else
-        bad "bundled ${flavor} emacshell-packages index matches Release"
+        bad "bundled ${flavor} emacshell-packages directory must be absent (${repo_dir})"
     fi
 done
+if grep -qE 's\|\^Filename: .*\|Filename: \|' .github/workflows/packages.yml \
+   && ! grep -Fq 'Filename: ${base}/' .github/workflows/packages.yml \
+   && grep -Fq "grep -qE '^Filename: (https?://|/|\\./)' Packages" .github/workflows/packages.yml \
+   && grep -Fq "grep -qE '^Filename: .*:' Packages" .github/workflows/packages.yml \
+   && ! grep -Fq 'seedBundledAptRepoIndex' app/src/main/java/com/termux/app/TermuxInstaller.java; then
+    ok "packages.yml uses bare relative Filename entries and TermuxInstaller does not seed a repo bundle"
+else
+    bad "packages.yml relative-Filename invariant or TermuxInstaller no-bundle invariant"
+fi
 
 # --- 9. gradle wrapper + build files ---------------------------------------------
 for f in gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar \

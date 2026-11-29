@@ -74,5 +74,43 @@ android {
     }
 }
 
+// Ensure the pinned GNU Emacs APK native libraries, assets and generated
+// EmacsConfig.java are extracted before :emacs compiles/packages.  In CI
+// scripts/extract-gnu-apk.sh already runs beforehand (so this is a no-op);
+// after a fresh clone or container reset it self-heals from pins/gnu-apk.sha256.
+def gnuApkApi = (rootProject.findProperty('gnuApkApi') ?: '29').toString().toInteger()
+def ensureGnuApkTask = tasks.register('ensureGnuApkExtracted') {
+    group = 'emacshell'
+    description = 'Ensure pinned GNU Emacs APK native libs, assets and EmacsConfig.java are extracted.'
+    doLast {
+        def abi = 'arm64-v8a'
+        def marker = rootProject.file('build/gnu-apk-extracted')
+        def libEmacs = project.file("src/main/jniLibs/${abi}/libemacs.so")
+        def dirTree = project.file('src/main/assets/directory-tree')
+        def emacsConfig = project.file('src/main/java/org/gnu/emacs/EmacsConfig.java')
+        def markerOk = false
+        if (marker.exists()) {
+            def markerApi = marker.readLines().find { it.trim() }?.trim()?.split(/\s+/)?.getAt(1)
+            markerOk = (markerApi != null && markerApi.toInteger() == gnuApkApi)
+        }
+        if (markerOk && libEmacs.exists() && dirTree.exists() && emacsConfig.exists()) {
+            return
+        }
+        println("GNU Emacs APK payload missing or stale for api-${gnuApkApi}; running scripts/extract-gnu-apk.sh ${gnuApkApi} ${abi}")
+        def script = rootProject.file('scripts/extract-gnu-apk.sh')
+        def proc = ['bash', script.absolutePath, gnuApkApi.toString(), abi]
+            .execute(null, rootProject.projectDir)
+        proc.waitForProcessOutput(System.out, System.err)
+        if (proc.exitValue() != 0) {
+            throw new GradleException(
+                "scripts/extract-gnu-apk.sh ${gnuApkApi} ${abi} failed with exit code ${proc.exitValue()}")
+        }
+    }
+}
+
+android.libraryVariants.all { variant ->
+    variant.preBuildProvider.get().dependsOn ensureGnuApkTask
+}
+
 // No external dependencies: the GNU Emacs Android Java layer uses only
 // android.* and java.* APIs by design.

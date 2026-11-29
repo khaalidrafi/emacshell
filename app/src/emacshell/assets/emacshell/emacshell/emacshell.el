@@ -207,9 +207,8 @@ and asks you to run the command again afterwards."
   "https://github.com/khaalidrafi/emacshell/releases/download"
   "Base URL of the app's package repositories (GitHub Releases).
 Each flavor's repo lives under the emacshell-packages tags (see
-`emacshell--apt-repo-tag'); the Packages index uses absolute asset
-URLs, which is what makes a flat repo work off plain release
-assets.")
+`emacshell--apt-repo-tag'); the Packages index uses relative
+filenames resolved against the release-asset base URL.")
 
 (defun emacshell--apt-repo-tag ()
   "Release tag of this flavor's custom-prefix apt repository.
@@ -251,8 +250,8 @@ unusable here -- `pkg upgrade' against it fails with
   error creating directory './data/data/com.termux': Permission denied
 because dpkg is told to unpack into another app's data directory.
 Emacshell's own repository serves the same packages rebuilt for
-this prefix (GitHub Releases, absolute-URL flat repo; see
-packages.yml in the emacshell repo).
+this prefix (GitHub Releases, flat repo; see packages.yml in
+the emacshell repo).
 
 Touches sources.list only when it names an upstream or retired
 repository, or when the emacshell repository line is missing

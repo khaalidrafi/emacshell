@@ -66,14 +66,33 @@ apk="${EMACSHELL_APK:-}"
 if [ -z "${apk}" ]; then
     apk="${cache_dir}/${apk_name}"
     if [ ! -f "${apk}" ]; then
-        url="${mirror}/${apk_name}"
-        echo "Downloading ${url}"
-        curl -fSL --retry 3 -o "${apk}" "${url}"
-        # Fetch the detached signature too, for the CI GPG step and for
-        # anyone who wants to verify locally with:
-        #   gpg --verify <apk>.sig <apk>   (key: keys/emacs-release-key.asc)
-        curl -fSL --retry 3 -o "${apk}.sig" "${url}.sig" || \
-            echo "warning: could not fetch ${url}.sig (GPG verification skipped locally)" >&2
+        if [ -n "${EMACSHELL_GNU_MIRROR:-}" ]; then
+            mirrors=("${EMACSHELL_GNU_MIRROR}")
+        else
+            mirrors=(
+                "https://mirrors.kernel.org/gnu/emacs/android"
+                "https://ftp.gnu.org/gnu/emacs/android"
+                "https://mirror.csclub.uwaterloo.ca/gnu/emacs/android"
+            )
+        fi
+        downloaded=0
+        for m in "${mirrors[@]}"; do
+            url="${m}/${apk_name}"
+            echo "Downloading ${url}"
+            if curl -fSL --retry 3 --retry-all-errors --connect-timeout 30 -o "${apk}.tmp" "${url}"; then
+                mv "${apk}.tmp" "${apk}"
+                curl -fSL --retry 3 --connect-timeout 30 -o "${apk}.sig" "${url}.sig" || \
+                    echo "warning: could not fetch ${url}.sig (GPG verification skipped locally)" >&2
+                downloaded=1
+                break
+            fi
+            rm -f "${apk}.tmp"
+            echo "warning: mirror ${m} failed for ${apk_name}; trying next" >&2
+        done
+        if [ "${downloaded}" -ne 1 ]; then
+            echo "error: failed to download ${apk_name} from all GNU mirrors" >&2
+            exit 1
+        fi
     fi
 fi
 

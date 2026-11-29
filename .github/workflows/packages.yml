@@ -1,5 +1,5 @@
 # packages workflow: build the emacshell CUSTOM-PREFIX apt repository
-# (GitHub Releases, absolute-URL flat repo) for one flavor.
+# (GitHub Releases, flat repo) for one flavor.
 #
 # WHY: every Termux package hardcodes the prefix
 # /data/data/com.termux/files/usr at build time.  Emacshell installs
@@ -29,8 +29,8 @@
 #     (distro flavor: emacshell-packages-distro-v1)
 # (written by TermuxInstaller.fixAptSourcesList on fresh installs and
 # by M-x termux-fix-repo / site-start on existing ones).  apt follows
-# the release-asset redirects; absolute Filename URLs in the Packages
-# index are what make plain release assets work as a repo.
+# the release-asset redirects; bare relative Filename entries in the
+# Packages index are resolved against the base URL by apt.
 #
 # Manual-dispatch only (1-2 h per flavor, same as bootstrap.yml);
 # re-runs clobber the rolling tag's assets.  Assets for packages that
@@ -109,7 +109,7 @@ jobs:
             echo "::endgroup::"
           done
 
-      - name: Index the repository (flat, absolute URLs)
+      - name: Index the repository (flat, relative Filenames)
         if: contains(github.event.inputs.flavors, matrix.flavor)
         run: |
           set -euo pipefail
@@ -128,23 +128,30 @@ jobs:
           cd build/termux-packages/output
           echo "indexing $(ls -1 *.deb | wc -l) debs"
           apt-ftparchive packages . > Packages
-          # Filename: must be absolute for a release-asset flat repo.
-          # (apt-ftparchive writes either "./name.deb" or "name.deb";
-          # normalize then prefix.)
+          # Filename: must be a bare relative filename (<name>.deb) for a
+          # release-asset flat repo (deb [trusted=yes] <base> ./).  apt
+          # appends Filename: to the sources.list base URL, so putting a
+          # full https:// URL here causes apt to request <base>/https://...
+          # and 404.
           sed -i "s|^Filename: \\.\\/|Filename: |" Packages
-          sed -i "s|^Filename: |Filename: ${base}/|" Packages
           # Epoch fix: apt-ftparchive renders epoch versions with a
           # COLON (pkg_1:2.3-4.deb) while termux-packages names the
           # artifact with a DOT (pkg_1.2.3-4.deb); the colon URLs 404.
-          # Found on the apt-termux-v1 index (6 entries), fixed
-          # 2026-11-25 during the emacshell-packages migration.
           sed -i '/^Filename: /s/_\([0-9]\+\):/_\1./g' Packages
-          gzip -k -9 Packages
+          if grep -qE '^Filename: (https?://|/|\./)' Packages; then
+            echo "::error::Packages Filename entries must be bare relative filenames"
+            exit 1
+          fi
+          if grep -qE '^Filename: .*:' Packages; then
+            echo "::error::Packages Filename entries must not contain colons (epoch normalization failed)"
+            exit 1
+          fi
+          gzip -k -f -9 Packages
           apt-ftparchive -o APT::FTPArchive::Release::Origin="emacshell" \
                          -o APT::FTPArchive::Release::Suite="stable" \
                          -o APT::FTPArchive::Release::Codename="emacshell-${flavor}" \
                          release . > Release
-          grep -c '^Filename: https://' Packages
+          grep -c '^Filename: ' Packages
           head -12 Packages
 
       - name: Publish to the rolling release tag

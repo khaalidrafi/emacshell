@@ -47,6 +47,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: scripts/check.sh
         run: scripts/check.sh
+      - name: scripts/test-pkg-repo.sh
+        run: bash scripts/test-pkg-repo.sh
 
   build:
     name: build (${{ matrix.flavor }}, android${{ matrix.gnu_api == 29 && '10+' || '7-' }})
@@ -220,6 +222,10 @@ jobs:
           cap="$(printf '%s' "${FLAVOR}" | sed 's/^./\U&/')"
           ./gradlew --no-daemon --stacktrace \
             "-PgnuApkApi=${GNU_API}" "assemble${cap}Release"
+
+      - name: Run JVM unit tests (termux, android10+)
+        if: matrix.flavor == 'termux' && matrix.gnu_api == 29
+        run: ./gradlew --no-daemon --stacktrace "-PgnuApkApi=${GNU_API}" :app:testTermuxDebugUnitTest
 
       - name: Sign the APK (or upload unsigned, with a warning)
         if: steps.assemble.outcome == 'success'
