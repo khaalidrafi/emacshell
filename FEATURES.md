@@ -22,7 +22,7 @@ repo).
 
 | Flag       | Module            | What it enables |
 |------------|-------------------|-----------------|
-| `autofill` | `feature-autofill` | Android AutofillService backed by `~/.password-store-android` — auth-source / password-store pkgs (and any Elisp) read and write the same plain-JSON store. See `feature-autofill/README.md`. |
+| `autofill` | `feature-autofill` | Android AutofillService backed by `~/.password-store-android` — the store is an auth-source BACKEND (add `autofill` to `auth-sources`), so auth-source / password-store pkgs (and any Elisp) read and write the same plain-JSON store; pass(1) bridges both directions. See `feature-autofill/README.md`. |
 
 The machine-readable registry is `scripts/emacshell-features.py`
 (`list`, `check`, `modules`); `scripts/check.sh` validates it and

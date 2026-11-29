@@ -295,6 +295,47 @@ else
     bad ".gitignore covers build/, bootstrap/ and distro-assets/"
 fi
 
+# --- autofill Elisp gate ------------------------------------------------------------
+# The two copies of emacshell-autofill.el (feature module + apt pkg) must
+# stay byte-identical, and the package must stay byte-compile clean and
+# ERT green when an Emacs binary is available (CI installs emacs-nox;
+# run scripts/check.sh with EMACS=/path/to/emacs to pick a specific one).
+autofill_el="feature-autofill/src/main/assets/emacshell/emacshell-autofill/emacshell-autofill.el"
+autofill_pkg_el="packages/password-store-android/emacshell-autofill.el"
+if cmp -s "${autofill_el}" "${autofill_pkg_el}"; then
+    ok "emacshell-autofill.el: feature module and pkg copy identical"
+else
+    bad "emacshell-autofill.el: feature module and pkg copy DIVERGED (sync them; only one source of truth per change)"
+fi
+EMACS_BIN="${EMACS:-emacs}"
+if command -v "${EMACS_BIN}" >/dev/null 2>&1; then
+    bc_out="$("${EMACS_BIN}" --batch \
+                  -L "$(dirname "${autofill_el}")" \
+                  -f batch-byte-compile "${autofill_el}" 2>&1)"
+    bc_rc=$?
+    # batch-byte-compile drops the .elc next to the source; keep the
+    # tree clean (the .elc is disposable output, never committed).
+    rm -f "${autofill_el}c"
+    if [ ${bc_rc} -eq 0 ] && ! printf '%s' "${bc_out}" \
+            | grep -qE ':[0-9]+:[0-9]+: ([Ww]arning|[Ee]rror)'; then
+        ok "emacshell-autofill.el byte-compiles clean"
+    else
+        printf '%s\n' "${bc_out}" | grep -E ':[0-9]+:[0-9]+: ([Ww]arning|[Ee]rror)' | head -5
+        bad "emacshell-autofill.el byte-compile has warnings/errors"
+    fi
+    if "${EMACS_BIN}" --batch \
+            -L "$(dirname "${autofill_el}")" \
+            -l feature-autofill/tests/emacshell-autofill-tests.el \
+            -f ert-run-tests-batch-and-exit >/dev/null 2>&1; then
+        ok "emacshell-autofill ERT suite green"
+    else
+        bad "emacshell-autofill ERT suite FAILED (run it without the stdout redirect to see)"
+    fi
+else
+    echo "skip emacshell-autofill.el byte-compile + ERT (no emacs binary; CI runs this gate)"
+    total=$((total+1))
+fi
+
 # --- summary -----------------------------------------------------------------------
 echo
 if [ "${failures}" -eq 0 ]; then

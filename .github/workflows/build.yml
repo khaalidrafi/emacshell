@@ -49,6 +49,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # check.sh's Elisp gate (byte-compile + ERT over the autofill
+      # bridge) needs an Emacs binary; the hosted runners do not
+      # ship one.
+      - name: Install Emacs for the Elisp gate
+        run: sudo apt-get update -q && sudo apt-get install -y -q emacs-nox
       - name: scripts/check.sh
         run: scripts/check.sh
       - name: scripts/test-pkg-repo.sh

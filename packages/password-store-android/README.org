@@ -17,6 +17,21 @@ can read/write it):
 {"user": "joe", "password": "s3cret", "uris": ["example.com"]}
 ```
 
+**We build on the existing wheels, we do not reinvent them** (GNU
+Emacs Manual, "auth-source", chapters `Help for users', `The Unix
+password store' and `Help for developers'; pass(1) man page):
+
+- *auth-source*: `emacshell-autofill.el` registers the store as an
+  auth-source BACKEND (the same mechanism the built-in
+  `auth-source-pass' uses for pass).  Add `autofill' to
+  `auth-sources' (or run `M-x autofill-enable') and every pkg that
+  goes through `auth-source-search' reads the store directly.
+- *pass(1) + the existing `password-store' Emacs pkg*: gpg storage
+  stays pass; this pkg only BRIDGES both directions (`pass-android
+  import-pass' / `export-pass', and `M-x autofill-import-pass' on the
+  Elisp side, following the pass entry conventions: first line =
+  password, `login:'/`user:' and `url:' lines).
+
 ## Commands
 
 ```
