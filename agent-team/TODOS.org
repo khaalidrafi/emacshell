@@ -232,7 +232,7 @@
    CLOCK: [2026-11-30 Mon]--[2026-11-30 Mon] =>  0:00
    :END:
 
-** TODO emulator smoke RED: pkg upgrade dies in dpkg-split  :P0:repo:
+** DONE emulator smoke RED: pkg upgrade dies in dpkg-split  :P0:repo:
    SCHEDULED: <2026-11-30 Mon 09:00>
    DEADLINE: <2026-12-01 Tue 12:00 -2h>
    :PROPERTIES:
@@ -274,6 +274,10 @@
      Termux itself accepts for arm-on-x86 AVDs). Pending green
      proof from the dispatched run before this row closes for
      good.
+   - [2026-11-30] PROVEN GREEN: run 46305801717 (52196aa) -- the full
+     suite passes end to end again (EmacshellSmokeTest +
+     FeatureBridgeInstrumentedTest, OK (5 tests), first green since
+     171bc26).  The debug-APK selection fix (52196aa) rode along.
    :LOGBOOK:
    CLOCK: [2026-11-29 Sun 23:59]--[2026-11-29 Sun 23:59] =>  0:01
    :END:
