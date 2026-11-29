@@ -439,9 +439,14 @@ public class EmacshellSmokeTest {
         // Exercise real `pkg update` and `apt-get upgrade --dry-run` in the
         // app's own Termux environment to prove `pkg` does NOT overwrite
         // sources.list with an upstream com.termux mirror and resolves cleanly.
+        // Run with CWD = usr/bin: on x86_64 CI emulators executing arm64
+        // binaries via ndk_translation binfmt_misc, bare PATH-resolved
+        // argv[0] names (id, grep, dirname, mkdir, dpkg) fail realpath(argv[0])
+        // unless present in CWD. Real arm64 kernels ignore CWD here.
         File prefixDir = new File(filesDir, "usr");
         ProcessBuilder pb = new ProcessBuilder(
                 pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        pb.directory(prefixBin());
         pb.redirectErrorStream(true);
         pb.environment().put("HOME", filesDir.getAbsolutePath());
         pb.environment().put("PREFIX", prefixDir.getAbsolutePath());
@@ -474,6 +479,7 @@ public class EmacshellSmokeTest {
 
         ProcessBuilder upgPb = new ProcessBuilder(
                 new File(prefixBin(), "apt-get").getAbsolutePath(), "upgrade", "--dry-run");
+        upgPb.directory(prefixBin());
         upgPb.redirectErrorStream(true);
         upgPb.environment().putAll(pb.environment());
         Process upgProc = upgPb.start();
