@@ -18,7 +18,8 @@
 #      Asia/Dhaka) and at the close of the last active session.
 
 * ACTIVE
-** ONGOING v0.2.0: restructure patches into pkg-agnostic build flags :P0:arch:
+** DONE v0.2.0: restructure patches into pkg-agnostic build flags :P0:arch:
+   CLOSED: [2026-11-29 Sun 14:10]
    SCHEDULED: <2026-11-29 Sun 14:00>
    DEADLINE: <2026-11-30 Mon 22:00 -2h>
    :PROPERTIES:
@@ -37,11 +38,51 @@
      recipe for the emacshell-packages apt repo; (5) unbundle
      personal pkgs (eservo, elwidget) from the APK -- Emacshell is
      Emacs + Termux/Distro bundling only from v0.2.0 on.
+   - [2026-11-29] LANDED (c92c899 + a61c00b on ai/main, check.sh 52/52
+     GREEN): (1) feature-flag registry -- FEATURES.md + scripts/
+     emacshell-features.py; a feature is a self-contained feature-
+     <name> Gradle library module included ONLY with
+     -Pemacs.features=<flag> (settings.gradle + app/build.gradle);
+     build.yml gained an emacs_features dispatch input.  (2) first
+     flag `autofill': EmacshellAutofillService + AutofillStore over
+     the plain-JSON store ~/.password-store-android (API 26+,
+     gracefully inert below), plus the emacshell-autofill.el
+     site-lisp bridge (M-x autofill-export-auth-source,
+     autofill-import-pass, ...; byte-compile clean).  (3) packages/
+     password-store-android pkg recipe (pass-android CLI + pass
+     import/export bridges), seeded into the termux-packages tree by
+     build-bootstrap.sh Patch 11; publish via packages.yml
+     extra_packages=password-store-android.  (4) UNBUNDLED eservo +
+     elwidget: assets, elwidget Java host (8 classes), AppWidget
+     manifest entries, layouts/xml resources, pins and patches/
+     termux/0005 removed; site-lisp discovery is now DYNAMIC (any dir
+     under assets/emacshell/ becomes site-lisp).  (5) verification
+     build dispatched (base + autofill flag, bootstrap 46170220284)
+     -- stays REVIEW until that run is green.
    :LOGBOOK:
-   CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 13:30] =>  0:01
+   CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 14:10] =>  0:40
    :END:
 
-** TODO khalidmacs branding: app name + repo renames              :P1:brand:
+** REVIEW khalidmacs-android: land the personalized build          :P1:personal:
+   SCHEDULED: <2026-11-30 Mon 09:00>
+   DEADLINE: <2026-12-01 Tue 22:00 -2h>
+   :PROPERTIES:
+   :EFFORT:   2:00
+   :END:
+   - [2026-11-29] Follow-up to the unbundle: the personal pkgs
+     (eservo, elwidget config + wiring, org-activity setup) move to
+     the khalidmacs-android repo (already renamed from emacs-android;
+     khaalidrafi/.emacs.d -> khalidmacs also done).  That repo now
+     builds on the v0.2.0 mechanism: install the pkgs as :vc
+     packages on top of the Emacshell APK; optionally consume
+     -Pemacs.features=autofill.  Emacshell no longer bundles any of
+     it (Owner order 2026-11-29).
+   :LOGBOOK:
+   CLOCK: [2026-11-29 Sun 14:10]--[2026-11-29 Sun 14:10] =>  0:01
+   :END:
+
+** DONE khalidmacs branding: app name + repo renames              :P1:brand:
+   CLOSED: [2026-11-29 Sun 14:10]
    SCHEDULED: <2026-11-29 Sun 15:00>
    DEADLINE: <2026-11-30 Mon 22:00 -2h>
    :PROPERTIES:
@@ -57,8 +98,16 @@
      applicationIds (tech.khalidrafi.emacshell.*) and the
      emacshell-packages apt repo names stay -- ABI/infra, not
      branding; changing them would break every existing install.
+   - [2026-11-29] LANDED (c92c899 on ai/main): app labels rebranded
+     to "Khalidmacs (Termux)" / "Khalidmacs (Distro)"; README branding
+     section (Khalidmacs = Khalid's Macros, as Emacs = Editor Macros;
+     repo/product stays emacshell; applicationIds stay).  REPO RENAMES
+     verified ALREADY DONE via API: khaalidrafi/emacs-android ->
+     khalidmacs-android (public) and khaalidrafi/.emacs.d ->
+     khalidmacs (private); GitHub redirects old URLs.  Follow-up row
+     above tracks the personalized build in khalidmacs-android.
    :LOGBOOK:
-   CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 13:30] =>  0:01
+   CLOCK: [2026-11-29 Sun 13:30]--[2026-11-29 Sun 14:10] =>  0:40
    :END:
 
 ** REVIEW emacshell-packages: fix doubled-URL 404 in pkg upgrade & remove repo bundle :P0:apt:
@@ -81,6 +130,16 @@
      releases.  ETA: today.  Also noted: emulator runs #35-#37
      failed on 25fbb7d..cc3f3eb (infra or test regression --
      triage after the release repair; #33/#34 were green).
+   - [2026-11-29] REPAIR COMPLETE: build run 46267907957 (dispatch @
+     v0.1.9 tag commit cc3f3eb, bootstrap_run_id=46170220284) GREEN
+     with 4 APK artifacts; release v0.1.9 now carries the real
+     emacshell-{termux,distro}-0.1.9-android{10+,7-}.apk + .sha256
+     sidecars (8 assets, make_latest, corrected body); the four
+     wrong 0.1.8-named assets deleted; emacshell-packages-v1 and
+     emacshell-packages-distro-v1 refreshed with the 0.1.9 APKs
+     (0.1.8 APK assets retired there).  v0.1.9 IS the release.
+     Remaining for DONE: Owner on-device smoke (pkg upgrade / apt
+     install less).
    - [2026-11-29] Gemini 4 Hydrogen (Senior Android Developer):
      1) ROOT CAUSE FIXED (pkg upgrade doubled-URL 404):
         APT appends bare `Filename:` to the flat-repo `sources.list` base URL
