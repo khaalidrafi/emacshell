@@ -126,11 +126,23 @@ if manifest_body app/src/main/AndroidManifest.xml | grep -q '\${TERMUX_PACKAGE_N
 else
     bad "app manifest uses \${TERMUX_PACKAGE_NAME}, no hard-coded com.termux"
 fi
-if manifest_body emacs/src/main/AndroidManifest.xml | grep -q '\${EMACSHELL_APPLICATION_ID}' \
-   && ! manifest_body emacs/src/main/AndroidManifest.xml | grep -q '"org\.gnu\.emacs"'; then
-    ok "emacs manifest authority is placeholder-driven"
+# Law: ONE storage root per app (Owner report 2026-11-30: "the storage
+# appears twice.  Emacshell and Khalidmacs storage are duplicated").
+# Exactly one DOCUMENTS_PROVIDER across the whole merged manifest set --
+# the vendored TermuxDocumentsProvider (HOME = the files dir).  GNU's
+# EmacsDocumentsProvider exposes the SAME directory and must NOT be
+# declared; two exported documents providers = the storage root shown
+# twice in DocumentsUI.
+docs_provider_count="$(grep -c 'android.content.action.DOCUMENTS_PROVIDER' \
+    app/src/main/AndroidManifest.xml emacs/src/main/AndroidManifest.xml \
+    feature-*/src/main/AndroidManifest.xml 2>/dev/null \
+    | awk -F: '{s+=$2} END {print s+0}')"
+if [ "${docs_provider_count}" -eq 1 ] \
+   && manifest_body app/src/main/AndroidManifest.xml | grep -q 'TermuxDocumentsProvider' \
+   && ! manifest_body emacs/src/main/AndroidManifest.xml | grep -q 'EmacsDocumentsProvider'; then
+    ok "exactly one documents provider (TermuxDocumentsProvider): one storage root per app"
 else
-    bad "emacs manifest authority is placeholder-driven"
+    bad "exactly one documents provider (found ${docs_provider_count}, want 1; duplicate storage roots are the 2026-11-30 Owner bug)"
 fi
 
 # Law: exactly one LAUNCHER intent filter in the whole merged manifest
@@ -208,6 +220,39 @@ if "${PYTHON3}" scripts/emacshell-features.py --check >/dev/null 2>&1; then
     ok "feature registry passes emacshell-features.py --check"
 else
     bad "feature registry passes emacshell-features.py --check (run without 2>/dev/null to see the error)"
+fi
+
+# The release lane builds with EVERY registered flag (Owner order
+# 2026-11-30: "the Emacshell app should be built with all our feature
+# flags for release"): the names subcommand must yield a non-empty,
+# space-free, comma-joined list that build.yml consumes.
+feature_names="$("${PYTHON3}" scripts/emacshell-features.py names 2>/dev/null || true)"
+if [ -n "${feature_names}" ] && ! echo "${feature_names}" | grep -q ' '; then
+    ok "emacshell-features.py names yields a comma-joined flag list (${feature_names})"
+else
+    bad "emacshell-features.py names yields a comma-joined flag list (got '${feature_names}')"
+fi
+if grep -q 'emacshell-features.py names' .github/workflows/build.yml; then
+    ok "build.yml builds releases with all registered flags (emacshell-features.py names)"
+else
+    bad "build.yml builds releases with all registered flags (emacshell-features.py names call missing)"
+fi
+
+# --- 7c. bootstrap prefix-integrity gate -------------------------------------------
+# The gate that would have caught the khalidmacs launch bug (2026-11-30):
+# a sha256 pin proves the zip is the expected one, never that it was
+# BUILT for this applicationId.  Compile-check the gate and assert the
+# CI lanes actually run it before assembling/publishing.
+if "${PYTHON3}" -m py_compile scripts/check-bootstrap-prefix.py 2>/dev/null; then
+    ok "check-bootstrap-prefix.py compiles"
+else
+    bad "check-bootstrap-prefix.py compiles"
+fi
+if grep -q 'check-bootstrap-prefix.py' .github/workflows/build.yml \
+   && grep -q 'check-bootstrap-prefix.py' .github/workflows/packages.yml; then
+    ok "CI runs the bootstrap prefix-integrity gate (build.yml + packages.yml)"
+else
+    bad "CI runs the bootstrap prefix-integrity gate (build.yml + packages.yml)"
 fi
 
 # --- 8. first-boot assets --------------------------------------------------------
