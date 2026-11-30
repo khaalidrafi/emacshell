@@ -36,7 +36,11 @@ adb install -r "${TEST_APK}"
 # (run 45255178990: a GrantPermissionsActivity raced the suite and the
 # HWUI teardown).  pm grant fails for permissions the target SDK makes
 # implicit -- that failure is expected and ignored.
-PKG="tech.khalidrafi.emacshell.termux"
+# PKG: the applicationId under test.  Default is the emacshell base
+# (this repo's own lane); a personalized downstream lane exports
+# EMACSHELL_SMOKE_PKG / EMACSHELL_SMOKE_APP_ID_BASE / EMACSHELL_SMOKE_FEATURES
+# for its own id and feature set -- the script itself is base-agnostic.
+PKG="${EMACSHELL_SMOKE_PKG:-tech.khalidrafi.emacshell.termux}"
 for perm in android.permission.WRITE_EXTERNAL_STORAGE \
             android.permission.READ_EXTERNAL_STORAGE \
             android.permission.POST_NOTIFICATIONS \
@@ -55,7 +59,7 @@ done
 # checked: a crash marker fails the suite, and a successful ERT-style
 # "OK (N tests)" line is REQUIRED for a pass.
 adb shell am instrument -w \
-  tech.khalidrafi.emacshell.termux.test/androidx.test.runner.AndroidJUnitRunner \
+  "${PKG}.test/androidx.test.runner.AndroidJUnitRunner" \
   > instrumentation.log 2>&1
 RC=$?
 
@@ -92,10 +96,13 @@ fi
 REL_APK="$(find app/build/outputs/apk -path '*release*' -name '*.apk' \
   ! -name '*androidTest*' | head -n1)"
 if [ -z "${REL_APK}" ]; then
-  echo "assembling the release APK (with the autofill feature flag)"
+  echo "assembling the release APK (with the feature flags)"
   chmod +x gradlew
+  APP_ID_BASE="${EMACSHELL_SMOKE_APP_ID_BASE:-emacshell}"
+  FEATURES="${EMACSHELL_SMOKE_FEATURES:-autofill}"
   ./gradlew --no-daemon --stacktrace -PgnuApkApi=29 \
-    -Pemacs.features=autofill assembleTermuxRelease
+    "-Papp.appIdBase=${APP_ID_BASE}" \
+    "-Pemacs.features=${FEATURES}" assembleTermuxRelease
   REL_APK="$(find app/build/outputs/apk -path '*release*' -name '*.apk' \
     ! -name '*androidTest*' | head -n1)"
 fi
@@ -116,13 +123,12 @@ rm -f "${CI_KS}"
 
 # The debug build installed above has a different signature: remove it
 # so the release artifact installs cleanly as a first install.
-adb uninstall tech.khalidrafi.emacshell.termux >/dev/null 2>&1 || true
+adb uninstall "${PKG}" >/dev/null 2>&1 || true
 adb install "${REL_APK}"
-adb shell pm list packages | grep -q \
-  'tech.khalidrafi.emacshell.termux$' \
+adb shell pm list packages | grep -q "${PKG}\$" \
   || { echo "::error::release APK installed but package not listed"; exit 1; }
-adb shell dumpsys package tech.khalidrafi.emacshell.termux \
+adb shell dumpsys package "${PKG}" \
   | grep -q 'EmacshellAutofillService' \
   || { echo "::error::autofill service component missing from the installed release APK"; exit 1; }
 echo "release APK install gate: GREEN (installed, package present, autofill service present)"
-adb uninstall tech.khalidrafi.emacshell.termux >/dev/null 2>&1 || true
+adb uninstall "${PKG}" >/dev/null 2>&1 || true
