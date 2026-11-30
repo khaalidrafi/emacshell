@@ -67,7 +67,7 @@ def labelBase = project.findProperty('app.labelBase') ?: 'Emacshell'
 // Human version (-Papp.versionName=<x.y.z>, default Emacshell's own).
 // Downstream personalized builders keep their own version line; the
 // versionCode scheme (api*100 + base) is shared and stays put.
-def appVersionName = project.findProperty('app.versionName') ?: '0.1.9'
+def appVersionName = project.findProperty('app.versionName') ?: '0.2.0'
 def gnuApkMarker = rootProject.file('build/gnu-apk-extracted')
 if (gnuApkMarker.exists()) {
     def markerApi = gnuApkMarker.readLines().find { it.trim() }?.trim()?.split(/\s+/)?.getAt(1)
