@@ -299,11 +299,43 @@ public final class TermuxInstaller {
         return getEmacshellRepoTag(TermuxConstants.TERMUX_PACKAGE_NAME);
     }
 
+    /**
+     * The apt repository tag for a package name.  The repo tag follows
+     * the appIdBase because the REPOSITORY ITSELF is built per base:
+     * every .deb hardcodes the prefix /data/data/{applicationId}/files/usr
+     * (same reason the bootstrap pin is per base, app/build.gradle).
+     * A personalized app (tech.khalidrafi.{base}.termux) must never be
+     * pointed at the emacshell-base repository: its packages would
+     * unpack onto the emacshell app's data directory and die with
+     * Permission denied (the com.termux story of packages.yml, and the
+     * 2026-11-30 khalidmacs launch crash for the bootstrap).
+     *
+     * Tag scheme (CI publishes these, .github/workflows/packages.yml):
+     *   emacshell, termux -> emacshell-packages-v1            (ABI)
+     *   emacshell, distro -> emacshell-packages-distro-v1     (ABI)
+     *   base,     termux -> emacshell-packages-{base}-v1
+     *   base,     distro -> emacshell-packages-{base}-distro-v1
+     */
     static String getEmacshellRepoTag(String packageName) {
-        String flavor = packageName != null && packageName.endsWith(".distro") ? "distro" : "termux";
-        return "termux".equals(flavor)
-            ? "emacshell-packages-v1"
-            : "emacshell-packages-" + flavor + "-v1";
+        String base = "emacshell";
+        boolean distro = false;
+        if (packageName != null && packageName.startsWith("tech.khalidrafi.")) {
+            String rest = packageName.substring("tech.khalidrafi.".length());
+            if (rest.endsWith(".distro")) {
+                distro = true;
+                rest = rest.substring(0, rest.length() - ".distro".length());
+            } else if (rest.endsWith(".termux")) {
+                rest = rest.substring(0, rest.length() - ".termux".length());
+            }
+            if (!rest.isEmpty())
+                base = rest;
+        }
+        StringBuilder tag = new StringBuilder("emacshell-packages");
+        if (!"emacshell".equals(base))
+            tag.append('-').append(base);
+        if (distro)
+            tag.append("-distro");
+        return tag.append("-v1").toString();
     }
 
     /**
@@ -340,10 +372,16 @@ public final class TermuxInstaller {
                         String trimmed = line.trim();
                         boolean isActiveDeb = (trimmed.startsWith("deb ") || trimmed.startsWith("deb\t")
                             || trimmed.startsWith("deb-src ") || trimmed.startsWith("deb-src\t"));
-                        if (isActiveDeb
-                            && !trimmed.contains("emacshell-packages")
-                            && !trimmed.contains("# emacshell-keep")) {
-                            out.append("# emacshell: disabled incompatible repository line (com.termux-prefixed)\n");
+                        if (isActiveDeb && !trimmed.equals(repoLine)
+                                && !trimmed.contains("# emacshell-keep")) {
+                            // Stale: upstream com.termux-prefixed lines AND any
+                            // emacshell-packages line for a DIFFERENT appIdBase
+                            // (e.g. a khalidmacs install still pointing at the
+                            // emacshell-base repo from before the per-base tags,
+                            // 2026-11-30).  Only the exact current repo line may
+                            // stay active; everything else would unpack onto
+                            // another app's data directory.
+                            out.append("# emacshell: disabled incompatible repository line (not this app's own repo)\n");
                             out.append("# ").append(line).append('\n');
                             staleReplaced = true;
                         } else {
@@ -376,7 +414,11 @@ public final class TermuxInstaller {
                     if (!listFile.isFile() || !listFile.getName().endsWith(".list"))
                         continue;
                     String content = readSmallUtf8File(listFile);
-                    if (content != null && !content.contains("emacshell-packages")
+                    // Same rule as sources.list above: any active deb line
+                    // that is not this app's own repository (upstream
+                    // com.termux repos, or another appIdBase's
+                    // emacshell-packages repo) gets removed.
+                    if (content != null && !content.contains(repoTag)
                         && (content.contains("deb ") || content.contains("deb\t"))) {
                         if (listFile.delete()) {
                             Logger.logInfo(LOG_TAG, "Removed incompatible apt list file: " + listFile.getName());

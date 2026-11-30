@@ -247,9 +247,23 @@ android {
 // bootstrap at build time, but those binaries are compiled for the
 // /data/data/com.termux/files/usr prefix and would silently break under
 // emacshell's applicationId.  emacshell therefore only accepts a
-// custom-prefix bootstrap whose sha256 is pinned in
-// pins/bootstrap-<flavor>.sha256 (produced by scripts/build-bootstrap.sh
-// via the termux-packages Docker job).
+// custom-prefix bootstrap whose sha256 is pinned (produced by
+// scripts/build-bootstrap.sh via the termux-packages Docker job).
+//
+// THE PIN IS PER appIdBase (Owner report 2026-11-30, "Khalidmacs crashes
+// at launch ... when it installs bootstrap packages"): every binary in
+// the bootstrap carries the prefix /data/data/<applicationId>/files/usr
+// inside itself (DT_RUNPATH on the ELF, absolute symlinks, baked-in
+// script paths).  A personalized build (-Papp.appIdBase=khalidmacs)
+// therefore needs its OWN bootstrap, built for ITS applicationId -- the
+// khalidmacs v0.1.x releases reused the emacshell-prefixed zip (same
+// sha256 pin, so nothing complained) and every prefix binary was dead
+// on device.  Pin layout, matching the repo tag scheme in
+// TermuxInstaller.getEmacshellRepoTag:
+//   emacshell  (default base) pins/bootstrap-<flavor>.sha256 (ABI, kept)
+//   other base            pins/bootstrap-<base>-<flavor>.sha256
+// The download URL follows the same per-base repo tag so an unpinned
+// local build pulls the RIGHT bootstrap even before the pin lands.
 //
 // A pin that still reads PLACEHOLDER (bootstrap not yet built/pinned)
 // fails the build with instructions instead of shipping something
@@ -258,7 +272,11 @@ android {
 // --------------------------------------------------------------------------
 def installBootstrapZip = { String flavorName ->
     def arch = 'aarch64'
-    def pinFile = rootProject.file("pins/bootstrap-${flavorName}.sha256")
+    def appIdBase = rootProject.ext.appIdBase
+    def pinName = (appIdBase == 'emacshell')
+        ? "bootstrap-${flavorName}.sha256"
+        : "bootstrap-${appIdBase}-${flavorName}.sha256"
+    def pinFile = rootProject.file("pins/${pinName}")
     def expectedDir = rootProject.file("bootstrap/${flavorName}")
     def zipFile = new File(expectedDir, "bootstrap-${arch}.zip")
     def override = project.findProperty('bootstrapZipOverride')
@@ -277,25 +295,34 @@ def installBootstrapZip = { String flavorName ->
     }
 
     if (!pinFile.exists()) {
-        throw new GradleException("Missing ${pinFile}. See scripts/build-bootstrap.sh.")
+        throw new GradleException(
+            "Missing ${pinFile}. See scripts/build-bootstrap.sh.\n" +
+            "A bootstrap is built per appIdBase (the binaries hardcode the\n" +
+            "applicationId inside themselves); this build uses appIdBase\n" +
+            "'${appIdBase}'.  Emacshell's own bootstraps are built by CI on the\n" +
+            "emacshell-packages-[-<flavor>]-v1 release tags; a personalized base\n" +
+            "needs its own run of the packages workflow with that base.")
     }
     def pin = pinFile.readLines().find { it.trim() && !it.trim().startsWith('#') }?.trim()
     if (pin == null || pin == 'PLACEHOLDER') {
         throw new GradleException(
-            "pins/bootstrap-${flavorName}.sha256 is still a PLACEHOLDER: the " +
-            "custom-prefix bootstrap for the '${flavorName}' flavor has not " +
-            "been built and pinned yet.\n" +
-            "  1. Run scripts/build-bootstrap.sh (needs Docker) or fetch the " +
-            "bootstrap artifact from the bootstrap CI workflow.\n" +
-            "  2. Place it at bootstrap/${flavorName}/bootstrap-${arch}.zip.\n" +
-            "  3. Write its sha256 into pins/bootstrap-${flavorName}.sha256.\n" +
-            "Refusing to embed an official com.termux-prefixed bootstrap: it " +
-            "would install a prefix that no emacshell binary can use.")
+            "${pinFile} is still a PLACEHOLDER: the custom-prefix bootstrap\n" +
+            "for appIdBase '${appIdBase}', flavor '${flavorName}', has not been\n" +
+            "built and pinned yet.\n" +
+            "  1. Run scripts/build-bootstrap.sh <flavor> --app-id\n" +
+            "     tech.khalidrafi.${appIdBase}.${flavorName} (needs Docker), or\n" +
+            "     dispatch the packages CI workflow for this appIdBase.\n" +
+            "  2. Place the zip at bootstrap/${flavorName}/bootstrap-${arch}.zip.\n" +
+            "  3. Write its sha256 into pins/${pinName}.\n" +
+            "Refusing to embed another prefix's bootstrap: its binaries would be\n" +
+            "dead on this applicationId (the 2026-11-30 khalidmacs launch bug).")
     }
     if (!zipFile.exists()) {
-        def repoTag = (flavorName == 'termux')
-            ? 'emacshell-packages-v1'
-            : "emacshell-packages-${flavorName}-v1"
+        def repoTag = (appIdBase == 'emacshell')
+            ? ((flavorName == 'termux') ? 'emacshell-packages-v1'
+                                        : "emacshell-packages-${flavorName}-v1")
+            : ((flavorName == 'termux') ? "emacshell-packages-${appIdBase}-v1"
+                                        : "emacshell-packages-${appIdBase}-${flavorName}-v1")
         def url = "https://github.com/khaalidrafi/emacshell/releases/download/${repoTag}/bootstrap-${arch}.zip"
         expectedDir.mkdirs()
         def tmpZip = new File(expectedDir, "bootstrap-${arch}.zip.tmp")
@@ -336,8 +363,8 @@ def installBootstrapZip = { String flavorName ->
         into project.file('src/main/cpp')
         rename { "bootstrap-${arch}.zip" }
     }
-    println("Installed pinned bootstrap for flavor '${flavorName}' " +
-            "(sha256 ${actual.substring(0, 12)}...)")
+    println("Installed pinned bootstrap for appIdBase '${appIdBase}', flavor " +
+            "'${flavorName}' (sha256 ${actual.substring(0, 12)}...)")
 }
 
 // --------------------------------------------------------------------------

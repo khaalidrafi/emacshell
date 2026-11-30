@@ -46,6 +46,50 @@ public class TermuxInstallerPkgUnitTest {
                 TermuxInstaller.getEmacshellRepoTag(null));
     }
 
+    /**
+     * The repo tag follows the appIdBase (the .debs hardcode the
+     * prefix): a personalized app must never be pointed at the
+     * emacshell-base repository -- the khalidmacs v0.1.x launch bug
+     * (2026-11-30) was exactly this class of mismatch, but for the
+     * bootstrap zip.
+     */
+    @Test
+    public void getEmacshellRepoTagFollowsTheAppIdBase() {
+        assertEquals("emacshell-packages-khalidmacs-v1",
+                TermuxInstaller.getEmacshellRepoTag("tech.khalidrafi.khalidmacs.termux"));
+        assertEquals("emacshell-packages-khalidmacs-distro-v1",
+                TermuxInstaller.getEmacshellRepoTag("tech.khalidrafi.khalidmacs.distro"));
+        // Unknown shapes fall back to the emacshell defaults, never to
+        // a wrong-base tag.
+        assertEquals("emacshell-packages-v1",
+                TermuxInstaller.getEmacshellRepoTag("com.termux"));
+        assertEquals("emacshell-packages-v1",
+                TermuxInstaller.getEmacshellRepoTag(""));
+    }
+
+    /**
+     * A sources.list line pointing at ANOTHER base's emacshell-packages
+     * repo (a khalidmacs install carrying the old emacshell-base line)
+     * is stale and must be disabled, like upstream com.termux lines.
+     */
+    @Test
+    public void fixAptSourcesListDisablesOtherBasesEmacshellRepo() throws Exception {
+        File prefix = tmp.newFolder("prefix-other-base");
+        File sources = new File(prefix, "etc/apt/sources.list");
+        writeUtf8(sources,
+                "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1 ./\n");
+
+        boolean replaced = TermuxInstaller.fixAptSourcesListInPrefix(
+                prefix, "emacshell-packages-khalidmacs-v1");
+        assertTrue(replaced);
+
+        String content = readUtf8(sources);
+        assertTrue(content.contains(
+                "# deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1 ./"));
+        assertTrue(content.contains(
+                "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-khalidmacs-v1 ./"));
+    }
+
     @Test
     public void fixAptSourcesListCreatesMissingSourcesList() throws Exception {
         File prefix = tmp.newFolder("prefix-missing");
