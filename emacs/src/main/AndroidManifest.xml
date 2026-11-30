@@ -20,8 +20,8 @@
          the EmacsDocumentsProvider bullet below), so this library
          manifest no longer declares an authority itself.
        - EmacsDocumentsProvider is NOT declared (Owner report,
-         2026-11-30: "the storage appears twice ... Emacshell and
-         Khalidmacs storage are duplicated").  Upstream GNU ships it so
+         2026-11-30: the Emacs and Termux storage roots appeared
+         duplicated in the system Files app).  Upstream GNU ships it so
          other apps can reach Emacs's home through SAF; emacshell already
          exposes THE SAME directory (HOME = the files dir) through the
          vendored TermuxDocumentsProvider, so every install showed TWO

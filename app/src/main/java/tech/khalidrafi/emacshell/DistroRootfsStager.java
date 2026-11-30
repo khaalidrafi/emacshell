@@ -36,8 +36,8 @@ final class DistroRootfsStager {
      * ".gz" when packaging and strip the suffix -- the asset would
      * land as a PLAIN tar under a different name and this open()
      * would throw FileNotFoundException (the bug that shipped since
-     * the first distro build; found in the 2026-11-30 khalidmacs
-     * launch logs).  ".tgz" is not matched by that rule, so the
+     * the first distro build; found in the 2026-11-30 downstream
+     * personalized-build launch logs).  ".tgz" is not matched by that rule, so the
      * gzip bytes pass through verbatim. */
     private static final String ROOTFS_ASSET = "emacshell/alpine-rootfs.tgz";
 

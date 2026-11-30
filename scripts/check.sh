@@ -126,8 +126,8 @@ if manifest_body app/src/main/AndroidManifest.xml | grep -q '\${TERMUX_PACKAGE_N
 else
     bad "app manifest uses \${TERMUX_PACKAGE_NAME}, no hard-coded com.termux"
 fi
-# Law: ONE storage root per app (Owner report 2026-11-30: "the storage
-# appears twice.  Emacshell and Khalidmacs storage are duplicated").
+# Law: ONE storage root per app (Owner report 2026-11-30: a
+# device showed each app's storage twice in the Files app).
 # Exactly one DOCUMENTS_PROVIDER across the whole merged manifest set --
 # the vendored TermuxDocumentsProvider (HOME = the files dir).  GNU's
 # EmacsDocumentsProvider exposes the SAME directory and must NOT be
@@ -239,7 +239,8 @@ else
 fi
 
 # --- 7c. bootstrap prefix-integrity gate -------------------------------------------
-# The gate that would have caught the khalidmacs launch bug (2026-11-30):
+# The gate that would have caught the personalized-build launch bug
+# (2026-11-30):
 # a sha256 pin proves the zip is the expected one, never that it was
 # BUILT for this applicationId.  Compile-check the gate and assert the
 # CI lanes actually run it before assembling/publishing.
@@ -270,11 +271,36 @@ if ! cmp -s app/src/termux/assets/emacshell/init.el app/src/distro/assets/emacsh
 else
     bad "flavor init.el files differ (they are identical)"
 fi
-if grep -q 'Khalidmacs (Termux)' app/src/termux/res/values/strings.xml \
-   && grep -q 'Khalidmacs (Distro)' app/src/distro/res/values/strings.xml; then
-    ok "flavor labels present and distinct (Khalidmacs branding)"
+# Labels come from Gradle, not XML: each flavor injects
+# application_name via resValue ("-Papp.labelBase=<Name>", default
+# 'Emacshell'), so a personalized downstream builder rebrands purely
+# with a property and NOTHING personal is baked into this repo (Owner
+# order 2026-11-30).
+if grep -q "resValue 'string', 'application_name', \"\${labelBase} (Termux)\"" app/build.gradle \
+   && grep -q "resValue 'string', 'application_name', \"\${labelBase} (Distro)\"" app/build.gradle \
+   && grep -q "def labelBase = project.findProperty('app.labelBase') ?: 'Emacshell'" app/build.gradle; then
+    ok "flavor labels are property-driven (-Papp.labelBase, default Emacshell)"
 else
-    bad "flavor labels present and distinct (Khalidmacs branding)"
+    bad "flavor labels are property-driven (-Papp.labelBase, default Emacshell)"
+fi
+if [ ! -e app/src/termux/res/values/strings.xml ] \
+   && [ ! -e app/src/distro/res/values/strings.xml ] \
+   && ! grep -q 'name="application_name"' app/src/main/res/values/strings.xml; then
+    ok "no XML application_name (flavor resValue is the single provider)"
+else
+    bad "an XML application_name exists; it would collide with the flavor resValue"
+fi
+# Owner law (2026-11-30): NOTHING about a personalized build belongs in
+# this repo -- no branding, no lanes, no pkgs, no docs.  Its name must
+# appear NOWHERE.  (The needle is assembled from halves so this gate
+# does not match its own text; agent-team/ dated board rows are the
+# immutable history log and are exempt, like commit messages.)
+needle="kha""lidmacs"
+if git grep -IiEq "${needle}" -- . ':(exclude)agent-team/' 2>/dev/null; then
+    bad "no personalized-build name anywhere (owner law 2026-11-30)"
+    git grep -IiEn "${needle}" -- . ':(exclude)agent-team/' | head -5
+else
+    ok "no personalized-build name anywhere (owner law 2026-11-30)"
 fi
 if ! grep -rIq 'elwidget\|eservo' app/src emacs/src feature-autofill 2>/dev/null \
    && ! grep -q 'elwidget\|eservo' settings.gradle app/build.gradle 2>/dev/null; then

@@ -34,8 +34,8 @@ Scope law (Owner orders 2026-11-18 and 2026-11-29): the APK carries
 only what the APK itself requires — Emacs + the Termux/Distro bundle
 plus the app's own glue.  Personal packages (eservo, elwidget and the
 rest) were UNBUNDLED on 2026-11-29; personal configuration (loophabits,
-notmuch+IMAP mail) lives in `khaalidrafi/khalidmacs-android` (renamed
-from emacs-android), NOT here.
+notmuch+IMAP mail) lives in the Owner's own personal config repo,
+NOT here.
 
 ## Mental model — one application, two provenances
 

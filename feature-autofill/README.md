@@ -23,7 +23,7 @@ DATA MODEL).  This is the wheel we build upon and never reinvent:
   (not bundled here): it enables Emacs' built-in `auth-source-pass`
   (GNU Emacs Manual "auth-source", chapter `The Unix password store`)
   on the same store and ships the `pass-android` CLI plus the apt-pkg
-  recipe.  Personal builds (khalidmacs) bundle that pkg; plain
+  recipe.  Personalized downstream builds bundle that pkg; plain
   Emacshell builds do not ship any Elisp for this feature.
 * The service matches the current app/web domain against each
   entry's `url:` lines (and a leading host in the entry name),

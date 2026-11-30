@@ -159,16 +159,15 @@ they appear on installs whose first-boot `init.el` predates them —
 unlike `init.el` itself, which is user-owned after first boot and is
 never rewritten.
 
-User-visible branding is **Khalidmacs** (Owner order 2026-11-29:
-"Khalid's Macros", as Emacs = Editor Macros) — launcher, Recents,
-notifications, documents provider and preferences screens all say
-Khalidmacs.  The repo/product name stays *emacshell* and the
-applicationIds stay `tech.khalidrafi.emacshell.*` (ABI/infra —
-changing them would break every existing install and the apt
-repository).  The Owner's personalized build (personal pkgs and
-config) lives in the
-[khalidmacs-android](https://github.com/khaalidrafi/emacs-android)
-repo.
+User-visible branding is **Emacshell** — launcher, Recents, notifications,
+documents provider and preferences screens all say Emacshell.  The
+repo/product name stays *emacshell* and the applicationIds stay
+`tech.khalidrafi.emacshell.*` (ABI/infra — changing them would break
+every existing install and the apt repository).  Nothing about any
+personalized build lives here (Owner order 2026-11-30): a downstream
+builder takes this tree at a pin, rebrands purely with Gradle
+properties (`-Papp.labelBase`, `-Papp.apkBase`, `-Papp.appIdBase`) and
+builds its own APK and apt repository in ITS OWN repo.
 
 ## pkg / apt — the custom-prefix repository
 
@@ -218,7 +217,7 @@ and [elwidget](https://github.com/khaalidrafi/elwidget) (home-screen
 widgets) -- are no longer shipped inside the APK; their app-side host
 code (the elwidget AppWidget receivers/renderer) was removed with
 them.  Install them from their repos / MELPA like any other Emacs
-package, or via the personalized `khalidmacs-android` build.
+package, or via a personalized downstream build of this tree.
 
 Site-lisp discovery is DYNAMIC now: every directory under the merged
 `assets/emacshell/` tree becomes a site-lisp package (installed to
@@ -282,9 +281,8 @@ first-boot `init.el` (Owner orders 2026-11-18 and 2026-11-29).
 Habit tracking ([loophabits](https://github.com/khaalidrafi/loophabits),
 feeding the `org-habits` widget above), mail (**notmuch over IMAP**,
 not Gnus — synced with mbsync) and the rest of the phone setup live in
-the personal Android config repo,
-[khalidmacs-android](https://github.com/khaalidrafi/emacs-android)
-(renamed from emacs-android), which installs them as ordinary `:vc`
+the Owner's personal Android config repo (its own repository, not
+this one), which installs them as ordinary `:vc`
 packages on top of this APK.
 
 ## Building from source

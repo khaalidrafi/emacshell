@@ -51,7 +51,8 @@ repos as well."
   Elisp-side feature or a documented file contract over any Java/native
   patch.  External applications reach Emacs only through the serve
   wire (127.0.0.1:8642, OpenAI-compatible) or documented file
-  contracts (`~/.password-store-android/`, the usage-bridge port/secret
+  contracts (`~/.password-store/` (the pass(1) store, also written by
+  the autofill feature), the usage-bridge port/secret
   files) — never ad-hoc IPC.
 
 ## Gates

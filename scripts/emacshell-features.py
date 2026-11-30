@@ -12,7 +12,7 @@ Flags are passed as the gradle property `emacs.features` (comma-
 separated).  Unknown flags fail the build loudly.  Default: NO flags
 -- the base app is Emacs + the Termux/Distro bundle and nothing else
 (Owner order: no personal pkgs bundled; personalized builds live in
-khalidmacs-android).
+their OWN downstream repos, not here).
 
 Each feature module MUST provide:
     feature-<name>/build.gradle            com.android.library

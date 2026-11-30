@@ -78,7 +78,7 @@ if [ "${RC}" -ne 0 ]; then
 fi
 
 # --- release-APK install gate -----------------------------------------------------
-# WHY (Owner report, 2026-11-30): the khalidmacs v0.1.0 release APKs
+# WHY (Owner report, 2026-11-30): the personalized v0.1.0 release APKs
 # were unsigned artifacts, and Android refused them with "App not
 # installed as package appears to be invalid".  No test covered the
 # RELEASE artifact -- the suite above only installs the debug APK the

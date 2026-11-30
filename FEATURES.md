@@ -15,8 +15,7 @@ for one specific package.
 
 The base app is Emacs + the Termux/Distro bundle and **nothing else**
 — no personal pkgs are bundled anymore (eservo/elwidget moved out;
-the Owner's personalized build lives in the `khalidmacs-android`
-repo).
+the Owner's personalized build lives in its OWN repo, not here).
 
 ## The registry
 
@@ -98,7 +97,7 @@ feature patches should work like this."
   order 2026-11-30, unbundling): it lives in its OWN repo
   (khaalidrafi/password-store-android) — the Elisp + `pass-android`
   CLI + apt pkg around the pass(1) store the autofill service reads.
-  Personalized builders (khalidmacs-android) bundle it; plain
+  Personalized downstream builders bundle it; plain
   Emacshell builds stay free of it.
 * `EmacshellUsageServer` (org-activity loopback bridge) is currently
   app-main glue; it is a candidate for migration to the flag model
@@ -106,6 +105,7 @@ feature patches should work like this."
 
 ## Personalized builds
 
-`khalidmacs-android` (the Owner's personal build repo) builds on this
-mechanism: it can flip flags on and add its own asset/site-lisp
-packages without forking Emacshell's app code.
+The Owner's personalized build repo (its own repo, nothing of it
+lives here) builds on this mechanism: it can flip flags on and add
+its own asset/site-lisp packages without forking Emacshell's app
+code.

@@ -8,7 +8,7 @@
      enables it via Settings > System > Autofill service (or
      Settings > Passwords & autofill), which lists the service by
      its label ("Emacshell Autofill" here; a downstream branded
-     build may rebrand it, e.g. "Khalidmacs Autofill"). -->
+     build may rebrand it). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>

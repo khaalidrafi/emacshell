@@ -13,7 +13,11 @@
 
 <resources>
 
-    <string name="application_name">&TERMUX_APP_NAME;</string>
+    <!-- application_name is NOT defined here: each product flavor
+         injects it via resValue in app/build.gradle ("<LabelBase>
+         (Termux)"/"(Distro)", -Papp.labelBase) so a personalized
+         downstream builder rebrands purely with a Gradle property
+         (Owner order 2026-11-30). -->
     <string name="shared_user_label">&TERMUX_APP_NAME; user</string>
 
 

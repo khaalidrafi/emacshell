@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """check-bootstrap-prefix.py -- a bootstrap zip must match its applicationId.
 
-WHY (Owner report 2026-11-30): "Khalidmacs crashes at launch ... The crash
-happens after some moments of launching when it installs bootstrap
-packages."  Root cause: every file inside the custom-prefix bootstrap
-carries the application's data-directory prefix BAKED IN:
+WHY (Owner report 2026-11-30: a personalized downstream build
+crashed at launch, moments after startup, while installing the
+bootstrap packages).  Root cause: every file inside the custom-prefix
+bootstrap carries the application's data-directory prefix BAKED IN:
 
   * every ELF's DT_RUNPATH is  /data/data/<appId>/files/usr/lib
   * SYMLINKS.txt absolute targets live under /data/data/<appId>/
   * baked-in script/config paths name the same prefix
 
-The khalidmacs releases (applicationId tech.khalidrafi.khalidmacs.*)
-reused the EMACSHELL-prefixed pinned zip -- the same sha256 pin, so no
+The personalized releases (applicationId tech.khalidrafi.<base>.*)
+had reused the EMACSHELL-prefixed pinned zip -- the same sha256 pin, so no
 pin check complained -- and every prefix binary was dead on device
 ("CANNOT LINK EXECUTABLE ... library not found").  A sha256 pin only
 proves the zip is the EXPECTED one; it proves nothing about WHICH
@@ -24,11 +24,11 @@ Examples:
   check-bootstrap-prefix.py bootstrap/termux/bootstrap-aarch64.zip \\
       tech.khalidrafi.emacshell.termux
   check-bootstrap-prefix.py bootstrap/termux/bootstrap-aarch64.zip \\
-      tech.khalidrafi.khalidmacs.termux   # must FAIL on an emacshell zip
+      tech.khalidrafi.<other-base>.termux   # must FAIL on an emacshell zip
 
 Wired into CI before any APK is assembled (build.yml, packages.yml, and
-the khalidmacs-android builder), so a prefix mismatch can never reach a
-release again.
+any personalized downstream builder), so a prefix mismatch can never
+reach a release again.
 """
 import struct
 import sys
@@ -181,7 +181,7 @@ def main():
 
     if violations:
         print("FAIL: bootstrap %s does not match applicationId %s" % (zip_path, app_id))
-        print("      (the binaries would be dead on device; the 2026-11-30 khalidmacs launch bug)")
+        print("      (the binaries would be dead on device; the 2026-11-30 personalized-build launch bug)")
         for name, what, found in violations[:25]:
             print("  %s: %s: %s" % (name, what, found))
         if len(violations) > 25:

@@ -308,7 +308,8 @@ public final class TermuxInstaller {
      * pointed at the emacshell-base repository: its packages would
      * unpack onto the emacshell app's data directory and die with
      * Permission denied (the com.termux story of packages.yml, and the
-     * 2026-11-30 khalidmacs launch crash for the bootstrap).
+     * 2026-11-30 downstream personalized-build launch crash for the
+     * bootstrap).
      *
      * Tag scheme (published by the base's OWN repo -- the emacshell
      * base by THIS repo's packages.yml, a personalized base by its own
@@ -401,9 +402,9 @@ public final class TermuxInstaller {
                                 && !trimmed.contains("# emacshell-keep")) {
                             // Stale: upstream com.termux-prefixed lines AND any
                             // emacshell-packages line for a DIFFERENT appIdBase
-                            // (e.g. a khalidmacs install still pointing at the
-                            // emacshell-base repo from before the per-base tags,
-                            // 2026-11-30).  Only the exact current repo line may
+                            // (e.g. a personalized install still pointing at
+                            // the emacshell-base repo from before the per-base
+                            // tags, 2026-11-30).  Only the exact current repo line may
                             // stay active; everything else would unpack onto
                             // another app's data directory.
                             out.append("# emacshell: disabled incompatible repository line (not this app's own repo)\n");

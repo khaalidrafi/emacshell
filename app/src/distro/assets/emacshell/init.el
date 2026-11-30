@@ -176,9 +176,9 @@ needs `emacshell-distro-install' first."
 ;; assets/emacshell/ to ~/.emacs.d/site-lisp/<name>/).  As of the
 ;; 2026-11-29 restructure the base APK bundles only the app's own
 ;; `emacshell' command package: personal packages are NOT
-;; are NOT bundled anymore.  Install them from their repos / MELPA
-;; like any other Emacs package (or use the personalized
-;; khalidmacs-android build) and wire them here, in YOUR init.el.
+;; bundled anymore.  Install them from their repos / MELPA
+;; like any other Emacs package (or use a personalized downstream
+;; build) and wire them here, in YOUR init.el.
 
 ;;; init.el ends here
 

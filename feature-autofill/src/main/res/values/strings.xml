@@ -2,6 +2,6 @@
 <resources>
     <!-- Pkg-agnostic label: settings show "<App name> Autofill".
          Downstream personalized builders may rebrand via their
-         overlay (khalidmacs rebrands it "Khalidmacs Autofill"). -->
+         overlay (e.g. rebranding it to their own name). -->
     <string name="autofill_service_label">Emacshell Autofill</string>
 </resources>

@@ -70,7 +70,8 @@ A feature is a self-contained library module =feature-<name>/=
 =app/build.gradle=): Java + manifest components + resources + optional
 site-lisp assets.  Default: NO flags -- the base app is Emacs + the
 Termux/Distro bundle only; personal pkgs (eservo, elwidget) were
-unbundled 2026-11-29 and live in their own repos / khalidmacs-android.
+unbundled 2026-11-29 and live in their own repos (or a personalized
+downstream build).
 
 =app= has =namespace com.termux= but a different =applicationId= (AGP
 allows this) because the vendored sources import =com.termux.R=.  The

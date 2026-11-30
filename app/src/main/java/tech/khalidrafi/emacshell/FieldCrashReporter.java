@@ -15,12 +15,12 @@ import java.io.StringWriter;
  * FieldCrashReporter -- crash reports the Owner can read without the
  * app running.
  *
- * WHY (Owner report 2026-11-30, "Khalidmacs crashes at launch"): the
- * CI emulator installs and launches every produced APK and stays
- * green, while the app dies on the real device -- and NOTHING could
- * say WHY, because Termux's own crash report lands in the app's
- * PRIVATE files dir (files/crash/crash.log), which nobody can read
- * when the app refuses to start.  Chicken and egg.
+ * WHY (Owner report 2026-11-30, "a personalized build crashes at
+ * launch"): the CI emulator installs and launches every produced APK
+ * and stays green, while the app dies on the real device -- and
+ * NOTHING could say WHY, because Termux's own crash report lands in
+ * the app's PRIVATE files dir (files/crash/crash.log), which nobody
+ * can read when the app refuses to start.  Chicken and egg.
  *
  * This reporter writes the SAME uncaught-exception report to the
  * app-scoped EXTERNAL files dir
@@ -30,12 +30,12 @@ import java.io.StringWriter;
  * which any file manager (MIUI's own included) can open and share,
  * with no permission and no running app -- AND a second copy to the
  * app's INTERNAL files/crash/ (HOME/crash, the app's single storage
- * root -- TermuxDocumentsProvider).  Owner report 2026-11-30: "I
- * couldn't access the data folder of Khalidmacs" -- on Android 11+
- * /sdcard/Android/data is unreadable for most file managers, but the
- * app's documents-provider root stays browsable in the system Files
- * app even while the app is crash-looping, so the internal copy is
- * the one that always reaches the Owner.
+ * root -- TermuxDocumentsProvider).  Owner report 2026-11-30: the
+ * app's data folder was unreachable while the app was down -- on
+ * Android 11+ /sdcard/Android/data is unreadable for most file
+ * managers, but the app's documents-provider root (HOME) always
+ * stays browsable, so the internal copy is the one that always
+ * reaches the Owner.
  *
  * It is installed in
  * EmacshellApplication.onCreate AFTER Termux's CrashHandler and wraps

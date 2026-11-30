@@ -249,7 +249,7 @@ jobs:
             "-PgnuApkApi=${GNU_API}" ${FEAT_ARGS} "assemble${cap}Release"
 
           # Prefix-integrity gate (Owner report 2026-11-30: the
-          # khalidmacs releases shipped a bootstrap whose every binary
+          # personalized releases shipped a bootstrap whose every binary
           # carried ANOTHER applicationId's /data/data prefix and were
           # dead on device; the sha256 pin cannot see that -- it only
           # proves the zip is the expected one, not that the expected

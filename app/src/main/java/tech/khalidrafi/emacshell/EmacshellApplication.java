@@ -236,8 +236,8 @@ public final class EmacshellApplication extends Application
      * site-lisp package, installed to files/.emacs.d/site-lisp/<name>
      * and put on EMACSLOADPATH.  The base app therefore bundles only
      * its own glue (emacshell: M-x termux, apt repair); feature
-     * modules (see FEATURES.md) and personalized builds
-     * (khalidmacs-android) contribute additional packages purely by
+     * modules (see FEATURES.md) and personalized downstream builders
+     * contribute additional packages purely by
      * shipping asset directories -- no Java change needed, exactly
      * like load-path entries.  Plain FILES at that level (currently
      * early-init.el) are not site-lisp packages and are skipped.
