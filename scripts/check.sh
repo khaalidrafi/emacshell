@@ -109,7 +109,14 @@ fi
 manifest_body() {
     "${PYTHON3}" - "$1" <<'EOF'
 import re, sys
-print(re.sub(r"<!--.*?-->", "", open(sys.argv[1], encoding="utf-8").read(), flags=re.S))
+# BrokenPipeError: grep -q exits at its first match; under
+# `set -o pipefail` a pipe-killed python would fail the whole gate
+# (a race -- CI's grep sometimes drains the buffer first and the
+# same gate goes green).  Swallow it: the reader got what it needed.
+try:
+    print(re.sub(r"<!--.*?-->", "", open(sys.argv[1], encoding="utf-8").read(), flags=re.S))
+except BrokenPipeError:
+    pass
 EOF
 }
 
