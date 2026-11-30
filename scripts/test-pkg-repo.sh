@@ -55,12 +55,17 @@ def extract_pkg_script(prefix_dir: str, package_name: str, repo_tag: str, repo_u
     java_path = os.path.join(ROOT, "app/src/main/java/com/termux/app/TermuxInstaller.java")
     src = open(java_path, encoding="utf-8").read()
     m = re.search(
-        r"static String buildEmacshellPkgScript\([^\)]*\)\s*\{\s*String p = prefixDirPath;\s*return\s+(.*?);\s*\}",
+        r"static String buildEmacshellPkgScript\(String prefixDirPath,.*?\)\s*\{(.*?)\n    \}",
         src,
         re.S,
     )
     assert m, "Could not locate buildEmacshellPkgScript in TermuxInstaller.java"
-    expr = m.group(1)
+    # The method computes a local (listPrefix, 981a9b8) between the
+    # `String p = prefixDirPath;` line and the return; the return
+    # expression is the LAST statement of the body.
+    m2 = re.search(r"\breturn\s+(.*?);\s*$", m.group(1), re.S)
+    assert m2, "Could not locate the return expression in buildEmacshellPkgScript"
+    expr = m2.group(1)
 
     tokens = []
     i = 0
@@ -71,6 +76,10 @@ def extract_pkg_script(prefix_dir: str, package_name: str, repo_tag: str, repo_u
         "repoTag": repo_tag,
         "repoUrl": repo_url,
         "cacheDir": cache_dir,
+        # Local since 981a9b8: apt names its list files after the repo
+        # URL (scheme stripped -- BOTH schemes, see the Java comment --
+        # / -> _); mirror the derivation.
+        "listPrefix": repo_url.replace("https://", "").replace("http://", "").replace("/", "_") + "_._",
     }
     while i < n:
         ch = expr[i]

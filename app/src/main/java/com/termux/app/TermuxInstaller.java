@@ -534,11 +534,15 @@ public final class TermuxInstaller {
     static String buildEmacshellPkgScript(String prefixDirPath, String packageName,
             String repoTag, String repoUrl, String cacheDir) {
         String p = prefixDirPath;
-        // apt names its list files after the repo URL (scheme
+        // apt names its list files after the repo URL (the scheme
         // stripped, / -> _); derive it from THIS app's repo URL so a
         // personalized base's lists are keyed by its own repo, not
-        // emacshell's.
-        String listPrefix = repoUrl.replace("https://", "").replace("/", "_") + "_._";
+        // emacshell's.  BOTH schemes: apt drops either, and the
+        // local-repo-index check would silently false-negative on an
+        // http:// URL (e.g. a test server) and re-update every run.
+        String listPrefix = repoUrl
+                .replace("https://", "").replace("http://", "")
+                .replace("/", "_") + "_._";
         return "#!" + p + "/bin/bash\n"
             + "# emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)\n"
             + "set -eu\n\n"
