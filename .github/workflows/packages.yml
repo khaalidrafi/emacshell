@@ -10,29 +10,37 @@
 # custom-prefix package set; this workflow turns the SAME build into
 # a servable repository so `pkg upgrade' and `pkg install' work.
 #
-# Layout produced (rolling release tag; the repository is named
-# emacshell-packages -- termux flavor: emacshell-packages-v1, distro
-# flavor: emacshell-packages-distro-v1):
+# THE REPO IS BUILT PER appIdBase (Owner report 2026-11-30: "Khalidmacs
+# crashes at launch ... when it installs bootstrap packages").  A
+# personalized app (-Papp.appIdBase=khalidmacs) needs its OWN
+# repository: every .deb hardcodes /data/data/<applicationId>/files/usr,
+# exactly like the bootstrap zip (whose reuse across bases was the
+# khalidmacs launch bug).  The app_id_bases dispatch input selects
+# which bases to build for (default: emacshell only -- a khalidmacs
+# run doubles the 1-2 h lane, so it is dispatched deliberately when a
+# khalidmacs release needs one).
+#
+# Layout produced (rolling release tag; the tag follows the base,
+# matching TermuxInstaller.getEmacshellRepoTag exactly):
+#   emacshell, termux -> emacshell-packages-v1            (ABI)
+#   emacshell, distro -> emacshell-packages-distro-v1     (ABI)
+#   <base>,   termux -> emacshell-packages-<base>-v1
+#   <base>,   distro -> emacshell-packages-<base>-distro-v1
+# Tag contents:
 #   Packages, Packages.gz, Release   the flat-repo index
 #   *.deb                            every package built (bootstrap
 #                                    set + subpackages)
 #   bootstrap-aarch64.zip[.sha256]   convenience copy, same build
-#   emacshell-<flavor>-*.apk[.sha256]
-#                                    the current APKs, attached
-#                                    from the latest v* release so
-#                                    ONE release ships the repo
-#                                    together with the app
 #
 # The sources.list on devices points at
-#   deb [trusted=yes] \
-#     https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1 ./
-#     (distro flavor: emacshell-packages-distro-v1)
-# (written by TermuxInstaller.fixAptSourcesList on fresh installs and
-# by M-x termux-fix-repo / site-start on existing ones).  apt follows
-# the release-asset redirects; bare relative Filename entries in the
+#   deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/<tag> ./
+# (written into the bootstrap at build time and by
+# TermuxInstaller.fixAptSourcesList on device; M-x termux-fix-repo /
+# site-start repair existing installs).  apt follows the
+# release-asset redirects; bare relative Filename entries in the
 # Packages index are resolved against the base URL by apt.
 #
-# Manual-dispatch only (1-2 h per flavor, same as bootstrap.yml);
+# Manual-dispatch only (1-2 h per flavor x base, same as bootstrap.yml);
 # re-runs clobber the rolling tag's assets.  Assets for packages that
 # disappeared from the build linger on the tag -- harmless (the index
 # defines what apt sees) and noted in the release body.
@@ -46,6 +54,10 @@ on:
         description: 'Space-separated flavors to publish (termux distro)'
         required: false
         default: 'termux distro'
+      app_id_bases:
+        description: 'Space-separated appIdBases to publish (emacshell khalidmacs); a non-emacshell base doubles the lane'
+        required: false
+        default: 'emacshell'
       extra_packages:
         description: 'Extra termux-packages to build into the repo (space-separated, e.g. "make perl"); big ones like clang add hours'
         required: false
@@ -56,24 +68,40 @@ permissions:
 
 jobs:
   repo:
-    name: apt repo (${{ matrix.flavor }})
+    name: apt repo (${{ matrix.flavor }}, ${{ matrix.app_id_base }})
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        flavor: [termux, distro]
+        # flavor x appIdBase; every step below runs only for the
+        # combos selected by the dispatch inputs.
+        include:
+          - { flavor: termux, app_id_base: emacshell }
+          - { flavor: distro, app_id_base: emacshell }
+          - { flavor: termux, app_id_base: khalidmacs }
+          - { flavor: distro, app_id_base: khalidmacs }
+    env:
+      FLAVOR: ${{ matrix.flavor }}
+      APP_ID_BASE: ${{ matrix.app_id_base }}
+      APP_ID: tech.khalidrafi.${{ matrix.app_id_base }}.${{ matrix.flavor }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Repo consistency checks
         run: scripts/check.sh
 
+      # The applicationId is derived from the matrix inputs directly:
+      # gradle.properties does NOT carry applicationId<Flavor>= keys
+      # any more (they moved into the root build.gradle derivation from
+      # -Papp.appIdBase when personalized builds landed); parsing them
+      # out of gradle.properties silently produced an EMPTY app id.
+      # APP_ID (the matrix-derived full id) is the single source of
+      # truth for every step below.
       - name: Build the custom-prefix package set in the termux-packages Docker
-        if: contains(github.event.inputs.flavors, matrix.flavor)
+        if: contains(github.event.inputs.flavors, matrix.flavor) && contains(github.event.inputs.app_id_bases, matrix.app_id_base)
         run: |
           set -euo pipefail
-          flavor="${{ matrix.flavor }}"
           # Bootstrap build first: produces the deb closure of the
           # bootstrap package set (with the emacshell patches from
           # scripts/build-bootstrap.sh applied to the pinned tree).
@@ -84,19 +112,29 @@ jobs:
           # those out in-tree, this retry covers everything else).
           # Two failures in a row is a real bug, not a transient, so
           # exactly one retry.
-          scripts/build-bootstrap.sh "$flavor" || {
+          scripts/build-bootstrap.sh "$FLAVOR" --app-id "$APP_ID" || {
             code=$?
             echo "::warning::bootstrap build failed (exit $code); one retry in 10 min"
             sleep 600
-            scripts/build-bootstrap.sh "$flavor"
+            scripts/build-bootstrap.sh "$FLAVOR" --app-id "$APP_ID"
           }
 
-      - name: Build extra packages requested for the repo
-        if: contains(github.event.inputs.flavors, matrix.flavor) && github.event.inputs.extra_packages != ''
+      # Prefix-integrity gate (Owner report 2026-11-30: khalidmacs
+      # shipped an emacshell-prefixed bootstrap; the sha256 pin cannot
+      # see that).  The just-built bootstrap must match THIS base's
+      # applicationId before anything is published.
+      - name: Bootstrap prefix integrity gate
+        if: contains(github.event.inputs.flavors, matrix.flavor) && contains(github.event.inputs.app_id_bases, matrix.app_id_base)
         run: |
           set -euo pipefail
-          flavor="${{ matrix.flavor }}"
-          app_id="$(sed -n "s/^applicationId$(printf '%s' "$flavor" | sed 's/^./\U&/')=//p" gradle.properties | tr -d '[:space:]')"
+          zip="bootstrap/${FLAVOR}/bootstrap-aarch64.zip"
+          [ -f "$zip" ] || { echo "::error::${zip} missing (build step failed?)"; exit 1; }
+          python3 scripts/check-bootstrap-prefix.py "$zip" "$APP_ID"
+
+      - name: Build extra packages requested for the repo
+        if: contains(github.event.inputs.flavors, matrix.flavor) && contains(github.event.inputs.app_id_bases, matrix.app_id_base) && github.event.inputs.extra_packages != ''
+        run: |
+          set -euo pipefail
           src="build/termux-packages"
           [ -d "$src" ] || { echo "no termux-packages checkout (bootstrap step skipped?)"; exit 1; }
           cd "$src"
@@ -104,25 +142,23 @@ jobs:
           # scripts/build-bootstrap.sh; keep the same prefix env.
           for pkg in ${{ github.event.inputs.extra_packages }}; do
             echo "::group::building $pkg"
-            TERMUX_DOCKER_EXEC_EXTRA_ARGS="--env TERMUX_APP__PACKAGE_NAME=${app_id} --env TERMUX_APP_PACKAGE=${app_id}" \
+            TERMUX_DOCKER_EXEC_EXTRA_ARGS="--env TERMUX_APP__PACKAGE_NAME=${APP_ID} --env TERMUX_APP_PACKAGE=${APP_ID}" \
               ./scripts/run-docker.sh ./build-package.sh -I -a aarch64 "$pkg"
             echo "::endgroup::"
           done
 
       - name: Index the repository (flat, relative Filenames)
-        if: contains(github.event.inputs.flavors, matrix.flavor)
+        if: contains(github.event.inputs.flavors, matrix.flavor) && contains(github.event.inputs.app_id_bases, matrix.app_id_base)
         run: |
           set -euo pipefail
-          flavor="${{ matrix.flavor }}"
-          # The repository is named emacshell-packages (owner
-          # request, 2026-11-25; retired the apt-<flavor>-v1 tags):
-          # the termux flavor owns the bare name, other flavors
-          # append theirs.
-          case "$flavor" in
-            termux) tag="emacshell-packages-v1" ;;
-            *)      tag="emacshell-packages-${flavor}-v1" ;;
+          # The tag follows the appIdBase exactly like
+          # TermuxInstaller.getEmacshellRepoTag on device.
+          case "${APP_ID_BASE}:${FLAVOR}" in
+            emacshell:termux) tag="emacshell-packages-v1" ;;
+            emacshell:*)      tag="emacshell-packages-${FLAVOR}-v1" ;;
+            *:termux)         tag="emacshell-packages-${APP_ID_BASE}-v1" ;;
+            *)                tag="emacshell-packages-${APP_ID_BASE}-${FLAVOR}-v1" ;;
           esac
-          base="https://github.com/${{ github.repository }}/releases/download/${tag}"
           sudo apt-get update -qq
           sudo apt-get install -y -qq apt-utils >/dev/null
           cd build/termux-packages/output
@@ -149,13 +185,13 @@ jobs:
           gzip -k -f -9 Packages
           apt-ftparchive -o APT::FTPArchive::Release::Origin="emacshell" \
                          -o APT::FTPArchive::Release::Suite="stable" \
-                         -o APT::FTPArchive::Release::Codename="emacshell-${flavor}" \
+                         -o APT::FTPArchive::Release::Codename="emacshell-${APP_ID_BASE}-${FLAVOR}" \
                          release . > Release
           grep -c '^Filename: ' Packages
           head -12 Packages
 
       - name: Publish to the rolling release tag
-        if: contains(github.event.inputs.flavors, matrix.flavor)
+        if: contains(github.event.inputs.flavors, matrix.flavor) && contains(github.event.inputs.app_id_bases, matrix.app_id_base)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Pin gh to THIS repo: the step runs inside
@@ -165,38 +201,42 @@ jobs:
           # 45332393627's distro lane, "Resource not accessible by
           # integration").
           GH_REPO: ${{ github.repository }}
-          # Same naming as the index step: the termux flavor owns the
-          # bare emacshell-packages tag.
-          TAG: ${{ matrix.flavor == 'termux' && 'emacshell-packages-v1' || format('emacshell-packages-{0}-v1', matrix.flavor) }}
         run: |
           set -euo pipefail
-          flavor="${{ matrix.flavor }}"
-          # gradle.properties lives at the repo root: read it BEFORE
-          # cd'ing into the build output (run 45308285110 died here:
-          # "sed: can't read gradle.properties").
-          app_id="$(sed -n "s/^applicationId$(printf '%s' "$flavor" | sed 's/^./\U&/')=//p" gradle.properties | tr -d '[:space:]')"
-          cd build/termux-packages/output
-          notes="$(printf 'emacshell-packages: the custom-prefix apt repository (and the app itself) for the emacshell %s flavor.\n\nBuilt from the termux-packages release pinned in pins/termux-packages.txt with TERMUX_APP__PACKAGE_NAME=%s.\n\nUse on a device (sources.list):\n  deb [trusted=yes] https://github.com/%s/releases/download/%s ./\n\npkg/apt see exactly this repo (sources.list is written at bootstrap time by TermuxInstaller and repaired by M-x termux-fix-repo on older installs). The current APKs are attached alongside the packages, so this one release is everything the flavor needs. Packages beyond the bootstrap set%s are not served yet; re-run this workflow with the extra_packages input to grow it.' \
-            "$flavor" "$app_id" '${{ github.repository }}' "$TAG" \
+          # Same tag derivation as the index step (see above): the
+          # tag follows the appIdBase.
+          case "${APP_ID_BASE}:${FLAVOR}" in
+            emacshell:termux) TAG="emacshell-packages-v1" ;;
+            emacshell:*)      TAG="emacshell-packages-${FLAVOR}-v1" ;;
+            *:termux)         TAG="emacshell-packages-${APP_ID_BASE}-v1" ;;
+            *)                TAG="emacshell-packages-${APP_ID_BASE}-${FLAVOR}-v1" ;;
+          esac
+          notes="$(printf 'emacshell-packages: the custom-prefix apt repository for the %s flavor of the %s app (applicationId %s).\n\nBuilt from the termux-packages release pinned in pins/termux-packages.txt with TERMUX_APP__PACKAGE_NAME=%s.\n\nUse on a device (sources.list):\n  deb [trusted=yes] https://github.com/%s/releases/download/%s ./\n\npkg/apt see exactly this repo (sources.list is written at bootstrap time by TermuxInstaller and repaired by M-x termux-fix-repo on older installs). Packages beyond the bootstrap set%s are not served yet; re-run this workflow with the extra_packages input to grow it.' \
+            "$FLAVOR" "$APP_ID_BASE" "$APP_ID" "$APP_ID" \
+            '${{ github.repository }}' "$TAG" \
             "${{ github.event.inputs.extra_packages != '' && ' (plus the requested extras)' || '' }}")"
           gh release view "$TAG" --json name >/dev/null 2>&1 \
             || gh release create "$TAG" --title "$TAG" --notes "$notes"
           # Index files LAST: the repo only becomes usable when its
           # Packages index is visible, after every deb has landed.
+          cd build/termux-packages/output
           ls -1 *.deb | xargs -n 25 gh release upload "$TAG" --clobber
           gh release upload "$TAG" Packages Packages.gz Release --clobber
           # Convenience: the bootstrap zip of the same build.
-          if [ -f "../../../bootstrap/${flavor}/bootstrap-aarch64.zip" ]; then
-            cd "../../../bootstrap/${flavor}"
+          if [ -f "../../../bootstrap/${FLAVOR}/bootstrap-aarch64.zip" ]; then
+            cd "../../../bootstrap/${FLAVOR}"
             sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256
             gh release upload "$TAG" bootstrap-aarch64.zip bootstrap-aarch64.zip.sha256 --clobber || true
           fi
 
-      # The repo release ships the app too (owner request,
-      # 2026-11-25): pull this flavor's APKs from the latest
-      # versioned release and upload them next to the packages.
+      # The repo release ships the app too (owner request, 2026-11-25):
+      # pull this flavor's APKs from the latest versioned release and
+      # upload them next to the packages -- but only for the emacshell
+      # base (a personalized base's APKs live in its OWN repo's
+      # releases, e.g. khalidmacs-android; attaching them here would
+      # ship the wrong app next to the right packages).
       - name: "Attach the current APKs (one release: repo + app)"
-        if: contains(github.event.inputs.flavors, matrix.flavor)
+        if: contains(github.event.inputs.flavors, matrix.flavor) && matrix.app_id_base == 'emacshell' && contains(github.event.inputs.app_id_bases, matrix.app_id_base)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

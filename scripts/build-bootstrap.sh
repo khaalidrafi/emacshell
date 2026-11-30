@@ -61,31 +61,44 @@ readonly ARCH="aarch64"   # must match abiFilters in app/build.gradle
 # --- arguments ---------------------------------------------------------------
 flavor="${1:-}"
 if [ "${flavor}" != "termux" ] && [ "${flavor}" != "distro" ]; then
-    echo "usage: $0 <termux|distro> [--source DIR]" >&2
+    echo "usage: $0 <termux|distro> [--app-id ID] [--source DIR]" >&2
     exit 2
 fi
 shift || true
 
+# --app-id: the FULL applicationId to build the prefix for
+# (tech.khalidrafi.<appIdBase>.<flavor>).  Default: the emacshell base
+# (gradle.properties no longer carries applicationId<Flavor>= keys --
+# they moved into the root build.gradle derivation when personalized
+# builds landed, so they cannot be parsed out of gradle.properties any
+# more; a personalized base MUST pass its id explicitly, exactly like
+# the packages CI workflow's matrix does).
+app_id=""
 src=""
-if [ "${1:-}" = "--source" ] && [ -n "${2:-}" ]; then
-    src="${2}"
-elif [ -n "${1:-}" ]; then
-    echo "usage: $0 <termux|distro> [--source DIR]" >&2
-    exit 2
-fi
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --app-id)
+            [ -n "${2:-}" ] || { echo "error: --app-id needs a value" >&2; exit 2; }
+            app_id="${2}"; shift 2 ;;
+        --source)
+            [ -n "${2:-}" ] || { echo "error: --source needs a value" >&2; exit 2; }
+            src="${2}"; shift 2 ;;
+        *)
+            echo "usage: $0 <termux|distro> [--app-id ID] [--source DIR]" >&2
+            exit 2 ;;
+    esac
+done
 
-# --- the flavor's applicationId, from the single source of truth --------------
-# gradle.properties defines applicationIdTermux / applicationIdDistro.
-cap_flavor="$(printf '%s' "${flavor}" | sed 's/^./\U&/')"
-app_id="$(sed -n "s/^applicationId${cap_flavor}=//p" gradle.properties | tr -d '[:space:]')"
 if [ -z "${app_id}" ]; then
-    echo "error: could not read applicationId${cap_flavor} from gradle.properties" >&2
-    exit 1
+    app_id="tech.khalidrafi.emacshell.${flavor}"
 fi
 case "${app_id}" in
-    tech.khalidrafi.emacshell."${flavor}") ;; # expected form
-    *) echo "error: unexpected applicationId '${app_id}' for flavor '${flavor}'" >&2; exit 1 ;;
+    tech.khalidrafi.*.termux|tech.khalidrafi.*.distro) ;; # expected form
+    *) echo "error: unexpected applicationId '${app_id}'" >&2; exit 1 ;;
 esac
+# The flavor implied by the id must match the lane's flavor.
+[ "${app_id%.${flavor}}" != "${app_id}" ] || {
+    echo "error: applicationId '${app_id}' does not end in .${flavor}" >&2; exit 1; }
 
 # --- locate the pinned termux-packages checkout -------------------------------
 pin_file="pins/termux-packages.txt"
@@ -344,10 +357,22 @@ if target not in src:
 src = src.replace("TERMUX_PKG_REVISION=1", "TERMUX_PKG_REVISION=2", 1)
 replacement = r'''termux_step_post_make_install() {
         local emacshell_pkg="${TERMUX_APP__PACKAGE_NAME:-${TERMUX_APP_PACKAGE:-com.termux}}"
-        local emacshell_repo_tag="emacshell-packages-v1"
+        # The repo tag follows the appIdBase (TermuxInstaller.getEmacshellRepoTag
+        # on device derives it the same way): every .deb hardcodes the prefix
+        # /data/data/<applicationId>/files/usr, so a personalized base MUST be
+        # served its own repository (the 2026-11-30 khalidmacs launch bug).
+        local emacshell_base="${emacshell_pkg#tech.khalidrafi.}"
+        emacshell_base="${emacshell_base%.termux}"
+        emacshell_base="${emacshell_base%.distro}"
+        local emacshell_repo_tag="emacshell-packages"
+        case "$emacshell_base" in
+                ""|emacshell|*.*) ;; # emacshell default or unshaped id: bare tag
+                *) emacshell_repo_tag="${emacshell_repo_tag}-${emacshell_base}" ;;
+        esac
         if [[ "$emacshell_pkg" == *.distro ]]; then
-                emacshell_repo_tag="emacshell-packages-distro-v1"
+                emacshell_repo_tag="${emacshell_repo_tag}-distro"
         fi
+        emacshell_repo_tag="${emacshell_repo_tag}-v1"
         local emacshell_repo_url="https://github.com/khaalidrafi/emacshell/releases/download/${emacshell_repo_tag}"
         local emacshell_cache_dir="${TERMUX_PREFIX%/files/usr}/cache"
 
@@ -805,19 +830,30 @@ cp -f "${zip_path}" "${out_dir}/bootstrap-${ARCH}.zip"
 
 # Patch 7 (applied to the PRODUCT, not the tree): rewrite
 # etc/apt/sources.list inside the produced bootstrap so the prefix is
-# BORN pointing at the emacshell-packages repository.  The bootstrap's
-# apt package ships the upstream termux-main line; on device,
-# TermuxInstaller.fixAptSourcesList rewrites it at install time and
-# site-start.el repairs older installs, but Owner order 2026-11-26
-# (ready on install, no manual fix step)
-# makes the bootstrap itself carry the right line from birth -- all
-# three layers agree, and a future regression in any one still leaves
-# the other two.  The zip entry is replaced in place; the sha256 below
-# is computed AFTER the rewrite, so the pin commits the rewritten zip.
-repo_tag="emacshell-packages-v1"
-if [ "${flavor}" != "termux" ]; then
-    repo_tag="emacshell-packages-${flavor}-v1"
+# BORN pointing at this appIdBase's emacshell-packages repository.  The
+# bootstrap's apt package ships the upstream termux-main line; on
+# device, TermuxInstaller.fixAptSourcesList rewrites it at install time
+# and site-start.el repairs older installs, but Owner order 2026-11-26
+# (ready on install, no manual fix step) makes the bootstrap itself
+# carry the right line from birth -- all three layers agree, and a
+# future regression in any one still leaves the other two.  The tag
+# derivation mirrors TermuxInstaller.getEmacshellRepoTag (the repo is
+# built per appIdBase; a khalidmacs prefix must not be pointed at the
+# emacshell-base repo, 2026-11-30).  The zip entry is replaced in
+# place; the sha256 below is computed AFTER the rewrite, so the pin
+# commits the rewritten zip.
+repo_base="${app_id#tech.khalidrafi.}"
+repo_base="${repo_base%.termux}"
+repo_base="${repo_base%.distro}"
+repo_tag="emacshell-packages"
+case "${repo_base}" in
+    ""|emacshell) ;; # emacshell base: bare name (ABI)
+    *) repo_tag="${repo_tag}-${repo_base}" ;;
+esac
+if [ "${flavor}" = "distro" ]; then
+    repo_tag="${repo_tag}-distro"
 fi
+repo_tag="${repo_tag}-v1"
 rewrite_dir="$(mktemp -d)"
 mkdir -p "${rewrite_dir}/etc/apt"
 {
