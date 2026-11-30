@@ -400,10 +400,18 @@ try:
             )
         os.chmod(os.path.join(shim_bin, "apt"), 0o755)
 
+        # The shims must exec the REAL binaries by ABSOLUTE path:
+        # shim_bin is FIRST on PATH below, so an unqualified `apt-cache'
+        # inside the apt-cache shim would resolve to THE SHIM ITSELF --
+        # an infinite exec recursion that hangs the wrapper's
+        # `apt-cache gencaches' (ensure_pkgcache) forever (found while
+        # repairing the test after 981a9b8).
+        real_apt_cache = shutil.which("apt-cache")
+        assert real_apt_cache and os.path.isabs(real_apt_cache)
         with open(os.path.join(shim_bin, "apt-cache"), "w") as f:
             f.write(
                 f"#!/bin/bash\n"
-                f"exec apt-cache -o APT::Architecture=aarch64 -o APT::Architectures::=aarch64 "
+                f"exec {real_apt_cache!r} -o APT::Architecture=aarch64 -o APT::Architectures::=aarch64 "
                 f"-o Dir={prefix!r} "
                 f"-o Dir::State::status={pkg_apt_root + '/var/lib/dpkg/status'!r} "
                 f"-o Dir::Cache={cache_dir + '/apt'!r} "
