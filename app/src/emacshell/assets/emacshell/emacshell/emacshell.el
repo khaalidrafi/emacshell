@@ -203,25 +203,51 @@ and asks you to run the command again afterwards."
 
 ;;; --------------------------------------------------------- apt repo fix
 
-(defconst emacshell-apt-repo-base
-  "https://github.com/khaalidrafi/emacshell/releases/download"
-  "Base URL of the app's package repositories (GitHub Releases).
-Each flavor's repo lives under the emacshell-packages tags (see
-`emacshell--apt-repo-tag'); the Packages index uses relative
-filenames resolved against the release-asset base URL.")
+(defun emacshell--app-id-base ()
+  "Return this build's appIdBase (\"emacshell\" or a personalized base).
+Derived from the applicationId, mirroring
+`TermuxInstaller.appIdBase' on the Java side.  A personalized base
+(anything but emacshell) is served by its OWN repository -- nothing
+personalized is built or published by emacshell (Owner order
+2026-11-30)."
+  (let* ((pkg (emacshell-package-name))
+         (rest (and (string-prefix-p "tech.khalidrafi." pkg)
+                    (substring pkg (length "tech.khalidrafi.")))))
+    (if (not rest)
+        "emacshell"
+      (when (string-suffix-p ".distro" rest) (setq rest (substring rest 0 -7)))
+      (when (string-suffix-p ".termux" rest) (setq rest (substring rest 0 -7)))
+      (if (or (not rest) (zerop (length rest))) "emacshell" rest))))
+
+(defun emacshell-apt-repo-base ()
+  "Base URL of THIS app's package repository (GitHub Releases).
+The emacshell base is served by the emacshell repo itself; a
+personalized base is served by its OWN repo
+\(khaalidrafi/<base>-android).  Each flavor's repo lives under the
+packages tags (see `emacshell--apt-repo-tag'); the Packages index
+uses relative filenames resolved against the release-asset base URL."
+  (let ((base (emacshell--app-id-base)))
+    (concat "https://github.com/khaalidrafi/"
+            (if (string= base "emacshell") "emacshell" (concat base "-android"))
+            "/releases/download")))
 
 (defun emacshell--apt-repo-tag ()
   "Release tag of this flavor's custom-prefix apt repository.
-The repository is named emacshell-packages; the termux flavor owns
-the bare tag, other flavors append theirs (the apt-<flavor>-v1
-tags were retired 2026-11-25)."
-  (if (string= (emacshell--flavor) "termux")
-      "emacshell-packages-v1"
-    (concat "emacshell-packages-" (emacshell--flavor) "-v1")))
+The tag follows the appIdBase (mirrors
+TermuxInstaller.getEmacshellRepoTag): the emacshell flavors own the
+historical emacshell-packages tags (the apt-<flavor>-v1 tags were
+retired 2026-11-25); a personalized base owns
+<base>-packages[-distro]-v1 on ITS OWN repo."
+  (let ((base (emacshell--app-id-base)))
+    (concat (if (string= base "emacshell")
+                "emacshell-packages"
+              (concat base "-packages"))
+            (when (string= (emacshell--flavor) "distro") "-distro")
+            "-v1")))
 
 (defun emacshell--apt-repo-url ()
   "Flat-repo URL of this flavor's custom-prefix apt repository."
-  (concat emacshell-apt-repo-base "/" (emacshell--apt-repo-tag)))
+  (concat (emacshell-apt-repo-base) "/" (emacshell--apt-repo-tag)))
 
 (defun emacshell--apt-sources-file ()
   "Path of apt's sources.list inside this prefix."
@@ -229,10 +255,12 @@ tags were retired 2026-11-25)."
 
 (defun emacshell--stale-repo-p (line)
   "Non-nil when LINE names a repository that must be replaced.
-That is any active deb line pointing outside emacshell-packages
-(such as upstream Termux mirrors or retired apt-* tags)."
+That is any active deb line pointing at anything but THIS app's own
+repository: upstream Termux mirrors, retired apt-* tags, or another
+base's repo (a personalized app must never follow the emacshell-base
+repository, 2026-11-30)."
   (and (string-match-p "^[[:space:]]*deb\\(?:-src\\)?[[:space:]]" line)
-       (not (string-match-p "emacshell-packages" line))
+       (not (string-match-p (regexp-quote (emacshell--apt-repo-url)) line))
        (not (string-match-p "# emacshell-keep" line))))
 
 (defun emacshell-apt-repo-line ()

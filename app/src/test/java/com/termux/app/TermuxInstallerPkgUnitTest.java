@@ -49,16 +49,17 @@ public class TermuxInstallerPkgUnitTest {
     /**
      * The repo tag follows the appIdBase (the .debs hardcode the
      * prefix): a personalized app must never be pointed at the
-     * emacshell-base repository -- the khalidmacs v0.1.x launch bug
-     * (2026-11-30) was exactly this class of mismatch, but for the
-     * bootstrap zip.
+     * emacshell-base repository -- the 2026-11-30 launch bug was
+     * exactly this class of mismatch, but for the bootstrap zip.
+     * A personalized base owns "<base>-packages" tags on ITS OWN repo
+     * (khaalidrafi/<base>-android), not emacshell's.
      */
     @Test
     public void getEmacshellRepoTagFollowsTheAppIdBase() {
-        assertEquals("emacshell-packages-khalidmacs-v1",
-                TermuxInstaller.getEmacshellRepoTag("tech.khalidrafi.khalidmacs.termux"));
-        assertEquals("emacshell-packages-khalidmacs-distro-v1",
-                TermuxInstaller.getEmacshellRepoTag("tech.khalidrafi.khalidmacs.distro"));
+        assertEquals("personal-packages-v1",
+                TermuxInstaller.getEmacshellRepoTag("tech.khalidrafi.personal.termux"));
+        assertEquals("personal-packages-distro-v1",
+                TermuxInstaller.getEmacshellRepoTag("tech.khalidrafi.personal.distro"));
         // Unknown shapes fall back to the emacshell defaults, never to
         // a wrong-base tag.
         assertEquals("emacshell-packages-v1",
@@ -68,33 +69,57 @@ public class TermuxInstallerPkgUnitTest {
     }
 
     /**
-     * A sources.list line pointing at ANOTHER base's emacshell-packages
-     * repo (a khalidmacs install carrying the old emacshell-base line)
-     * is stale and must be disabled, like upstream com.termux lines.
+     * The repo BASE URL follows the appIdBase too: emacshell serves
+     * itself; a personalized base's repository is published by its
+     * own repo (khaalidrafi/<base>-android), never by emacshell
+     * (Owner order 2026-11-30: nothing personalized belongs to
+     * emacshell).
      */
     @Test
-    public void fixAptSourcesListDisablesOtherBasesEmacshellRepo() throws Exception {
+    public void getEmacshellRepoBaseFollowsTheAppIdBase() {
+        assertEquals("https://github.com/khaalidrafi/emacshell/releases/download",
+                TermuxInstaller.getEmacshellRepoBase("tech.khalidrafi.emacshell.termux"));
+        assertEquals("https://github.com/khaalidrafi/personal-android/releases/download",
+                TermuxInstaller.getEmacshellRepoBase("tech.khalidrafi.personal.distro"));
+        assertEquals("https://github.com/khaalidrafi/emacshell/releases/download",
+                TermuxInstaller.getEmacshellRepoBase("com.termux"));
+        assertEquals("https://github.com/khaalidrafi/emacshell/releases/download",
+                TermuxInstaller.getEmacshellRepoBase(null));
+    }
+
+    /**
+     * A sources.list line pointing at ANOTHER base's repository (a
+     * personalized install still carrying the old emacshell-base
+     * line) is stale and must be disabled, like upstream com.termux
+     * lines.
+     */
+    @Test
+    public void fixAptSourcesListDisablesOtherBasesRepo() throws Exception {
         File prefix = tmp.newFolder("prefix-other-base");
         File sources = new File(prefix, "etc/apt/sources.list");
         writeUtf8(sources,
                 "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1 ./\n");
 
         boolean replaced = TermuxInstaller.fixAptSourcesListInPrefix(
-                prefix, "emacshell-packages-khalidmacs-v1");
+                prefix,
+                "https://github.com/khaalidrafi/personal-android/releases/download",
+                "personal-packages-v1");
         assertTrue(replaced);
 
         String content = readUtf8(sources);
         assertTrue(content.contains(
                 "# deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1 ./"));
         assertTrue(content.contains(
-                "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-khalidmacs-v1 ./"));
+                "deb [trusted=yes] https://github.com/khaalidrafi/personal-android/releases/download/personal-packages-v1 ./"));
     }
 
     @Test
     public void fixAptSourcesListCreatesMissingSourcesList() throws Exception {
         File prefix = tmp.newFolder("prefix-missing");
         boolean staleReplaced = TermuxInstaller.fixAptSourcesListInPrefix(
-                prefix, "emacshell-packages-v1");
+                prefix,
+                "https://github.com/khaalidrafi/emacshell/releases/download",
+                "emacshell-packages-v1");
         assertFalse(staleReplaced);
 
         File sources = new File(prefix, "etc/apt/sources.list");
@@ -120,7 +145,9 @@ public class TermuxInstallerPkgUnitTest {
         writeUtf8(extraEmacshell,
                 "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/emacshell-packages-v1 ./\n");
 
-        boolean firstPass = TermuxInstaller.fixAptSourcesListInPrefix(prefix, "emacshell-packages-v1");
+        boolean firstPass = TermuxInstaller.fixAptSourcesListInPrefix(prefix,
+                "https://github.com/khaalidrafi/emacshell/releases/download",
+                "emacshell-packages-v1");
         assertTrue(firstPass);
 
         String fixed = readUtf8(sources);
@@ -132,7 +159,9 @@ public class TermuxInstallerPkgUnitTest {
         assertFalse("upstream sources.list.d entry must be deleted", extraUpstream.exists());
         assertTrue("emacshell sources.list.d entry must be preserved", extraEmacshell.isFile());
 
-        boolean secondPass = TermuxInstaller.fixAptSourcesListInPrefix(prefix, "emacshell-packages-v1");
+        boolean secondPass = TermuxInstaller.fixAptSourcesListInPrefix(prefix,
+                "https://github.com/khaalidrafi/emacshell/releases/download",
+                "emacshell-packages-v1");
         assertFalse("second pass must be a no-op", secondPass);
         assertEquals(fixed, readUtf8(sources));
     }
@@ -145,7 +174,9 @@ public class TermuxInstallerPkgUnitTest {
                 "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/apt-distro-v1 ./\n");
 
         boolean replaced = TermuxInstaller.fixAptSourcesListInPrefix(
-                prefix, "emacshell-packages-distro-v1");
+                prefix,
+                "https://github.com/khaalidrafi/emacshell/releases/download",
+                "emacshell-packages-distro-v1");
         assertTrue(replaced);
 
         String content = readUtf8(sources);
@@ -170,7 +201,11 @@ public class TermuxInstallerPkgUnitTest {
         assertTrue(script.contains("# emacshell: custom-prefix pkg wrapper v2"));
         assertTrue(script.contains("REPO_TAG=\"" + repoTag + "\""));
         assertTrue(script.contains("REPO_URL=\"" + repoUrl + "\""));
-        assertTrue(script.contains("LIST_PREFIX=\"github.com_khaalidrafi_emacshell_releases_download_${REPO_TAG}_._\""));
+        // LIST_PREFIX is derived from the repo URL (apt names its list
+        // files after it), so a personalized base's lists are keyed by
+        // its OWN repo, not emacshell's.
+        assertTrue(script.contains(
+                "LIST_PREFIX=\"github.com_khaalidrafi_emacshell_releases_download_" + repoTag + "_._\""));
         assertTrue(script.contains("Emacshell (" + pkgName + ")"));
         assertTrue(script.contains("check_remote_release_status()"));
         assertTrue(script.contains("run_smart_update()"));

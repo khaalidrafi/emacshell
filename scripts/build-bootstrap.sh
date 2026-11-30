@@ -357,23 +357,34 @@ if target not in src:
 src = src.replace("TERMUX_PKG_REVISION=1", "TERMUX_PKG_REVISION=2", 1)
 replacement = r'''termux_step_post_make_install() {
         local emacshell_pkg="${TERMUX_APP__PACKAGE_NAME:-${TERMUX_APP_PACKAGE:-com.termux}}"
-        # The repo tag follows the appIdBase (TermuxInstaller.getEmacshellRepoTag
-        # on device derives it the same way): every .deb hardcodes the prefix
-        # /data/data/<applicationId>/files/usr, so a personalized base MUST be
-        # served its own repository (the 2026-11-30 khalidmacs launch bug).
         local emacshell_base="${emacshell_pkg#tech.khalidrafi.}"
         emacshell_base="${emacshell_base%.termux}"
         emacshell_base="${emacshell_base%.distro}"
+        # The repository follows the appIdBase (TermuxInstaller.
+        # getEmacshellRepoTag/getEmacshellRepoBase on device derive it
+        # the same way): the emacshell base is served by the emacshell
+        # repo itself; a personalized base is served by its OWN repo
+        # (khaalidrafi/<base>-android) -- nothing personalized is
+        # built or published by emacshell (Owner order 2026-11-30).
+        local emacshell_repo_name="emacshell"
         local emacshell_repo_tag="emacshell-packages"
         case "$emacshell_base" in
-                ""|emacshell|*.*) ;; # emacshell default or unshaped id: bare tag
-                *) emacshell_repo_tag="${emacshell_repo_tag}-${emacshell_base}" ;;
+                ""|emacshell|*.*) ;; # emacshell default or unshaped id
+                *)
+                        emacshell_repo_name="${emacshell_base}-android"
+                        emacshell_repo_tag="${emacshell_base}-packages"
+                        ;;
         esac
         if [[ "$emacshell_pkg" == *.distro ]]; then
                 emacshell_repo_tag="${emacshell_repo_tag}-distro"
         fi
         emacshell_repo_tag="${emacshell_repo_tag}-v1"
-        local emacshell_repo_url="https://github.com/khaalidrafi/emacshell/releases/download/${emacshell_repo_tag}"
+        local emacshell_repo_url="https://github.com/khaalidrafi/${emacshell_repo_name}/releases/download/${emacshell_repo_tag}"
+        # apt names its list files after the repo URL (scheme
+        # stripped, / -> _); embed the literal so a personalized
+        # base's lists are keyed by its own repo, not emacshell's.
+        local emacshell_list_prefix
+        emacshell_list_prefix="$(printf '%s' "${emacshell_repo_url}" | sed 's|^https://||; s|/|_|g')_._"
         local emacshell_cache_dir="${TERMUX_PREFIX%/files/usr}/cache"
 
         # Strip upstream com.termux regional mirror lists so pkg/termux-change-repo
@@ -410,7 +421,7 @@ replacement = r'''termux_step_post_make_install() {
                 REPO_URL="${emacshell_repo_url}"
                 REPO_LINE="deb [trusted=yes] \${REPO_URL} ./"
                 LISTS_DIR="${TERMUX_PREFIX}/var/lib/apt/lists"
-                LIST_PREFIX="github.com_khaalidrafi_emacshell_releases_download_\${REPO_TAG}_._"
+                LIST_PREFIX="${emacshell_list_prefix}"
                 RELEASE_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Release"
                 METADATA_FILE="\${LISTS_DIR}/\${LIST_PREFIX}Packages"
                 ETAG_FILE="\${LISTS_DIR}/.emacshell-\${REPO_TAG}.etag"
@@ -830,25 +841,32 @@ cp -f "${zip_path}" "${out_dir}/bootstrap-${ARCH}.zip"
 
 # Patch 7 (applied to the PRODUCT, not the tree): rewrite
 # etc/apt/sources.list inside the produced bootstrap so the prefix is
-# BORN pointing at this appIdBase's emacshell-packages repository.  The
+# BORN pointing at this appIdBase's own packages repository.  The
 # bootstrap's apt package ships the upstream termux-main line; on
 # device, TermuxInstaller.fixAptSourcesList rewrites it at install time
 # and site-start.el repairs older installs, but Owner order 2026-11-26
 # (ready on install, no manual fix step) makes the bootstrap itself
 # carry the right line from birth -- all three layers agree, and a
-# future regression in any one still leaves the other two.  The tag
-# derivation mirrors TermuxInstaller.getEmacshellRepoTag (the repo is
-# built per appIdBase; a khalidmacs prefix must not be pointed at the
-# emacshell-base repo, 2026-11-30).  The zip entry is replaced in
-# place; the sha256 below is computed AFTER the rewrite, so the pin
-# commits the rewritten zip.
+# future regression in any one still leaves the other two.  The
+# repo/tag derivation mirrors TermuxInstaller.getEmacshellRepoTag and
+# getEmacshellRepoBase (the repo is built per appIdBase; a personalized
+# prefix must not be pointed at the emacshell-base repo, 2026-11-30),
+# and a personalized base's repository is served by its OWN repo
+# (khaalidrafi/<base>-android), never by this one (Owner order
+# 2026-11-30: nothing personalized belongs to emacshell).  The zip
+# entry is replaced in place; the sha256 below is computed AFTER the
+# rewrite, so the pin commits the rewritten zip.
 repo_base="${app_id#tech.khalidrafi.}"
 repo_base="${repo_base%.termux}"
 repo_base="${repo_base%.distro}"
+repo_name="emacshell"
 repo_tag="emacshell-packages"
 case "${repo_base}" in
     ""|emacshell) ;; # emacshell base: bare name (ABI)
-    *) repo_tag="${repo_tag}-${repo_base}" ;;
+    *)
+        repo_name="${repo_base}-android"
+        repo_tag="${repo_base}-packages"
+        ;;
 esac
 if [ "${flavor}" = "distro" ]; then
     repo_tag="${repo_tag}-distro"
@@ -858,7 +876,7 @@ rewrite_dir="$(mktemp -d)"
 mkdir -p "${rewrite_dir}/etc/apt"
 {
     echo "# emacshell: this app's own repository (written into the bootstrap at build time; upstream repos are com.termux-prefixed)."
-    echo "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/${repo_tag} ./"
+    echo "deb [trusted=yes] https://github.com/khaalidrafi/${repo_name}/releases/download/${repo_tag} ./"
 } > "${rewrite_dir}/etc/apt/sources.list"
 (
     cd "${rewrite_dir}"
@@ -896,7 +914,13 @@ echo "  sha256: ${hash}"
 echo
 echo "Next (pins are committed deliberately, never automatically):"
 echo "  1. Review this build (it ran in a pinned docker image; see SECURITY.md)."
-echo "  2. Write the sha256 above into pins/bootstrap-${flavor}.sha256,"
+if [ "${repo_base}" = "emacshell" ]; then
+    echo "  2. Write the sha256 above into pins/bootstrap-${flavor}.sha256,"
+else
+    echo "  2. Write the sha256 above into pins/bootstrap-${repo_base}-${flavor}.sha256"
+    echo "     (in the ${repo_name} repo, whose CI builds its own packages"
+    echo "      repository -- nothing personalized is built by emacshell)."
+fi
 echo "     replacing the PLACEHOLDER line."
 echo "  3. Re-run the Gradle build, which verifies the pin before embedding"
 echo "     the zip into libtermux-bootstrap.so."

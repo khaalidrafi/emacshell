@@ -79,6 +79,23 @@
      at launch after a CORRECT prefix, the crash report under
      HOME/crash/ (now reachable through the app's storage root in the
      Files app) is the diagnosis.
+   - [2026-11-30] ORDER CHANGE (Owner, on the packages run above):
+     "khalidmacs-android should be built in its own repo.  You should
+     get the Emacshell from its repo, but run the CI in
+     khalidmacs-android own repo.  Nothing about khalidmacs belongs
+     to Emacshell."  DONE: the dispatched khalidmacs-bases packages
+     run 46345693154 was CANCELLED before publishing (no khalidmacs
+     tags ever landed on this repo's releases); packages.yml is
+     emacshell-only again; the repo URL/tag derivation is now
+     generic per appIdBase (TermuxInstaller.getEmacshellRepoBase,
+     emacshell.el, build-bootstrap.sh patch 7/8, app/build.gradle):
+     emacshell keeps its emacshell-packages[-distro]-v1 tags, any
+     other base is served by its OWN repo
+     (khaalidrafi/<base>-android, tag <base>-packages[-distro]-v1).
+     khalidmacs-android's khalidmacs.yml now builds its own
+     khalidmacs-prefixed bootstraps from the pinned tree and
+     publishes its own apt repository on its OWN releases (see
+     agent-team/KHALIDMACS-0.1.3-RUNBOOK.md for the 0.1.3 steps).
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>

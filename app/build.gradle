@@ -254,16 +254,19 @@ android {
 // at launch ... when it installs bootstrap packages"): every binary in
 // the bootstrap carries the prefix /data/data/<applicationId>/files/usr
 // inside itself (DT_RUNPATH on the ELF, absolute symlinks, baked-in
-// script paths).  A personalized build (-Papp.appIdBase=khalidmacs)
-// therefore needs its OWN bootstrap, built for ITS applicationId -- the
-// khalidmacs v0.1.x releases reused the emacshell-prefixed zip (same
-// sha256 pin, so nothing complained) and every prefix binary was dead
-// on device.  Pin layout, matching the repo tag scheme in
-// TermuxInstaller.getEmacshellRepoTag:
+// script paths).  A personalized build (-Papp.appIdBase=<base>)
+// therefore needs its OWN bootstrap, built for ITS applicationId --
+// reusing another base's zip (same sha256 pin, so nothing complains)
+// leaves every prefix binary dead on device.  Pin layout, matching
+// the repo tag scheme in TermuxInstaller.getEmacshellRepoTag:
 //   emacshell  (default base) pins/bootstrap-<flavor>.sha256 (ABI, kept)
 //   other base            pins/bootstrap-<base>-<flavor>.sha256
-// The download URL follows the same per-base repo tag so an unpinned
-// local build pulls the RIGHT bootstrap even before the pin lands.
+// The download URL follows the same per-base scheme: the emacshell
+// base is served by THIS repo's releases; a personalized base by
+// its OWN repo's (khaalidrafi/<base>-android) -- a personalized
+// base's bootstrap is built and published by its own repo's CI,
+// never by emacshell (Owner order 2026-11-30: nothing personalized
+// belongs to emacshell).
 //
 // A pin that still reads PLACEHOLDER (bootstrap not yet built/pinned)
 // fails the build with instructions instead of shipping something
@@ -300,8 +303,9 @@ def installBootstrapZip = { String flavorName ->
             "A bootstrap is built per appIdBase (the binaries hardcode the\n" +
             "applicationId inside themselves); this build uses appIdBase\n" +
             "'${appIdBase}'.  Emacshell's own bootstraps are built by CI on the\n" +
-            "emacshell-packages-[-<flavor>]-v1 release tags; a personalized base\n" +
-            "needs its own run of the packages workflow with that base.")
+            "emacshell-packages-[-<flavor>]-v1 release tags; a personalized\n" +
+            "base's bootstrap is built and published by ITS OWN repo\n" +
+            "(khaalidrafi/${appIdBase}-android), never by emacshell.")
     }
     def pin = pinFile.readLines().find { it.trim() && !it.trim().startsWith('#') }?.trim()
     if (pin == null || pin == 'PLACEHOLDER') {
@@ -310,20 +314,26 @@ def installBootstrapZip = { String flavorName ->
             "for appIdBase '${appIdBase}', flavor '${flavorName}', has not been\n" +
             "built and pinned yet.\n" +
             "  1. Run scripts/build-bootstrap.sh <flavor> --app-id\n" +
-            "     tech.khalidrafi.${appIdBase}.${flavorName} (needs Docker), or\n" +
-            "     dispatch the packages CI workflow for this appIdBase.\n" +
+            "     tech.khalidrafi.${appIdBase}.${flavorName} (needs Docker) --\n" +
+            "     in the base's own repo for a personalized base, or dispatch\n" +
+            "     this repo's bootstrap/packages CI for the emacshell base.\n" +
             "  2. Place the zip at bootstrap/${flavorName}/bootstrap-${arch}.zip.\n" +
             "  3. Write its sha256 into pins/${pinName}.\n" +
             "Refusing to embed another prefix's bootstrap: its binaries would be\n" +
-            "dead on this applicationId (the 2026-11-30 khalidmacs launch bug).")
+            "dead on this applicationId (the 2026-11-30 launch bug).")
     }
     if (!zipFile.exists()) {
+        // Same per-base repo scheme as TermuxInstaller.
+        // getEmacshellRepoBase/getEmacshellRepoTag on device: the
+        // emacshell base is served by THIS repo's releases; a
+        // personalized base by its OWN repo's (khaalidrafi/<base>-android).
+        def repoName = (appIdBase == 'emacshell') ? 'emacshell' : "${appIdBase}-android"
         def repoTag = (appIdBase == 'emacshell')
             ? ((flavorName == 'termux') ? 'emacshell-packages-v1'
                                         : "emacshell-packages-${flavorName}-v1")
-            : ((flavorName == 'termux') ? "emacshell-packages-${appIdBase}-v1"
-                                        : "emacshell-packages-${appIdBase}-${flavorName}-v1")
-        def url = "https://github.com/khaalidrafi/emacshell/releases/download/${repoTag}/bootstrap-${arch}.zip"
+            : ((flavorName == 'termux') ? "${appIdBase}-packages-v1"
+                                        : "${appIdBase}-packages-${flavorName}-v1")
+        def url = "https://github.com/khaalidrafi/${repoName}/releases/download/${repoTag}/bootstrap-${arch}.zip"
         expectedDir.mkdirs()
         def tmpZip = new File(expectedDir, "bootstrap-${arch}.zip.tmp")
         tmpZip.delete()

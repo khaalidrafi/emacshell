@@ -310,32 +310,55 @@ public final class TermuxInstaller {
      * Permission denied (the com.termux story of packages.yml, and the
      * 2026-11-30 khalidmacs launch crash for the bootstrap).
      *
-     * Tag scheme (CI publishes these, .github/workflows/packages.yml):
+     * Tag scheme (published by the base's OWN repo -- the emacshell
+     * base by THIS repo's packages.yml, a personalized base by its own
+     * repo's CI; nothing personalized is built or published by
+     * emacshell, Owner order 2026-11-30):
      *   emacshell, termux -> emacshell-packages-v1            (ABI)
      *   emacshell, distro -> emacshell-packages-distro-v1     (ABI)
-     *   base,     termux -> emacshell-packages-{base}-v1
-     *   base,     distro -> emacshell-packages-{base}-distro-v1
+     *   base,     termux -> {base}-packages-v1      (repo {base}-android)
+     *   base,     distro -> {base}-packages-distro-v1
      */
     static String getEmacshellRepoTag(String packageName) {
-        String base = "emacshell";
-        boolean distro = false;
-        if (packageName != null && packageName.startsWith("tech.khalidrafi.")) {
-            String rest = packageName.substring("tech.khalidrafi.".length());
-            if (rest.endsWith(".distro")) {
-                distro = true;
-                rest = rest.substring(0, rest.length() - ".distro".length());
-            } else if (rest.endsWith(".termux")) {
-                rest = rest.substring(0, rest.length() - ".termux".length());
-            }
-            if (!rest.isEmpty())
-                base = rest;
-        }
-        StringBuilder tag = new StringBuilder("emacshell-packages");
-        if (!"emacshell".equals(base))
-            tag.append('-').append(base);
-        if (distro)
+        String base = appIdBase(packageName);
+        StringBuilder tag = new StringBuilder("emacshell".equals(base)
+            ? "emacshell-packages" : base + "-packages");
+        if (isDistroShape(packageName))
             tag.append("-distro");
         return tag.append("-v1").toString();
+    }
+
+    /**
+     * The GitHub Releases download base of THIS appIdBase's apt
+     * repository.  The emacshell base is served by the emacshell repo
+     * itself; a personalized base is served by its OWN repo
+     * (khaalidrafi/{base}-android) -- the app and its packages are
+     * built there, not here (Owner order 2026-11-30: nothing
+     * personalized belongs to emacshell).
+     */
+    static String getEmacshellRepoBase(String packageName) {
+        String base = appIdBase(packageName);
+        String repo = "emacshell".equals(base) ? "emacshell" : base + "-android";
+        return "https://github.com/khaalidrafi/" + repo + "/releases/download";
+    }
+
+    /** The appIdBase of a package name; "emacshell" unless a
+     * tech.khalidrafi.<base>.<flavor> shape names another one. */
+    private static String appIdBase(String packageName) {
+        if (packageName != null && packageName.startsWith("tech.khalidrafi.")) {
+            String rest = packageName.substring("tech.khalidrafi.".length());
+            if (rest.endsWith(".distro"))
+                rest = rest.substring(0, rest.length() - ".distro".length());
+            else if (rest.endsWith(".termux"))
+                rest = rest.substring(0, rest.length() - ".termux".length());
+            if (!rest.isEmpty())
+                return rest;
+        }
+        return "emacshell";
+    }
+
+    private static boolean isDistroShape(String packageName) {
+        return packageName != null && packageName.endsWith(".distro");
     }
 
     /**
@@ -348,14 +371,16 @@ public final class TermuxInstaller {
      * upstream/retired repository entry was disabled.
      */
     private static boolean fixAptSourcesList() {
-        return fixAptSourcesListInPrefix(TERMUX_PREFIX_DIR, getEmacshellRepoTag());
+        return fixAptSourcesListInPrefix(TERMUX_PREFIX_DIR,
+            getEmacshellRepoBase(TermuxConstants.TERMUX_PACKAGE_NAME),
+            getEmacshellRepoTag());
     }
 
-    static boolean fixAptSourcesListInPrefix(File prefixDir, String repoTag) {
+    static boolean fixAptSourcesListInPrefix(File prefixDir, String repoBase, String repoTag) {
         boolean staleReplaced = false;
         try {
             File sources = new File(prefixDir, "etc/apt/sources.list");
-            String repoLine = "deb [trusted=yes] https://github.com/khaalidrafi/emacshell/releases/download/"
+            String repoLine = "deb [trusted=yes] " + repoBase + "/"
                 + repoTag + " ./";
             StringBuilder out = new StringBuilder();
             boolean repoLinePresent = false;
@@ -446,7 +471,7 @@ public final class TermuxInstaller {
     private static void ensurePkgToolsAndMirrorsHealthy(final Context context) {
         try {
             String repoTag = getEmacshellRepoTag();
-            String repoUrl = "https://github.com/khaalidrafi/emacshell/releases/download/" + repoTag;
+            String repoUrl = getEmacshellRepoBase(TermuxConstants.TERMUX_PACKAGE_NAME) + "/" + repoTag;
             File mirrorsDir = new File(TERMUX_PREFIX_DIR_PATH, "etc/termux/mirrors");
             String[] upstreamRegions = {
                 "asia", "chinese_mainland", "europe", "north_america", "oceania", "russia"
@@ -508,6 +533,11 @@ public final class TermuxInstaller {
     static String buildEmacshellPkgScript(String prefixDirPath, String packageName,
             String repoTag, String repoUrl, String cacheDir) {
         String p = prefixDirPath;
+        // apt names its list files after the repo URL (scheme
+        // stripped, / -> _); derive it from THIS app's repo URL so a
+        // personalized base's lists are keyed by its own repo, not
+        // emacshell's.
+        String listPrefix = repoUrl.replace("https://", "").replace("/", "_") + "_._";
         return "#!" + p + "/bin/bash\n"
             + "# emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)\n"
             + "set -eu\n\n"
@@ -521,7 +551,7 @@ public final class TermuxInstaller {
             + "REPO_URL=\"" + repoUrl + "\"\n"
             + "REPO_LINE=\"deb [trusted=yes] ${REPO_URL} ./\"\n"
             + "LISTS_DIR=\"" + p + "/var/lib/apt/lists\"\n"
-            + "LIST_PREFIX=\"github.com_khaalidrafi_emacshell_releases_download_${REPO_TAG}_._\"\n"
+            + "LIST_PREFIX=\"" + listPrefix + "\"\n"
             + "RELEASE_FILE=\"${LISTS_DIR}/${LIST_PREFIX}Release\"\n"
             + "METADATA_FILE=\"${LISTS_DIR}/${LIST_PREFIX}Packages\"\n"
             + "ETAG_FILE=\"${LISTS_DIR}/.emacshell-${REPO_TAG}.etag\"\n"
