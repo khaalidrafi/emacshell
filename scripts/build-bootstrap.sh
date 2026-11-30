@@ -348,6 +348,15 @@ import pathlib, sys
 
 p = pathlib.Path(sys.argv[1])
 src = p.read_text(encoding="utf-8")
+if "TERMUX_PKG_REVISION=2" in src and "local emacshell_pkg=" in src:
+    # Already patched by a previous attempt.  The one-retry lane
+    # re-enters this script after a transient docker death; the first
+    # attempt left the tree patched in place (REVISION bumped 1->2,
+    # termux_step_post_make_install replaced), so the pristine-tree
+    # checks below would fail it as "upstream drift" (run
+    # 46362750683's retry died on exactly that).  Keep the applied
+    # patch; the bash -n parse gate further down still validates it.
+    sys.exit(0)
 if "TERMUX_PKG_REVISION=1" not in src:
     sys.exit(f"error: {p} missing TERMUX_PKG_REVISION=1")
 target = 'termux_step_post_make_install() {\n\tTERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"\n}'
@@ -783,6 +792,23 @@ if ! grep -q 'TERMUX_PKG_REVISION=2' "${termux_tools_build}" \
     echo "error: ${termux_tools_build} patch 9 not applied; the pinned tree changed -- re-derive the emacshell patches (REVIEW.org 'Bootstrap upstream patches')" >&2
     exit 1
 fi
+
+# Parse-gate EVERY patched shell file BEFORE the two-hour docker
+# build.  A heredoc that never terminates (<<- strips leading TABs
+# only, so a space-indented terminator is invisible to the shell)
+# turns build.sh into one giant heredoc body and dies 45 minutes
+# deep inside the container with a baffling unclosed-brace error
+# (run 46362750683) instead of HERE, in seconds.  The gate also
+# covers the one-retry lane, which re-enters this script with the
+# tree already patched.
+for emacshell_patched_file in "${properties_file}" "${bootstraps_file}" \
+                              "${download_file}" "${termux_am_build}" \
+                              "${dialog_build}" "${termux_tools_build}"; do
+    bash -n "${emacshell_patched_file}" || {
+        echo "error: patched ${emacshell_patched_file} does not parse (bash -n); fix the emacshell patch before docker" >&2
+        exit 1
+    }
+done
 
 # Patch 11: seed emacshell-owned package recipes into the tree.
 #   packages/<name> in THIS repo is an emacshell-native termux-package
