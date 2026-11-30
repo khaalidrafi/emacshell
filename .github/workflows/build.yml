@@ -255,9 +255,14 @@ jobs:
           # proves the zip is the expected one, not that the expected
           # zip is for THIS app).  The gradle task above installed the
           # embedded zip; check it against THIS build's applicationId
-          # (build.yml always builds the emacshell base).
+          # (build.yml always builds the emacshell base; the id is PER
+          # FLAVOR per the build.gradle root derivation
+          # tech.khalidrafi.<appIdBase>.<flavor> -- the distro flavor's
+          # bootstrap is distro-prefixed and must be checked as such,
+          # run 46389007124 failed it against the hardcoded termux id).
+          appid="tech.khalidrafi.emacshell.${FLAVOR}"
           python3 scripts/check-bootstrap-prefix.py \
-            app/src/main/cpp/bootstrap-aarch64.zip tech.khalidrafi.emacshell.termux
+            app/src/main/cpp/bootstrap-aarch64.zip "${appid}"
 
       - name: Run JVM unit tests (termux, android10+)
         if: matrix.flavor == 'termux' && matrix.gnu_api == 29
