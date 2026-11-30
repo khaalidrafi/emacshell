@@ -266,8 +266,8 @@ android {
 // scripts/build-bootstrap.sh via the termux-packages Docker job).
 //
 // THE PIN IS PER appIdBase (Owner report 2026-11-30: a downstream
-// personalized build crashed at launch
-// at launch ... when it installs bootstrap packages"): every binary in
+// personalized build crashed at launch, moments after startup, while
+// installing the bootstrap packages): every binary in
 // the bootstrap carries the prefix /data/data/<applicationId>/files/usr
 // inside itself (DT_RUNPATH on the ELF, absolute symlinks, baked-in
 // script paths).  A personalized build (-Papp.appIdBase=<base>)
