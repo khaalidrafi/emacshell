@@ -108,6 +108,17 @@
      bootstrap is -- correctly -- distro-prefixed), fixed per-flavor
      at cdf7f1b; re-dispatched run 46436166975 (bootstrap_run_id
      46374943732, ALL feature flags); cut v0.2.0 from it when green.
+   - [2026-11-30] SHIPPED: emacshell v0.2.0 (all registered flags
+     ON) -- the re-dispatched all-flags build went GREEN (run
+     46436166975 @ cdf7f1b, bootstrap 46374943732), released as 4
+     APKs + sha256 sidecars:
+     github.com/khaalidrafi/emacshell/releases/tag/v0.2.0.  Both
+     halves of this row are shipped; the khalidmacs on-device test
+     (Owner's Redmi 8A) closes it: install
+     khalidmacs-termux-0.1.3-android10+.apk over the old build,
+     launch, wait out the bootstrap unpack -- storage must appear
+     exactly once in the Files app; a crash leaves its report under
+     the app's storage root in crash/ (HOME/crash).
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
