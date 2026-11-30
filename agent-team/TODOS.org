@@ -96,6 +96,18 @@
      khalidmacs-prefixed bootstraps from the pinned tree and
      publishes its own apt repository on its OWN releases (see
      agent-team/KHALIDMACS-0.1.3-RUNBOOK.md for the 0.1.3 steps).
+   - [2026-11-30] SHIPPED: khalidmacs-android v0.1.3 -- the full lane
+     (bootstrap + apt repo + 4 signed APKs + install-smoke) is GREEN
+     end-to-end at 580be78 (run 46386509497; every bootstrap binary
+     khalidmacs-prefixed, built by khalidmacs-android's own CI from
+     emacshell @ 1b460bd), released as 4 APKs + sha256 sidecars:
+     github.com/khaalidrafi/khalidmacs-android/releases/tag/v0.1.3.
+     Emacshell v0.2.0 all-flags release follow-through: dispatch
+     46389007124 failed the distro legs at the prefix gate
+     (build.yml hardcoded the TERMUX applicationId; the distro
+     bootstrap is -- correctly -- distro-prefixed), fixed per-flavor
+     at cdf7f1b; re-dispatched run 46436166975 (bootstrap_run_id
+     46374943732, ALL feature flags); cut v0.2.0 from it when green.
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
