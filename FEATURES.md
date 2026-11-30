@@ -59,8 +59,14 @@ Contract (what keeps features pkg-agnostic and the base app clean):
 3. **A feature communicates with Elisp through open, plain-file
    formats** (the autofill store is the standard pass(1) store), never through
    pkg-private APIs.
-4. **Default off.**  CI and the released APKs build with no flags
-   unless a release row on the board says otherwise.
+4. **Off only when asked, on for every release.**  Each flag is OFF for
+   plain `./gradlew` local builds (the base app stays lean during
+   development).  RELEASE builds -- CI's `assembleXRelease` lane and
+   every shipped APK -- build with **every registered flag**
+   (`emacshell-features.py names`), Owner order 2026-11-30: "the
+   Emacshell app should be built with all our feature flags for
+   release"; the `emacs_features` workflow input still overrides for
+   deliberate no-flag/bisect builds.
 
 ## The feature bridge (Elisp <-> Android, all features)
 

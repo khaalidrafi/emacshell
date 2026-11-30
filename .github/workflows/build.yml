@@ -230,13 +230,34 @@ jobs:
           set -euo pipefail
           chmod +x gradlew
           cap="$(printf '%s' "${FLAVOR}" | sed 's/^./\U&/')"
+          # Owner order (2026-11-30): "the Emacshell app should be built
+          # with all our feature flags for release."  RELEASE builds
+          # default to EVERY registered flag (the registry is the
+          # single source of truth); an explicit emacs_features dispatch
+          # input still overrides (e.g. a bare base build for bisection).
+          features="${EMACS_FEATURES}"
+          if [ -z "${features}" ]; then
+            features="$(python3 scripts/emacshell-features.py names)"
+            echo "building with ALL registered feature flags: ${features}"
+          fi
           FEAT_ARGS=""
-          if [ -n "${EMACS_FEATURES}" ]; then
-            FEAT_ARGS="-Pemacs.features=${EMACS_FEATURES}"
+          if [ -n "${features}" ]; then
+            FEAT_ARGS="-Pemacs.features=${features}"
           fi
           # shellcheck disable=SC2086
           ./gradlew --no-daemon --stacktrace \
             "-PgnuApkApi=${GNU_API}" ${FEAT_ARGS} "assemble${cap}Release"
+
+          # Prefix-integrity gate (Owner report 2026-11-30: the
+          # khalidmacs releases shipped a bootstrap whose every binary
+          # carried ANOTHER applicationId's /data/data prefix and were
+          # dead on device; the sha256 pin cannot see that -- it only
+          # proves the zip is the expected one, not that the expected
+          # zip is for THIS app).  The gradle task above installed the
+          # embedded zip; check it against THIS build's applicationId
+          # (build.yml always builds the emacshell base).
+          python3 scripts/check-bootstrap-prefix.py \
+            app/src/main/cpp/bootstrap-aarch64.zip tech.khalidrafi.emacshell.termux
 
       - name: Run JVM unit tests (termux, android10+)
         if: matrix.flavor == 'termux' && matrix.gnu_api == 29

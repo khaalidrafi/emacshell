@@ -41,6 +41,10 @@ Feature contract (pkg-agnostic by construction):
 
 Usage:
   emacshell-features.py list              table of known features
+  emacshell-features.py names              ALL registered flag names,
+                                           comma-joined (for CI release
+                                           builds: release ships every
+                                           flag, Owner order 2026-11-30)
   emacshell-features.py check             validate the registry layout
   emacshell-features.py modules FEATURES  print gradle include lines
 """
@@ -119,6 +123,12 @@ def main():
     if cmd == "list":
         for name, (module, desc) in sorted(FEATURES.items()):
             print("%-12s %s\n             %s" % (name, module, desc))
+        return 0
+    if cmd == "names":
+        # Every registered flag, comma-joined: the default -Pemacs.features
+        # value for RELEASE builds (Owner order 2026-11-30: "the Emacshell
+        # app should be built with all our feature flags for release").
+        print(",".join(sorted(FEATURES)))
         return 0
     if cmd == "check":
         return check()
