@@ -140,6 +140,13 @@ public final class FieldCrashReporter {
             StringWriter sw = new StringWriter();
             throwable.printStackTrace(new PrintWriter(sw));
             w.print(sw.toString());
+        } catch (Exception e) {
+            /* Same policy as the caller: a failed report write loses
+             * evidence, never the process. */
+            Logger.logErrorExtended(LOG_TAG,
+                    "Field crash report could not be written to " + out
+                            + ": " + e.getMessage());
+            return;
         }
         /* Also log the location loudly: logcat is the fallback for
          * anyone WITH adb. */
