@@ -7,12 +7,15 @@
 ;; feature to Emacshell which will be able to do whatever branding and
 ;; personalization you did for [the personalized build]").
 ;;
-;; A build passes -Papp.autoLoadPacks=<comma list>; the build ships the
-;; list as the plain asset file assets/emacshell/auto-load-packs, which
-;; EmacshellApplication re-installs to site-lisp/auto-load-packs on
-;; every boot.  This file reads that list and REQUIRES each pack
-;; (assets/emacshell/<name>/ -> site-lisp/<name>/, on EMACSLOADPATH)
-;; for every interactive Emacs the app starts.
+;; A build passes -Papp.autoLoadPacks=<comma list>; the build ships
+;; the list as the plain asset file assets/emacshell/auto-load-packs,
+;; which EmacshellApplication re-installs to files/site-lisp/
+;; (FLAT -- the port's own site-lisp directory, on load-path by the
+;; port's contract; the old EMACSLOADPATH mechanism never reached the
+;; native Emacs, 2026-12-01) on every boot.  This file reads that
+;; list and REQUIRES each pack (assets/emacshell/<name>/ ->
+;; site-lisp/<name>.el and siblings) for every interactive Emacs the
+;; app starts.
 ;;
 ;; WHEN the packs load is the deferred-startup pattern proven by a
 ;; downstream 0.1.4 launch-crash fix, now generalized: site-start.el
@@ -55,8 +58,11 @@
   "First pack-load error string, if any.")
 
 (defun emacshell-personalize--site-lisp ()
-  "Return the installed site-lisp directory (HOME/.emacs.d/site-lisp)."
-  (expand-file-name ".emacs.d/site-lisp"
+  "Return the installed site-lisp directory (HOME/site-lisp).
+The Android port's OWN site-lisp directory, on load-path by the
+port's contract (android.c android_site_load_path) -- not
+~/.emacs.d/site-lisp: the app installs there since 2026-12-01."
+  (expand-file-name "site-lisp"
                     (or (getenv "HOME") (expand-file-name "~/"))))
 
 (defun emacshell-personalize--pack-names ()

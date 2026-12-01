@@ -202,6 +202,25 @@
      (emulator shebang drift, real arm64 devices exec the shebang
      fine).  Next: this lane green proves the marker mechanism;
      then khalidmacs re-pins and retrains 0.1.4.
+   - [2026-12-01] ROOT CAUSE FOUND (probe run 46686465335): the init
+     probes prove early-init.el and init.el BOTH load, and load-path
+     contains /data/data/<pkg>/files/site-lisp -- the Android port's
+     OWN site-lisp directory (android.c android_site_load_path, on
+     load-path by the port's contract) -- while EMACSLOADPATH is
+     UNSET in the native Emacs and the app-installed
+     files/.emacs.d/site-lisp/<name>/ dirs are NOT on load-path.  The
+     old mechanism never worked: the Os.setenv var never reached the
+     native Emacs's elisp-visible environment, so site-start.el never
+     loaded, the personalize pass never ran, no pack ever loaded and
+     no marker ever printed -- on EVERY build since v0.1.x (the
+     0.1.3 'crash' residue and the red 0.1.4 gates are this).  FIX:
+     installVendoredPackages installs every package file FLAT into
+     files/site-lisp (the port's directory; the legacy .emacs.d/
+     site-lisp tree is removed; auto-load-packs control file lands
+     there too; emacshell-personalize.el reads HOME/site-lisp) --
+     no environment variable anywhere.  The smoke asserts the
+     contract (site-start.el + emacshell.el in files/site-lisp).
+     Proven next by this lane green incl. EMACSHELL_STARTUP_OK.
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling

@@ -395,6 +395,34 @@ public class EmacshellSmokeTest {
                 bundledRepo == null || bundledRepo.length == 0);
 
         File filesDir = target().getFilesDir();
+
+        // The port's OWN site-lisp contract (2026-12-01): the old
+        // EMACSLOADPATH mechanism never reached the native Emacs (its
+        // elisp-visible environment is snapshotted at startup; the
+        // probe runs saw the var unset and the app dirs absent from
+        // load-path), so site-start.el NEVER loaded and no readiness
+        // marker ever printed.  The app now installs every package
+        // file FLAT into files/site-lisp, which the port itself puts
+        // on load-path -- assert that contract here so a regression
+        // fails loudly instead of silently dead-config'ing the app.
+        File portSiteLisp = new File(filesDir, "site-lisp");
+        assertTrue("the port's site-lisp directory must exist: "
+                + portSiteLisp, portSiteLisp.isDirectory());
+        assertTrue("site-start.el must sit in the port's site-lisp",
+                new File(portSiteLisp, "site-start.el").isFile());
+        assertTrue("emacshell.el must sit in the port's site-lisp",
+                new File(portSiteLisp, "emacshell.el").isFile());
+        // Live evidence for the env-mechanism post-mortem: what does
+        // the process environment say NOW (null expected -- nothing
+        // sets it anymore; logged, not asserted).
+        try {
+            android.util.Log.i("EmacshellSmokeTest", "live EMACSLOADPATH: "
+                    + android.system.Os.getenv("EMACSLOADPATH"));
+        } catch (Throwable t) {
+            android.util.Log.i("EmacshellSmokeTest",
+                    "live EMACSLOADPATH lookup failed: " + t);
+        }
+
         File sources = new File(filesDir, "usr/etc/apt/sources.list");
         assertTrue("apt sources.list missing after bootstrap", sources.isFile());
 

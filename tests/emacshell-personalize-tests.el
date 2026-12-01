@@ -34,7 +34,7 @@
   "One pack per line; blank lines and whitespace tolerated."
   (ep-tests--with-home tmp
     (let* ((home (getenv "HOME"))
-           (site-lisp (expand-file-name ".emacs.d/site-lisp" tmp)))
+           (site-lisp (expand-file-name "site-lisp" tmp)))
       (setenv "HOME" tmp)
       (make-directory site-lisp 'parents)
       (with-temp-file (expand-file-name "auto-load-packs" site-lisp)

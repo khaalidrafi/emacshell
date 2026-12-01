@@ -3,9 +3,10 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; This file is APP CODE, not user config: EmacshellApplication
-;; re-installs the whole site-lisp/emacshell/ directory on every app
-;; start and puts it on EMACSLOADPATH, and site-start.el (next to this
-;; file) loads it for every Emacs the app starts.  That is what makes
+;; re-installs every file of the site-lisp/emacshell/ package FLAT
+;; into the Android port's own files/site-lisp directory on every app
+;; start, and site-start.el (installed beside it) loads for every
+;; Emacs the app starts.  That is what makes
 ;; these commands reach installs whose first-boot init.el predates
 ;; them -- init.el is user-owned and never rewritten, so new commands
 ;; can only ship through this package.

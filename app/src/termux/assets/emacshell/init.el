@@ -68,9 +68,9 @@ plain apps the ability to execute the system am wrapper."
                    "start" "-n" component)
     (message "Started %s" component)))
 
-;; Site-lisp packages the app ships are on EMACSLOADPATH already
-;; (EmacshellApplication installs every directory under
-;; assets/emacshell/ to ~/.emacs.d/site-lisp/<name>/).  As of the
+;; Site-lisp packages the app ships are already on load-path
+;; (EmacshellApplication installs every file under
+;; assets/emacshell/ flat into the port's files/site-lisp).  As of the
 ;; 2026-11-29 restructure the base APK bundles only the app's own
 ;; `emacshell' command package: personal packages are NOT
 ;; bundled anymore.  Install them from their repos / MELPA

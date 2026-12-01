@@ -4,8 +4,10 @@
 
 ;; Emacs loads `site-start' from any directory on `load-path' before
 ;; user init, unless started with -Q / --no-site-file.  Emacshell-
-;; Application puts this directory on EMACSLOADPATH for EVERY Emacs
-;; the app starts, which is how app-shipped commands reach installs
+;; The app installs this directory's files into files/site-lisp,
+;; the Android port's own site-lisp directory (on load-path by
+;; the port's contract), which is how app-shipped commands reach
+;; installs
 ;; whose first-boot init.el predates them (init.el is user-owned and
 ;; is never rewritten).
 ;;

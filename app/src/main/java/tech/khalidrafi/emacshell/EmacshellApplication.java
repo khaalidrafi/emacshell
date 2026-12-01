@@ -11,7 +11,6 @@ import android.content.pm.PackageManager;
 import android.Manifest;
 import android.os.Build;
 import android.os.Environment;
-import android.system.Os;
 import android.util.Log;
 
 import com.termux.app.TermuxActivity;
@@ -231,6 +230,19 @@ public final class EmacshellApplication extends Application
      * user-owned early-init.el/init.el, which are installed only if
      * absent.
      */
+    /** Delete dir and everything under it, best effort. */
+    private static void deleteRecursively(File dir) {
+        File[] entries = dir.listFiles();
+        if (entries != null)
+            for (File entry : entries) {
+                if (entry.isDirectory())
+                    deleteRecursively(entry);
+                else
+                    entry.delete();
+            }
+        dir.delete();
+    }
+
     private void installAssetControlFile(String asset, File dst) {
         File tmp = new File(dst.getParentFile(), dst.getName() + ".new");
         try (InputStream in = getAssets().open(asset);
@@ -259,30 +271,47 @@ public final class EmacshellApplication extends Application
      *
      * DISCOVERY IS DYNAMIC (Owner order 2026-11-29): every DIRECTORY
      * directly under the merged assets/emacshell/ tree becomes a
-     * site-lisp package, installed to files/.emacs.d/site-lisp/<name>
-     * and put on EMACSLOADPATH.  The base app therefore bundles only
-     * its own glue (emacshell: M-x termux, apt repair); feature
-     * modules (see FEATURES.md) and personalized downstream builders
-     * contribute additional packages purely by
-     * shipping asset directories -- no Java change needed, exactly
-     * like load-path entries.  Plain FILES at that level (currently
-     * early-init.el) are not site-lisp packages and are skipped.
+     * site-lisp package.  The base app therefore bundles only its own
+     * glue (emacshell: M-x termux, apt repair); feature modules (see
+     * FEATURES.md) and personalized downstream builders contribute
+     * additional packages purely by shipping asset directories -- no
+     * Java change needed.  Plain FILES at that level (currently
+     * early-init.el, init.el) are not site-lisp packages and are
+     * skipped.
      *
-     * These directories are re-installed on every boot: upgrading the
-     * app upgrades them.  User edits to these files have no promise
-     * of survival; local customization goes into the user-owned
-     * init.el instead (see README).
+     * THE PORT'S OWN SITE-LISP CONTRACT (Owner order 2026-12-01): the
+     * app installs every package's files FLAT into files/site-lisp/,
+     * the Android port's site-lisp directory, which the port itself
+     * puts on load-path (android.c android_site_load_path; it was
+     * visible on load-path in emulator run 46686465335 while the
+     * app-installed .emacs.d/site-lisp dirs never loaded).  The old
+     * EMACSLOADPATH mechanism NEVER WORKED: the variable set here in
+     * onCreate never reached the native Emacs's elisp-visible
+     * environment, so site-start.el never loaded and no marker ever
+     * printed (the 0.1.4 trains' red launch gates).  Flat file names
+     * across all packages must stay unique.
      *
-     * Each directory is also put on EMACSLOADPATH so the packages are
-     * loadable for EVERY install -- including installs whose
-     * first-boot init.el predates a given package (those files are
-     * user-owned and are never rewritten).  The trailing empty
-     * element keeps Emacs's default load-path intact: an empty
-     * element in EMACSLOADPATH stands for the default list.
+     * These files are re-installed on every boot: upgrading the app
+     * upgrades them.  User edits to these files have no promise of
+     * survival; local customization goes into the user-owned init.el
+     * instead (see README).
      */
     private void installVendoredPackages() {
-        File siteLisp = new File(new File(getFilesDir(), ".emacs.d"),
-                "site-lisp");
+        /* The port's site-lisp directory, on load-path by the port's
+           own contract -- no environment variable needed. */
+        File siteLisp = new File(getFilesDir(), "site-lisp");
+        /* Legacy layout from versions before 2026-12-01
+           (files/.emacs.d/site-lisp/<name>/): only ever held
+           app-installed packages that never loaded.  Remove it so no
+           stale copy shadows the real one. */
+        File legacy = new File(
+                new File(getFilesDir(), ".emacs.d"), "site-lisp");
+        if (legacy.isDirectory())
+            deleteRecursively(legacy);
+        if (!siteLisp.isDirectory() && !siteLisp.mkdirs()) {
+            Logger.logError(LOG_TAG, "Cannot create " + siteLisp);
+            return;
+        }
         String[] assetEntries;
         try {
             assetEntries = getAssets().list("emacshell");
@@ -293,7 +322,6 @@ public final class EmacshellApplication extends Application
         }
         if (assetEntries == null || assetEntries.length == 0)
             return;
-        StringBuilder path = new StringBuilder();
         for (String name : assetEntries) {
             String assetDir = "emacshell/" + name;
             /* Classify the entry: a loose FILE at this level is a
@@ -309,9 +337,7 @@ public final class EmacshellApplication extends Application
                         getAssets().open(assetDir).close();
                         looseFile = true;
                     } catch (IOException notAPlainFile) {
-                        /* An empty directory: fall through to the
-                           package path below (it installs nothing and
-                           still joins EMACSLOADPATH, harmless). */
+                        /* An empty directory: installs nothing. */
                     }
                 }
             } catch (IOException e) {
@@ -321,41 +347,54 @@ public final class EmacshellApplication extends Application
                 /* The auto-load pack list (generated at build time
                    from -Papp.autoLoadPacks): re-installed on every
                    boot so it upgrades with the app, unlike the
-                   user-owned early-init.el/init.el.  It lands next to
-                   the pack directories (site-lisp/auto-load-packs)
-                   where emacshell-personalize.el reads it.  Any other
-                   loose file at this level is handled elsewhere
-                   (early-init.el, init.el) or not at all. */
+                   user-owned early-init.el/init.el.  It lands in the
+                   port's site-lisp directory next to the package
+                   files, where emacshell-personalize.el reads it.
+                   Any other loose file at this level is handled
+                   elsewhere (early-init.el, init.el) or not at
+                   all. */
                 if ("auto-load-packs".equals(name)) {
                     installAssetControlFile(assetDir,
                             new File(siteLisp, name));
                 }
                 continue;
             }
-            /* Only directories are site-lisp packages (early-init.el
-               and other loose files are installed elsewhere). */
+            /* Only directories are site-lisp packages, installed
+               FLAT: every file in the package lands directly in
+               files/site-lisp/ so the port's load-path entry finds
+               them all. */
             if (entries == null)
                 continue;
-            File dir = new File(siteLisp, name);
-            if (!dir.isDirectory() && !dir.mkdirs()) {
-                Logger.logError(LOG_TAG, "Cannot create " + dir
-                        + "; " + name + " not installed");
+            installAssetDirFlat(assetDir, siteLisp);
+        }
+    }
+
+    /** Install every file under assetDir directly into dst (flat). */
+    private void installAssetDirFlat(String assetDir, File dst) {
+        String[] entries;
+        try {
+            entries = getAssets().list(assetDir);
+        } catch (IOException e) {
+            Logger.logErrorExtended(LOG_TAG,
+                    "Cannot list " + assetDir + ": " + e.getMessage());
+            return;
+        }
+        if (entries == null)
+            return;
+        for (String entry : entries) {
+            String childAsset = assetDir + "/" + entry;
+            String[] children = null;
+            try {
+                children = getAssets().list(childAsset);
+            } catch (IOException e) {
                 continue;
             }
-            installAssetDirRecursive(assetDir, dir);
-            if (path.length() > 0)
-                path.append(':');
-            path.append(dir.getAbsolutePath());
-        }
-        if (path.length() == 0)
-            return;
-        String existing = System.getenv("EMACSLOADPATH");
-        String loadpath = path + ":"
-                + (existing == null ? "" : existing);
-        try {
-            Os.setenv("EMACSLOADPATH", loadpath, true);
-        } catch (Exception e) {
-            Logger.logError(LOG_TAG, "Cannot set EMACSLOADPATH: " + e);
+            if (children != null && children.length > 0)
+                /* A subdirectory: recurse (also flat). */
+                installAssetDirFlat(childAsset, dst);
+            else
+                installAssetControlFile(childAsset,
+                        new File(dst, entry));
         }
     }
 
