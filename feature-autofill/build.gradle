@@ -10,10 +10,18 @@
 // EmacshellApplication (any directory under assets/emacshell/ becomes
 // site-lisp), and nothing here touches the vendored Emacs/termux
 // sources -- pkg-agnostic by construction.
+//
+// The settings label is a resValue generated from
+// -Papp.autofillLabel (default "Emacshell Autofill"), so a downstream
+// personalized builder rebrands the autofill service purely with the
+// property (same law as -Papp.labelBase for the launcher label, Owner
+// order 2026-12-01) -- no strings.xml patch needed ever again.
 
 plugins {
     id 'com.android.library'
 }
+
+def autofillLabel = rootProject.findProperty('app.autofillLabel') ?: 'Emacshell Autofill'
 
 android {
     namespace 'tech.khalidrafi.emacshell.autofill'
@@ -25,6 +33,10 @@ android {
         // binds the service on older devices.
         minSdk project.properties.minSdkVersion.toInteger()
         consumerProguardFiles 'consumer-rules.pro'
+        // The settings label shown as "<label>" for the autofill
+        // service entry.  resValue instead of strings.xml so a
+        // personalized builder rebrands purely with the property.
+        resValue 'string', 'autofill_service_label', autofillLabel
     }
 
     buildTypes {
