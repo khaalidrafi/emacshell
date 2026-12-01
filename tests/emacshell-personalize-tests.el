@@ -89,10 +89,14 @@ fired on the 0.1.4 trains)."
               ((symbol-function 'terpri) (lambda (&rest _) t))
               ((symbol-function 'princ)
                (lambda (s &rest _) (push s ep-captured))))
-      ;; No frame yet: nothing runs, nothing printed.
+      ;; No frame yet: nothing runs, no probe printed (native-comp may
+      ;; print unrelated "Compiling" chatter through princ; only the
+      ;; EMACSHELL_PERSONALIZE lines are ours).
       (emacshell-personalize--from-timer)
       (should (null emacshell-personalize--done))
-      (should (null ep-captured))
+      (should (null (cl-member-if
+                     (lambda (s) (string-match-p "EMACSHELL_PERSONALIZE" s))
+                     ep-captured)))
       ;; Frame up: the pass runs via the timer trigger.
       (cl-letf (((symbol-function 'display-graphic-p) (lambda (&rest _) t))
                 ((symbol-function 'window-live-p) (lambda (&rest _) t)))
