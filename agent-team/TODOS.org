@@ -166,6 +166,30 @@
    emacshell itself still bundles nothing.  emulator-smoke greps the
    marker (EMACSHELL_SMOKE_STARTUP_MARKER overrides);
    check.sh gates it all (70 checks green) + ERT for the loader.
+   RELEASED (2026-12-01): v0.2.3, release id 464794155, from dispatch
+   run 46649781833 (all flags, bootstrap run 46374943732), 8 assets
+   (4 signed APKs + sha256 sidecars).
+   INCIDENT+FIX (same day): every plain push run since f5779c3 was RED
+   at :app:installBootstrap -- the rolling bootstrap assets on
+   emacshell-packages[-distro]-v1 predated the 1b460bd rebuilds
+   (termux asset 5fba0bef... vs pin 8dd962c9...), and nothing
+   re-uploaded the rebuilt zips to the rolling tags.  Fixed by
+   re-uploading the pinned bootstrap artifacts (verified sha256 =
+   the pins) to both rolling tags; the termux bootstrap workflow run
+   should re-upload to the rolling tags itself (open row below).
+   OPEN: the emulator lane (runs 46649377605/46649773337) fails at
+   EmacshellSmokeTest.checkPrefixHealth: `pkg --check-mirror update'
+   exits 1 with pkg[93]: syntax error: unexpected operator/operand
+   '=~' -- under the shell that runs it there; the same check was
+   green at 8d1c786 with the same bootstrap, so the runner/emulator
+   image is the prime suspect (environment drift), not this repo.
+** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
+   The bootstrap workflow builds the pinned zips but does NOT upload
+   them to emacshell-packages[-distro]-v1; the pins and the rolling
+   assets drift silently until a plain push run dies at
+   installBootstrap (2026-12-01 incident).  Add the upload step (or a
+   rule: every pins/<flavor>.sha256 bump lands with the rolling asset
+   upload in the same change).
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
