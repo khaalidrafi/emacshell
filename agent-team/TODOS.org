@@ -221,6 +221,19 @@
      no environment variable anywhere.  The smoke asserts the
      contract (site-start.el + emacshell.el in files/site-lisp).
      Proven next by this lane green incl. EMACSHELL_STARTUP_OK.
+   - [2026-12-01] SHIPPED: emacshell v0.2.4 -- the config finally
+     LOADS on the port (the flat files/site-lisp install; the
+     emulator lane proved the full chain green at 5f87de5, run
+     46690535233: site-start -> personalize pass (hook trigger) ->
+     EMACSHELL_STARTUP_OK frame=gui buffer=*scratch* error=none).
+     Released from dispatch run 46696909820 (174d6ee, all flags,
+     bootstrap run 46374943732): 4 signed APKs + sha256 sidecars.
+     The premature first cut of the same tag from the
+     0.2.3-versioned APKs was deleted and recut from the
+     0.2.4-versioned build.  One emulator rerun pending: the 174d6ee
+     push run hit a runner-thread SIGABRT (roidJUnitRunner) AFTER
+     the smoke suite passed -- emulator flake, not a code regression
+     (the same code minus the version string was fully green).
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
