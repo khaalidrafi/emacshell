@@ -464,8 +464,14 @@ public class EmacshellSmokeTest {
         File etagFile = new File(listsDir, ".emacshell-emacshell-packages-v1.etag");
 
         // Exercise real `pkg --check-mirror update': fetches Release +
-        // Packages.* from GitHub Releases and saves ETag.
-        String pkgOut = runPrefixCmd(env, pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        // Packages.* from GitHub Releases and saves ETag.  Run the
+        // wrapper through its interpreter EXPLICITLY (runPkgCmd): on
+        // translated x86_64 emulators the API 35 image's script-shebang
+        // exec drifted (2026-12-01: the script ran under /system/bin/sh
+        // and died at pkg[93] on bash's `=~`), while the same translated
+        // bash runs fine as a direct exec.  Emulator artifact, not an
+        // app bug: real arm64 devices exec the shebang.
+        String pkgOut = runPkgCmd(env, pkgFile.getAbsolutePath(), "--check-mirror", "update");
         assertTrue("fetched Release missing after pkg update: " + fetchedRelease,
                 fetchedRelease.isFile() && fetchedRelease.length() > 0);
         assertTrue("saved ETag file missing after pkg update: " + etagFile,
@@ -484,7 +490,7 @@ public class EmacshellSmokeTest {
                 hasPackagesIndex);
 
         // Second invocation hits the saved ETag HEAD fast-path and skips fetch.
-        String pkgOut2 = runPrefixCmd(env, pkgFile.getAbsolutePath(), "--check-mirror", "update");
+        String pkgOut2 = runPkgCmd(env, pkgFile.getAbsolutePath(), "--check-mirror", "update");
         assertTrue("expected repeat pkg update to skip index fetch, got: " + pkgOut2,
                 pkgOut2.contains("skipping index fetch"));
 
@@ -567,7 +573,7 @@ public class EmacshellSmokeTest {
             // here -- see the comment above.  The still-working parts
             // of the post-upgrade check stay: a real binary must
             // still run from the (unmodified) prefix.
-            runPrefixCmd(env, pkgFile.getAbsolutePath(),
+            runPkgCmd(env, pkgFile.getAbsolutePath(),
                     "upgrade", "-y", "--download-only",
                     "-o", "Dpkg::Options::=--force-confdef",
                     "-o", "Dpkg::Options::=--force-confold");
@@ -576,7 +582,7 @@ public class EmacshellSmokeTest {
                     "curl --version | head -n1");
             return;
         }
-        runPrefixCmd(env, pkgFile.getAbsolutePath(),
+        runPkgCmd(env, pkgFile.getAbsolutePath(),
                 "upgrade", "-y",
                 "-o", "Dpkg::Options::=--force-confdef",
                 "-o", "Dpkg::Options::=--force-confold");
@@ -591,6 +597,15 @@ public class EmacshellSmokeTest {
                 "curl --version | head -n1");
         assertTrue("curl --version failed after upgrade/reinstall: " + postUpgradeOut,
                 postUpgradeOut.contains("curl "));
+    }
+
+    private String runPkgCmd(java.util.Map<String, String> env, String... args) throws Exception {
+        // The pkg wrapper's shebang points at the prefix's own bash;
+        // exec the interpreter explicitly (see checkPrefixHealth).
+        String[] cmd = new String[args.length + 1];
+        cmd[0] = new File(prefixBin(), "bash").getAbsolutePath();
+        System.arraycopy(args, 0, cmd, 1, args.length);
+        return runPrefixCmd(env, cmd);
     }
 
     private String runPrefixCmd(java.util.Map<String, String> env, String... cmd) throws Exception {
