@@ -19,4 +19,12 @@
 
 (require 'emacshell nil t)
 
+;; Personalization (Owner order 2026-12-01): auto-loaded config packs
+;; (-Papp.autoLoadPacks at build time; the list ships as the
+;; site-lisp/auto-load-packs control file).  Interactive-only: batch
+;; mode must stay side-effect-free, and the packs themselves defer to
+;; window-setup-hook (see emacshell-personalize.el).
+(unless noninteractive
+  (require 'emacshell-personalize nil t))
+
 ;;; site-start.el ends here
