@@ -73,7 +73,7 @@ def appVersionName = project.findProperty('app.versionName') ?: '0.2.0'
 // list> names site-lisp packages (assets/emacshell/<name>/) that
 // site-start REQUIRES for every interactive Emacs the app starts,
 // AFTER the initial GUI frame is up -- the deferred-startup pattern
-// proven by the khalidmacs 0.1.4 launch-crash fix, moved into the
+// proven by a downstream 0.1.4 launch-crash fix, moved into the
 // base (see emacshell-personalize.el).  Default: no packs -- the
 // base app bundles only its own glue and auto-loads nothing.
 def autoLoadPacks = (project.findProperty('app.autoLoadPacks') ?: '')

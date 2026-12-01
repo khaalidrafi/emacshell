@@ -5,7 +5,7 @@
 ;; Personalization, moved INTO the base (Owner order, Discord
 ;; 2026-12-01: "We'll reduce divergence by adding personalization
 ;; feature to Emacshell which will be able to do whatever branding and
-;; personalization you did for Khalidmacs").
+;; personalization you did for [the personalized build]").
 ;;
 ;; A build passes -Papp.autoLoadPacks=<comma list>; the build ships the
 ;; list as the plain asset file assets/emacshell/auto-load-packs, which
@@ -14,18 +14,18 @@
 ;; (assets/emacshell/<name>/ -> site-lisp/<name>/, on EMACSLOADPATH)
 ;; for every interactive Emacs the app starts.
 ;;
-;; WHEN the packs load is the deferred-startup pattern proven by the
-;; khalidmacs 0.1.4 launch-crash fix, now generalized: site-start.el
+;; WHEN the packs load is the deferred-startup pattern proven by a
+;; downstream 0.1.4 launch-crash fix, now generalized: site-start.el
 ;; loads BEFORE early-init.el, package-activate-all,
 ;; frame-initialize, tool-bar-setup and user init -- loading packs
-;; there crashed khalidmacs 0.1.3 (config ran with no GUI frame and
+;; there crashed a downstream 0.1.3 release (config ran with no GUI frame and
 ;; no user init).  So everything defers to `window-setup-hook': packs
 ;; load AFTER the initial frame is live and user init has completed.
 ;; A pack's entry file provides its own feature name
 ;; (site-lisp/<name>/<name>.el providing `<name>'); a pack loaded at
 ;; window-setup time can run its setup directly (after-init-time is
 ;; non-nil), one loaded earlier must add its own hook -- the same
-;; convention the khalidmacs pack uses, so existing packs work
+;; convention that downstream pack uses, so existing packs work
 ;; unchanged.
 ;;
 ;; Batch mode never loads packs (noninteractive guard): scripts run

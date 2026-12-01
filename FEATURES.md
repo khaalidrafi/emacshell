@@ -105,7 +105,52 @@ feature patches should work like this."
 
 ## Personalized builds
 
-The Owner's personalized build repo (its own repo, nothing of it
-lives here) builds on this mechanism: it can flip flags on and add
-its own asset/site-lisp packages without forking Emacshell's app
-code.
+Personalization is a **base capability** (Owner order, Discord
+2026-12-01: Emacshell does "whatever branding and personalization"
+a downstream overlay did), so a downstream builder — its own repo,
+nothing of it lives here — rebrands and personalizes **purely with
+`-P` properties + asset packs**, without forking or patching
+Emacshell's app code:
+
+| Property | Default | What it personalizes |
+|----------|---------|----------------------|
+| `-Papp.apkBase` | `emacshell` | release APK file-name base |
+| `-Papp.labelBase` | `Emacshell` | launcher/recents label (`"<Base> (Termux)"`) |
+| `-Papp.appIdBase` | `emacshell` | applicationId base (side-by-side installs; apt-repo names are ABI and stay) |
+| `-Papp.versionName` | Emacshell's own | the app's version line |
+| `-Papp.autofillLabel` | `Emacshell Autofill` | the autofill service label in settings (this was a downstream overlay's only strings.xml patch — no tracked resource is personalized anymore) |
+| `-Papp.autoLoadPacks` | *(none)* | comma list of site-lisp packs to **auto-load** |
+| `-Pemacs.features` | *(none; releases ship all flags)* | feature flags to compile in |
+
+**Config packs.** Every directory under `assets/emacshell/` already
+becomes a site-lisp package (`~/.emacs.d/site-lisp/<name>/`, on
+`EMACSLOADPATH` — dynamic discovery, no Java change).
+`-Papp.autoLoadPacks=<names>` makes the pack's entry point load for
+every **interactive** Emacs the app starts, **after the initial GUI
+frame is up** (`window-setup-hook`, first-error captured): the
+deferred-startup pattern proven by a downstream build's 0.1.4 launch-crash
+fix (the 0.1.3 crash was config loading too early, with no frame and
+no user init).  The build ships the list as a control file
+(`auto-load-packs`) that re-installs on every boot.  Pack entry
+convention: `site-lisp/<name>/<name>.el` providing `<name>`; when
+the loader requires it at window-setup time, `after-init-time` is
+set and the pack may set up directly (a pack loaded earlier must add
+its own `window-setup-hook` — that downstream pack follows this and
+works unchanged).
+
+**Readiness marker.** Once the frame is up and every auto-load pack
+has been attempted, the base prints
+`EMACSHELL_STARTUP_OK frame=... buffer=... error=...` to
+external-debugging-output: THE launch gate for every base
+(`emulator-smoke.sh` greps it in logcat; override the marker name for
+a downstream lane via `EMACSHELL_SMOKE_STARTUP_MARKER`).  A missing
+marker means Emacs never reached a ready frame — the failure class
+that downstream 0.1.3 crash belonged to.
+
+**Vendoring packs from pins.** The base bundles only its own glue
+(no-bundling law, per repo): a downstream repo pins a pack's source
+(`pins/<pack>.txt`: repo / ref / commit), checks it out at that pin
+and copies the tree into `assets/emacshell/<pack>/` before
+assembling (a downstream overlay's `app/apply.sh` is the working
+example) — this stays downstream forever, like the per-appIdBase
+repo/CI/bootstrap/apt-repo and the pack contents themselves.

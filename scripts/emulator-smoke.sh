@@ -83,7 +83,7 @@ fi
 # external-debugging-output once the GUI frame is up and every
 # auto-load pack has been attempted) is THE launch gate: the suite
 # above proves the process lived, this proves Emacs actually reached
-# a ready frame -- the crash khalidmacs 0.1.3 shipped (dead config at
+# a ready frame -- the launch crash a downstream 0.1.3 release shipped (dead config at
 # window-setup time with the process still alive) would have failed
 # exactly here.  EMACSHELL_SMOKE_STARTUP_MARKER overrides the marker
 # name for downstream lanes whose pack prints its own line; the
