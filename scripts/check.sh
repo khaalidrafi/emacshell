@@ -454,6 +454,29 @@ else
     echo "skip emacshell-bridge byte-compile + ERT (no emacs binary; CI runs this gate)"
     total=$((total+1))
 fi
+personalize_el="app/src/emacshell/assets/emacshell/emacshell/emacshell-personalize.el"
+if command -v "${EMACS_BIN}" >/dev/null 2>&1; then
+    pers_bc="$("${EMACS_BIN}" --batch -L "$(dirname "${personalize_el}")" \
+                   -f batch-byte-compile "${personalize_el}" 2>&1)"
+    pers_rc=$?
+    rm -f "${personalize_el}c"
+    if [ ${pers_rc} -eq 0 ] && ! printf '%s' "${pers_bc}" \
+            | grep -qE ':[0-9]+:[0-9]+: ([Ww]arning|[Ee]rror)'; then
+        ok "emacshell-personalize.el byte-compiles clean"
+    else
+        bad "emacshell-personalize.el byte-compile has warnings/errors"
+    fi
+    if "${EMACS_BIN}" --batch -L "$(dirname "${personalize_el}")" \
+            -l tests/emacshell-personalize-tests.el \
+            -f ert-run-tests-batch-and-exit >/dev/null 2>&1; then
+        ok "emacshell-personalize ERT suite green (pack list + readiness line)"
+    else
+        bad "emacshell-personalize ERT suite FAILED"
+    fi
+else
+    echo "skip emacshell-personalize byte-compile + ERT (no emacs binary; CI runs this gate)"
+    total=$((total+1))
+fi
 
 # --- personalization gate (Owner order 2026-12-01) ----------------------------------
 # Personalization is a BASE capability now: per-feature label

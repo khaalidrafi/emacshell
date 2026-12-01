@@ -1,0 +1,77 @@
+;;; emacshell-personalize-tests.el --- ERT for the pack loader -*- lexical-binding: t; -*-
+
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;; Tests for emacshell-personalize.el's pure parts: the pack-list
+;; parser (site-lisp/auto-load-packs: one name per line, blank lines
+;; and surrounding whitespace tolerated) and the batch-mode guard
+;; (noninteractive never registers the window-setup hook).
+
+;;; Code:
+
+(require 'ert)
+(require 'cl-lib)
+(require 'emacshell-personalize)
+
+(defmacro ep-tests--with-home (tmp &rest body)
+  "Run BODY with HOME bound to a temp dir; bind TMP to its name."
+  (declare (indent 1))
+  `(let ((,tmp (make-temp-file "ep-tests-" 'dir))
+         (process-environment (copy-sequence process-environment)))
+     (unwind-protect
+         (progn ,@body)
+       (delete-directory ,tmp 'recursive))))
+
+(ert-deftest ep-tests-pack-names-empty-when-no-file ()
+  "No control file: no packs, no error."
+  (ep-tests--with-home tmp
+    (let ((home (getenv "HOME")))
+      (setenv "HOME" tmp)
+      (should (null (emacshell-personalize--pack-names)))
+      (setenv "HOME" home))))
+
+(ert-deftest ep-tests-pack-names-reads-list ()
+  "One pack per line; blank lines and whitespace tolerated."
+  (ep-tests--with-home tmp
+    (let* ((home (getenv "HOME"))
+           (site-lisp (expand-file-name ".emacs.d/site-lisp" tmp)))
+      (setenv "HOME" tmp)
+      (make-directory site-lisp 'parents)
+      (with-temp-file (expand-file-name "auto-load-packs" site-lisp)
+        (insert " khalid-like-pack \n\npassword-store-android\n\n"))
+      (should (equal (emacshell-personalize--pack-names)
+                     '("khalid-like-pack" "password-store-android")))
+      (setenv "HOME" home))))
+
+(ert-deftest ep-tests-load-pack-missing-records-error ()
+  "A pack with no entry file records one error, no signal."
+  (let ((emacshell-personalize--error nil))
+    (emacshell-personalize--load-pack "no-such-pack-anywhere")
+    (should (string-match-p
+             "no-such-pack-anywhere"
+             (or emacshell-personalize--error "")))))
+
+(ert-deftest ep-tests-run-prints-startup-ok ()
+  "The readiness line names frame, buffer and first error."
+  (let ((emacshell-personalize--done nil)
+        (emacshell-personalize--error nil)
+        (ep-captured))
+    (cl-letf (((symbol-function 'emacshell-personalize--pack-names) #'ignore)
+              ((symbol-function 'display-graphic-p) (lambda () t))
+              ((symbol-function 'redisplay) #'ignore)
+              ((symbol-function 'terpri) (lambda (&rest _) t))
+              ((symbol-function 'princ)
+               (lambda (s &rest _) (push s ep-captured))))
+      (emacshell-personalize--run)
+      (should (equal emacshell-personalize--done t))
+      (should (string-match-p
+               "EMACSHELL_STARTUP_OK frame=gui buffer=.* error=none"
+               (mapconcat #'identity (reverse ep-captured) ""))))))
+
+(ert-deftest ep-tests-batch-guard-defers ()
+  "Batch mode never registers the hook (site-start must stay
+side-effect-free for `emacs --batch')."
+  (should (equal noninteractive (null (memq
+       #'emacshell-personalize--run window-setup-hook)))))
+
+;;; emacshell-personalize-tests.el ends here
