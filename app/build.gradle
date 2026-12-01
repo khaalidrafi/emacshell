@@ -67,7 +67,7 @@ def labelBase = project.findProperty('app.labelBase') ?: 'Emacshell'
 // Human version (-Papp.versionName=<x.y.z>, default Emacshell's own).
 // Downstream personalized builders keep their own version line; the
 // versionCode scheme (api*100 + base) is shared and stays put.
-def appVersionName = project.findProperty('app.versionName') ?: '0.2.0'
+def appVersionName = project.findProperty('app.versionName') ?: '0.2.3'
 // Auto-loaded config packs (Owner order, Discord 2026-12-01:
 // personalization moves into the base).  -Papp.autoLoadPacks=<comma
 // list> names site-lisp packages (assets/emacshell/<name>/) that
