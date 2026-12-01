@@ -77,6 +77,27 @@ if ! grep -q 'OK ([0-9]* test' instrumentation.log; then
   echo "::error::no successful test-run summary in instrumentation.log; treating as failure"
   exit 1
 fi
+
+# --- startup-marker gate (Owner order 2026-12-01) ---------------------------------
+# EMACSHELL_STARTUP_OK (printed by emacshell-personalize.el to
+# external-debugging-output once the GUI frame is up and every
+# auto-load pack has been attempted) is THE launch gate: the suite
+# above proves the process lived, this proves Emacs actually reached
+# a ready frame -- the crash khalidmacs 0.1.3 shipped (dead config at
+# window-setup time with the process still alive) would have failed
+# exactly here.  EMACSHELL_SMOKE_STARTUP_MARKER overrides the marker
+# name for downstream lanes whose pack prints its own line; the
+# literal `none` skips the gate (not recommended).
+STARTUP_MARKER="${EMACSHELL_SMOKE_STARTUP_MARKER:-EMACSHELL_STARTUP_OK}"
+if [ "${STARTUP_MARKER}" != "none" ]; then
+  if grep -q "${STARTUP_MARKER}" emacshell-logcat.txt; then
+    echo "startup marker seen: ${STARTUP_MARKER}"
+  else
+    echo "::error::no ${STARTUP_MARKER} line in logcat -- Emacs never reached a ready frame (see emacshell-logcat.txt)"
+    exit 1
+  fi
+fi
+
 if [ "${RC}" -ne 0 ]; then
   exit "${RC}"
 fi
