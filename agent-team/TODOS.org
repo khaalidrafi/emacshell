@@ -234,6 +234,22 @@
      push run hit a runner-thread SIGABRT (roidJUnitRunner) AFTER
      the smoke suite passed -- emulator flake, not a code regression
      (the same code minus the version string was fully green).
+   - [2026-12-02] SHIPPED DOWNSTREAM: khalidmacs v0.1.4 from the
+     v0.2.4 line -- the khalidmacs retrain went GREEN end-to-end at
+     overlay 94d4b40 with base bba7ccd (run 46709113750: bootstrap +
+     apt repo + 4 signed APKs + install-smoke, the
+     KHALIDMACS_STARTUP_OK gate passing cold AND warm on every APK --
+     the marker mechanism this row landed, proven on the emulator at
+     last).  The two retrains that died before it (46703858822 at
+     482c572, then the bba7ccd re-pin) were THIS repo's bootstrap
+     patch bugs (wrapper template dollar escapes, then the TAB
+     heredoc terminators), both fixed on this branch.  Released as
+     4 APKs + sha256 sidecars:
+     github.com/khaalidrafi/khalidmacs-android/releases/tag/v0.1.4
+     (the release's own provenance was corrected after the cut: the
+     first body cited run 46655227123, which failed at the gate; the
+     shipped APK digests were verified against the green run's
+     artifacts and the tag moved to 94d4b40).
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
