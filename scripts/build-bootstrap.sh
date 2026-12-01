@@ -404,7 +404,7 @@ replacement = r'''termux_step_post_make_install() {
                 # emacshell: custom-prefix apt repository
                 WEIGHT=1
                 MAIN="${emacshell_repo_url}"
-	EMACSHELL_MIRROR
+        EMACSHELL_MIRROR
 
         # Keep conffiles aligned with the pruned mirrors tree so dpkg does not
         # expect missing regional mirror files.
@@ -546,9 +546,9 @@ replacement = r'''termux_step_post_make_install() {
                                 # after ONE update).
                                 local fresh_ua fresh_hdrs fresh_etag
                                 fresh_ua="Termux-PKG/2.0 release-checker (termux-tools) Emacshell (${emacshell_pkg})"
-                                fresh_hdrs="$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent "$fresh_ua" "$REPO_URL/Release" 2>/dev/null || true)"
-                                fresh_etag="$(printf '%s\n' "$fresh_hdrs" | tr -d '\r' | awk 'tolower($1)=="etag:" {val=$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
-                                [ -n "$fresh_etag" ] && printf '%s' "$fresh_etag" > "$PENDING_ETAG_FILE" 2>/dev/null || true
+                                fresh_hdrs="\$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent "\$fresh_ua" "\$REPO_URL/Release" 2>/dev/null || true)"
+                                fresh_etag="\$(printf '%s\n' "\$fresh_hdrs" | tr -d '\r' | awk 'tolower(\$1)=="etag:" {val=\$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
+                                [ -n "\$fresh_etag" ] && printf '%s' "\$fresh_etag" > "\$PENDING_ETAG_FILE" 2>/dev/null || true
                                 echo "changed"
                                 return 0
                         fi
@@ -777,7 +777,7 @@ replacement = r'''termux_step_post_make_install() {
                         echo "Unknown command: '\$CMD' (run 'pkg help' for usage information)"
                         exit 1
                 fi
-	EMACSHELL_PKG
+        EMACSHELL_PKG
         chmod 0700 "$TERMUX_PREFIX/bin/pkg"
 
         cat > "$TERMUX_PREFIX/bin/termux-change-repo" <<-EMACSHELL_TCR
@@ -791,7 +791,7 @@ replacement = r'''termux_step_post_make_install() {
                 fi
                 echo "[*] Emacshell uses its own custom-prefix repository (${emacshell_repo_tag})."
                 pkg --check-mirror update
-	EMACSHELL_TCR
+        EMACSHELL_TCR
         chmod 0700 "$TERMUX_PREFIX/bin/termux-change-repo"
 
         TERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"
