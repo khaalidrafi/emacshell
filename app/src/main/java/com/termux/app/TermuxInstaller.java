@@ -499,7 +499,7 @@ public final class TermuxInstaller {
             }
 
             boolean purgedCache = false;
-            String pkgMarker = "# emacshell: custom-prefix pkg wrapper v2";
+            String pkgMarker = "# emacshell: custom-prefix pkg wrapper v3";
             File pkgFile = new File(TERMUX_PREFIX_DIR_PATH, "bin/pkg");
             String pkgContent = pkgFile.exists() ? readSmallUtf8File(pkgFile) : null;
             if (pkgContent == null || !pkgContent.contains(pkgMarker)) {
@@ -544,7 +544,7 @@ public final class TermuxInstaller {
                 .replace("https://", "").replace("http://", "")
                 .replace("/", "_") + "_._";
         return "#!" + p + "/bin/bash\n"
-            + "# emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)\n"
+            + "# emacshell: custom-prefix pkg wrapper v3 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)\n"
             + "set -eu\n\n"
             + "if [[ \"$(id -u)\" == \"0\" ]]; then\n"
             + "\techo \"Error: Cannot run 'pkg' command as root\"\n"
@@ -654,6 +654,17 @@ public final class TermuxInstaller {
             + "check_remote_release_status() {\n"
             + "\trm -f \"$PENDING_ETAG_FILE\"\n"
             + "\tif ! has_local_repo_index; then\n"
+            + "\t\t# Fresh install: HEAD the Release so the ETag lands\n"
+            + "\t\t# in PENDING_ETAG_FILE and run_apt_update_with_etag saves\n"
+            + "\t\t# it after apt update -- every successful update must\n"
+            + "\t\t# leave an ETag behind, or fresh installs re-fetch\n"
+            + "\t\t# forever (the emulator lane asserts the file after\n"
+            + "\t\t# ONE update).\n"
+            + "\t\tlocal fresh_ua fresh_hdrs fresh_etag\n"
+            + "\t\tfresh_ua=\"Termux-PKG/2.0 release-checker (termux-tools) Emacshell (" + packageName + ")\"\n"
+            + "\t\tfresh_hdrs=\"$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent \"$fresh_ua\" \"$REPO_URL/Release\" 2>/dev/null || true)\"\n"
+            + "\t\tfresh_etag=\"$(printf '%s\\n' \"$fresh_hdrs\" | tr -d '\\r' | awk 'tolower($1)==\"etag:\" {val=$0} END{sub(/^[^:]*:[[:space:]]*/, \"\", val); print val}')\"\n"
+            + "\t\t[ -n \"$fresh_etag\" ] && printf '%s' \"$fresh_etag\" > \"$PENDING_ETAG_FILE\" 2>/dev/null || true\n"
             + "\t\techo \"changed\"\n"
             + "\t\treturn 0\n"
             + "\tfi\n"

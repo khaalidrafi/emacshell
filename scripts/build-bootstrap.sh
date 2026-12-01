@@ -416,7 +416,7 @@ replacement = r'''termux_step_post_make_install() {
 
         cat > "$TERMUX_PREFIX/bin/pkg" <<-EMACSHELL_PKG
                 #!${TERMUX_PREFIX}/bin/bash
-                # emacshell: custom-prefix pkg wrapper v2 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)
+                # emacshell: custom-prefix pkg wrapper v3 (never rotates to upstream com.termux mirrors; skips apt update when no newer release exists)
                 set -eu
 
                 if [[ "\$(id -u)" == "0" ]]; then
@@ -537,6 +537,18 @@ replacement = r'''termux_step_post_make_install() {
                 check_remote_release_status() {
                         rm -f "\$PENDING_ETAG_FILE"
                         if ! has_local_repo_index; then
+                                # Fresh install: HEAD the Release so the ETag
+                                # lands in PENDING_ETAG_FILE and
+                                # run_apt_update_with_etag saves it after apt
+                                # update -- every successful update must leave
+                                # an ETag behind, or fresh installs re-fetch
+                                # forever (the emulator lane asserts the file
+                                # after ONE update).
+                                local fresh_ua fresh_hdrs fresh_etag
+                                fresh_ua="Termux-PKG/2.0 release-checker (termux-tools) Emacshell (${emacshell_pkg})"
+                                fresh_hdrs="$(timeout 12 curl -fsSLI --connect-timeout 8 --max-time 10 --user-agent "$fresh_ua" "$REPO_URL/Release" 2>/dev/null || true)"
+                                fresh_etag="$(printf '%s\n' "$fresh_hdrs" | tr -d '\r' | awk 'tolower($1)=="etag:" {val=$0} END{sub(/^[^:]*:[[:space:]]*/, "", val); print val}')"
+                                [ -n "$fresh_etag" ] && printf '%s' "$fresh_etag" > "$PENDING_ETAG_FILE" 2>/dev/null || true
                                 echo "changed"
                                 return 0
                         fi

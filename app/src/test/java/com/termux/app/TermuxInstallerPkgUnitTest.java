@@ -198,7 +198,7 @@ public class TermuxInstallerPkgUnitTest {
                 prefix, pkgName, repoTag, repoUrl, cacheDir);
 
         assertTrue(script.startsWith("#!" + prefix + "/bin/bash\n"));
-        assertTrue(script.contains("# emacshell: custom-prefix pkg wrapper v2"));
+        assertTrue(script.contains("# emacshell: custom-prefix pkg wrapper v3"));
         assertTrue(script.contains("REPO_TAG=\"" + repoTag + "\""));
         assertTrue(script.contains("REPO_URL=\"" + repoUrl + "\""));
         // LIST_PREFIX is derived from the repo URL (apt names its list

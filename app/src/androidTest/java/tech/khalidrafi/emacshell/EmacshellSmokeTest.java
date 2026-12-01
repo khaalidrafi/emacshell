@@ -408,13 +408,13 @@ public class EmacshellSmokeTest {
         long healthDeadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(45);
         while (System.currentTimeMillis() < healthDeadline) {
             String pkgText = readAll(pkgFile);
-            if (pkgText.contains("custom-prefix pkg wrapper v2"))
+            if (pkgText.contains("custom-prefix pkg wrapper v3"))
                 break;
             Thread.sleep(500);
         }
         String pkgScript = readAll(pkgFile);
         assertTrue("bin/pkg must enforce emacshell-packages v2: " + pkgScript,
-                pkgScript.contains("custom-prefix pkg wrapper v2"));
+                pkgScript.contains("custom-prefix pkg wrapper v3"));
         assertFalse("bin/pkg must not reference removed repo bundle: " + pkgScript,
                 pkgScript.contains("bundled/"));
 
