@@ -183,6 +183,25 @@
    '=~' -- under the shell that runs it there; the same check was
    green at 8d1c786 with the same bootstrap, so the runner/emulator
    image is the prime suspect (environment drift), not this repo.
+   - [2026-12-01] DIAGNOSIS (the 0.1.4 train evidence): the
+     khalidmacs retrain 46655227123 failed its launch gate the SAME
+     way the released 0.1.3 run 46386509497 behaved underneath its
+     weak survival-only gate: NO startup line ever printed (not
+     KHALIDMACS_STARTUP_OK, not EMACSHELL_STARTUP_OK) while the
+     process stayed alive idling in the command loop (debuggerd:
+     the Emacs main thread blocked in an input-read syscall; the
+     Java renderer kept drawing).  Prime suspect:
+     `window-setup-hook' never runs on the Android port (or runs
+     before site-start arms it), so the whole deferred-marker
+     mechanism is dead on device.  LANDED: emacshell-personalize.el
+     now also arms a repeating 3 s fallback timer that runs the same
+     pass once a graphic frame exists, plus stage probes
+     (EMACSHELL_PERSONALIZE site-start loaded / pass trigger=...)
+     so a red gate names its stage; the smoke echoes the probes.
+     checkPrefixHealth runs pkg through its bash explicitly
+     (emulator shebang drift, real arm64 devices exec the shebang
+     fine).  Next: this lane green proves the marker mechanism;
+     then khalidmacs re-pins and retrains 0.1.4.
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling

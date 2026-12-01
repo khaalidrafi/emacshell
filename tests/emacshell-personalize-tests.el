@@ -52,26 +52,60 @@
              (or emacshell-personalize--error "")))))
 
 (ert-deftest ep-tests-run-prints-startup-ok ()
-  "The readiness line names frame, buffer and first error."
+  "The readiness line names frame, buffer and first error, and the
+pass probe names the trigger."
   (let ((emacshell-personalize--done nil)
         (emacshell-personalize--error nil)
+        (emacshell-personalize--fallback-timer nil)
         (ep-captured))
     (cl-letf (((symbol-function 'emacshell-personalize--pack-names) #'ignore)
               ((symbol-function 'display-graphic-p) (lambda () t))
               ((symbol-function 'redisplay) #'ignore)
+              ((symbol-function 'cancel-timer) #'ignore)
               ((symbol-function 'terpri) (lambda (&rest _) t))
               ((symbol-function 'princ)
                (lambda (s &rest _) (push s ep-captured))))
-      (emacshell-personalize--run)
+      (emacshell-personalize--run 'hook)
       (should (equal emacshell-personalize--done t))
+      (should (string-match-p
+               "EMACSHELL_PERSONALIZE pass trigger=hook"
+               (mapconcat #'identity (reverse ep-captured) "")))
       (should (string-match-p
                "EMACSHELL_STARTUP_OK frame=gui buffer=.* error=none"
                (mapconcat #'identity (reverse ep-captured) ""))))))
 
+(ert-deftest ep-tests-fallback-timer-runs-pass-once-frame-exists ()
+  "With no frame yet the fallback is a no-op; once a graphic
+frame exists it runs the pass (the window-setup hook that never
+fired on the 0.1.4 trains)."
+  (let ((emacshell-personalize--done nil)
+        (emacshell-personalize--error nil)
+        (emacshell-personalize--fallback-timer nil)
+        (ep-captured))
+    (cl-letf (((symbol-function 'emacshell-personalize--pack-names) #'ignore)
+              ((symbol-function 'display-graphic-p) (lambda (&rest _) nil))
+              ((symbol-function 'redisplay) #'ignore)
+              ((symbol-function 'cancel-timer) #'ignore)
+              ((symbol-function 'terpri) (lambda (&rest _) t))
+              ((symbol-function 'princ)
+               (lambda (s &rest _) (push s ep-captured))))
+      ;; No frame yet: nothing runs, nothing printed.
+      (emacshell-personalize--from-timer)
+      (should (null emacshell-personalize--done))
+      (should (null ep-captured))
+      ;; Frame up: the pass runs via the timer trigger.
+      (cl-letf (((symbol-function 'display-graphic-p) (lambda (&rest _) t))
+                ((symbol-function 'window-live-p) (lambda (&rest _) t)))
+        (emacshell-personalize--from-timer)
+        (should (equal emacshell-personalize--done t))
+        (should (string-match-p
+                 "EMACSHELL_PERSONALIZE pass trigger=timer"
+                 (mapconcat #'identity (reverse ep-captured) "")))))))
+
 (ert-deftest ep-tests-batch-guard-defers ()
-  "Batch mode never registers the hook (site-start must stay
-side-effect-free for `emacs --batch')."
+  "Batch mode never registers the hook nor the fallback timer
+(site-start must stay side-effect-free for `emacs --batch')."
   (should (equal noninteractive (null (memq
-       #'emacshell-personalize--run window-setup-hook)))))
+       #'emacshell-personalize--from-hook window-setup-hook)))))
 
 ;;; emacshell-personalize-tests.el ends here

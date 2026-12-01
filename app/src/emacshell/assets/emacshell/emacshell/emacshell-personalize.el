@@ -28,6 +28,14 @@
 ;; convention that downstream pack uses, so existing packs work
 ;; unchanged.
 ;;
+;; However, the downstream 0.1.4 release trains (2026-12-01) never
+;; printed ANY readiness line while the process stayed alive idling
+;; in the command loop: `window-setup-hook' never ran there (or ran
+;; empty).  So a repeating FALLBACK TIMER (3 s) also runs the same
+;; pass once a graphic frame exists, and stage probes print at load
+;; time and at pass start: the launch gate either turns green or the
+;; last printed line names the stage that died.
+;;
 ;; Batch mode never loads packs (noninteractive guard): scripts run
 ;; `emacs --batch' with the same environment, and site-start must
 ;; stay side-effect-free there.
@@ -78,10 +86,28 @@
          (setq emacshell-personalize--error msg))
        (message "emacshell-personalize: pack error: %s" msg)))))
 
-(defun emacshell-personalize--run ()
-  "Load the auto-load packs and report readiness (window-setup time)."
+(defvar emacshell-personalize--fallback-timer nil
+  "Repeating fallback timer running the pass if the hook never does.")
+
+(defun emacshell-personalize--note (fmt &rest args)
+  "Print a diagnostic line (external-debugging-output; logcat on Android)."
+  (ignore-errors
+    (princ (apply #'format fmt args) 'external-debugging-output)))
+
+(defun emacshell-personalize--run (trigger)
+  "Load the auto-load packs and report readiness.
+TRIGGER names the caller for the diagnostic line: `hook', `timer'
+or `direct'."
   (unless emacshell-personalize--done
     (setq emacshell-personalize--done t)
+    (when emacshell-personalize--fallback-timer
+      (cancel-timer emacshell-personalize--fallback-timer)
+      (setq emacshell-personalize--fallback-timer nil))
+    ;; Stage probe: proves the pass STARTED.  A missing readiness
+    ;; line after this probe means a pack load blocks -- not a dead
+    ;; hook (the 0.1.4 trains printed nothing at all).
+    (emacshell-personalize--note
+     "EMACSHELL_PERSONALIZE pass trigger=%s\n" trigger)
     (dolist (name (emacshell-personalize--pack-names))
       (emacshell-personalize--load-pack name))
     (when (display-graphic-p)
@@ -98,12 +124,44 @@
              (or emacshell-personalize--error "none"))
      'external-debugging-output)))
 
+(defun emacshell-personalize--from-hook ()
+  "Run the auto-load pass from `window-setup-hook'."
+  (emacshell-personalize--run 'hook))
+
+(defun emacshell-personalize--from-timer ()
+  "Run the pass from the fallback timer; no-op while no frame exists."
+  (cond
+   (emacshell-personalize--done
+    (when emacshell-personalize--fallback-timer
+      (cancel-timer emacshell-personalize--fallback-timer)
+      (setq emacshell-personalize--fallback-timer nil)))
+   ((and (display-graphic-p)
+         (window-live-p (selected-window)))
+    (emacshell-personalize--run 'timer))))
+
+(defun emacshell-personalize--schedule-fallback ()
+  "Arm the repeating fallback timer (some builds never run the hook)."
+  (unless (or noninteractive emacshell-personalize--fallback-timer)
+    (setq emacshell-personalize--fallback-timer
+          (run-at-time 3 3 #'emacshell-personalize--from-timer))))
+
 (unless noninteractive
   (if after-init-time
       ;; Loaded after init (e.g. a pack loaded us late): run now.
-      (emacshell-personalize--run)
-    ;; The normal path: site-start loads this file before init, defer.
-    (add-hook 'window-setup-hook #'emacshell-personalize--run)))
+      (emacshell-personalize--run 'direct)
+    ;; The normal path: site-start loads this file before init,
+    ;; defer to `window-setup-hook'.  But the 0.1.4 trains proved
+    ;; some builds never run that hook (no marker ever printed
+    ;; while the process idled in the command loop), so ALSO arm a
+    ;; repeating fallback that runs the same pass once a graphic
+    ;; frame exists, and print a load-time probe: site-start ran,
+    ;; the channel works, and the next missing line names the stage
+    ;; that died (Owner order 2026-12-01: the launch gate must turn
+    ;; green or name its stage).
+    (add-hook 'window-setup-hook #'emacshell-personalize--from-hook)
+    (emacshell-personalize--note
+     "EMACSHELL_PERSONALIZE site-start loaded\n")
+    (emacshell-personalize--schedule-fallback)))
 
 (provide 'emacshell-personalize)
 

@@ -94,6 +94,12 @@ if [ "${STARTUP_MARKER}" != "none" ]; then
     echo "startup marker seen: ${STARTUP_MARKER}"
   else
     echo "::error::no ${STARTUP_MARKER} line in logcat -- Emacs never reached a ready frame (see emacshell-logcat.txt)"
+    # Stage probes from emacshell-personalize.el name the last live stage:
+    # no probe at all => site-start never loaded; the load probe but no
+    # pass probe => neither the hook nor the fallback timer ran; the pass
+    # probe but no marker => a pack load blocks.
+    grep -E 'EMACSHELL_PERSONALIZE' emacshell-logcat.txt \
+      | sed 's/^/probe: /' || echo "probe: no EMACSHELL_PERSONALIZE line at all (site-start never loaded)"
     exit 1
   fi
 fi
