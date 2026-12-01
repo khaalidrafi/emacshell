@@ -119,6 +119,38 @@
      launch, wait out the bootstrap unpack -- storage must appear
      exactly once in the Files app; a crash leaves its report under
      the app's storage root in crash/ (HOME/crash).
+** TODO v0.2.3: generic personalization -- kill the khalidmacs overlay :P0:design:
+   SCHEDULED: <2026-12-02 Wed 12:00>
+   DEADLINE: <2026-12-04 Fri 23:59 -3h>
+   :PROPERTIES:
+   :EFFORT:   4:00
+   :END:
+   Owner order (Discord, 2026-12-01): "We'll reduce divergence by
+   adding personalization feature to Emacshell which will be able to
+   do whatever branding and personalization you did for Khalidmacs."
+   The khalidmacs overlay today = pins + 2 file patches + asset
+   copies; everything but the pins should become base capability:
+   1. -Papp.autofillLabel (default 'Emacshell Autofill'): kills the
+      ONLY strings.xml patch (feature labels become per-base
+      properties alongside labelBase/apkBase).
+   2. Config packs: assets/emacshell/<name>/ already installs to
+      ~/.emacs.d/site-lisp/<name>/ (existing dynamic discovery); add
+      a generic -Papp.autoLoadPacks=<list> so site-start requires
+      each pack's entry point AFTER the GUI frame is up
+      (window-setup-hook, noninteractive-guarded, first-error
+      capture -- the deferred-startup pattern proven in the
+      khalidmacs 0.1.4 fix moves INTO the base), and a base
+      readiness line (EMACSHELL_STARTUP_OK frame=... buffer=...
+      error=...) becomes the launch-gate marker for every base
+      (emulator-smoke is already parameterized via EMACSHELL_SMOKE_*).
+   3. Vendored packs from pins: pins/<pack>.txt (repo/branch/commit)
+      + a build step copying the pinned tree into assets/emacshell/
+      -- the overlay's password-store-android pinning becomes a base
+      mechanism; the no-bundling law stays per-repo (emacshell
+      bundles nothing, each base repo pins its own).
+   Stays downstream forever: the per-appIdBase repo/CI/bootstrap/apt
+   repo (Owner order 2026-11-30), the pins, the pack CONTENTS.  The
+   overlay shrinks to: pins + -P properties + pack files.
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
