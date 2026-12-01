@@ -224,6 +224,32 @@ public final class EmacshellApplication extends Application
         }
     }
 
+    /**
+     * Copy one asset to dst, REPLACING any previous version (atomic
+     * rename).  Used for build-generated control files that must
+     * upgrade with the app (auto-load-packs) -- unlike the
+     * user-owned early-init.el/init.el, which are installed only if
+     * absent.
+     */
+    private void installAssetControlFile(String asset, File dst) {
+        File tmp = new File(dst.getParentFile(), dst.getName() + ".new");
+        try (InputStream in = getAssets().open(asset);
+             OutputStream out = new FileOutputStream(tmp)) {
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) > 0)
+                out.write(buffer, 0, n);
+            out.flush();
+            if (!tmp.renameTo(dst))
+                throw new IOException("rename of " + tmp + " failed");
+            Logger.logInfo(LOG_TAG, "Installed " + dst);
+        } catch (IOException e) {
+            tmp.delete();
+            Logger.logErrorExtended(LOG_TAG,
+                    "Failed to install " + dst + ": " + e.getMessage());
+        }
+    }
+
     /* ------------------------------------------------------------------ */
     /* Vendored Elisp packages (site-lisp).                                */
     /* ------------------------------------------------------------------ */
@@ -270,14 +296,46 @@ public final class EmacshellApplication extends Application
         StringBuilder path = new StringBuilder();
         for (String name : assetEntries) {
             String assetDir = "emacshell/" + name;
-            /* Only directories are site-lisp packages (early-init.el
-               and other loose files are installed elsewhere). */
+            /* Classify the entry: a loose FILE at this level is a
+               control file, not a package.  AssetManager.list()
+               returns an empty array both for plain files and for
+               empty directories; only a plain file can be opened. */
+            String[] entries = null;
+            boolean looseFile = false;
             try {
-                if (getAssets().list(assetDir).length == 0)
-                    continue;
+                entries = getAssets().list(assetDir);
+                if (entries.length == 0) {
+                    try {
+                        getAssets().open(assetDir).close();
+                        looseFile = true;
+                    } catch (IOException notAPlainFile) {
+                        /* An empty directory: fall through to the
+                           package path below (it installs nothing and
+                           still joins EMACSLOADPATH, harmless). */
+                    }
+                }
             } catch (IOException e) {
                 continue;
             }
+            if (looseFile) {
+                /* The auto-load pack list (generated at build time
+                   from -Papp.autoLoadPacks): re-installed on every
+                   boot so it upgrades with the app, unlike the
+                   user-owned early-init.el/init.el.  It lands next to
+                   the pack directories (site-lisp/auto-load-packs)
+                   where emacshell-personalize.el reads it.  Any other
+                   loose file at this level is handled elsewhere
+                   (early-init.el, init.el) or not at all. */
+                if ("auto-load-packs".equals(name)) {
+                    installAssetControlFile(assetDir,
+                            new File(siteLisp, name));
+                }
+                continue;
+            }
+            /* Only directories are site-lisp packages (early-init.el
+               and other loose files are installed elsewhere). */
+            if (entries == null)
+                continue;
             File dir = new File(siteLisp, name);
             if (!dir.isDirectory() && !dir.mkdirs()) {
                 Logger.logError(LOG_TAG, "Cannot create " + dir

@@ -68,6 +68,39 @@ def labelBase = project.findProperty('app.labelBase') ?: 'Emacshell'
 // Downstream personalized builders keep their own version line; the
 // versionCode scheme (api*100 + base) is shared and stays put.
 def appVersionName = project.findProperty('app.versionName') ?: '0.2.0'
+// Auto-loaded config packs (Owner order, Discord 2026-12-01:
+// personalization moves into the base).  -Papp.autoLoadPacks=<comma
+// list> names site-lisp packages (assets/emacshell/<name>/) that
+// site-start REQUIRES for every interactive Emacs the app starts,
+// AFTER the initial GUI frame is up -- the deferred-startup pattern
+// proven by the khalidmacs 0.1.4 launch-crash fix, moved into the
+// base (see emacshell-personalize.el).  Default: no packs -- the
+// base app bundles only its own glue and auto-loads nothing.
+def autoLoadPacks = (project.findProperty('app.autoLoadPacks') ?: '')
+        .toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+autoLoadPacks.each { pack ->
+    if (!(pack ==~ /[a-zA-Z0-9][a-zA-Z0-9-]*/)) {
+        throw new GradleException(
+            "invalid pack name '${pack}' in -Papp.autoLoadPacks " +
+            '(letters, digits, hyphen; it must be an assets/emacshell/<name>/ directory)')
+    }
+}
+// The list ships as the plain asset file assets/emacshell/auto-load-packs
+// (a loose file at that level is NOT a site-lisp package --
+// EmacshellApplication installs it as the control file next to
+// site-lisp/).  Written at configuration time into a generated assets
+// dir: merged into the APK like any other asset, regenerated on every
+// build, and ABSENT when no packs are requested (the base APK's asset
+// tree stays byte-identical without the property).
+def personalizationAssets = rootProject.layout.buildDirectory
+        .dir("generated/emacshell-personalization/assets").get().asFile
+def autoLoadFile = new File(new File(personalizationAssets, 'emacshell'), 'auto-load-packs')
+autoLoadFile.parentFile.mkdirs()
+if (autoLoadPacks.isEmpty()) {
+    autoLoadFile.delete()
+} else {
+    autoLoadFile.text = autoLoadPacks.join('\n') + '\n'
+}
 def gnuApkMarker = rootProject.file('build/gnu-apk-extracted')
 if (gnuApkMarker.exists()) {
     def markerApi = gnuApkMarker.readLines().find { it.trim() }?.trim()?.split(/\s+/)?.getAt(1)
@@ -189,6 +222,10 @@ android {
             // automatic src/<flavor>/assets source sets.
             res.srcDirs += 'src/emacshell/res'
             assets.srcDirs += 'src/emacshell/assets'
+            // The generated auto-load-packs control file (from
+            // -Papp.autoLoadPacks; empty dir when the property is
+            // unset, so the base build is unchanged).
+            assets.srcDirs += new File(personalizationAssets, '.')
         }
     }
 
