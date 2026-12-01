@@ -151,6 +151,21 @@
    Stays downstream forever: the per-appIdBase repo/CI/bootstrap/apt
    repo (Owner order 2026-11-30), the pins, the pack CONTENTS.  The
    overlay shrinks to: pins + -P properties + pack files.
+   SHIPPED (2026-12-01, ai/main 4d07fea..bd3d282): 1. the autofill
+   label is a resValue from -Papp.autofillLabel (strings.xml entry
+   deleted; check.sh enforces the property is the single provider).
+   2. -Papp.autoLoadPacks=<list> ships as the auto-load-packs
+   control asset; EmacshellApplication installs it (loose files at
+   assets/emacshell/ = control files); emacshell-personalize.el
+   (site-start, interactive-only) requires each pack at
+   window-setup-hook, first-error captured, and prints the
+   EMACSHELL_STARTUP_OK frame/buffer/error readiness line; the pack
+   entry convention (site-lisp/<name>/<name>.el providing <name>)
+   keeps the existing downstream pack working unchanged.
+   3. documented as the pin-and-vendor pattern (FEATURES.md);
+   emacshell itself still bundles nothing.  emulator-smoke greps the
+   marker (EMACSHELL_SMOKE_STARTUP_MARKER overrides);
+   check.sh gates it all (70 checks green) + ERT for the loader.
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
