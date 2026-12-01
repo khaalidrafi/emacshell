@@ -10,6 +10,14 @@
 
 ;;; Code:
 
+;; Startup probe (see early-init.el): name this stage and the
+;; load-path that reached user init.
+(unless noninteractive
+  (ignore-errors
+    (princ (format "EMACSHELL_INIT loaded load-path=%s\n"
+                   (mapconcat #'identity load-path ":"))
+           'external-debugging-output)))
+
 (defun emacshell-home ()
   "Return the app home directory (the Android port's HOME)."
   (or (getenv "HOME") (expand-file-name "~/")))

@@ -10,6 +10,17 @@
 
 ;;; Code:
 
+;; Startup probe (Owner order 2026-12-01: the launch gate must turn
+;; green or name its stage): the 0.1.4 trains printed NO startup line
+;; at all -- no site-start probe, no marker -- so each init stage now
+;; names itself in logcat (external-debugging-output lands there via
+;; the port's stderr pipe).
+(unless noninteractive
+  (ignore-errors
+    (princ (format "EMACSHELL_EARLY_INIT loaded EMACSLOADPATH=%s\n"
+                   (or (getenv "EMACSLOADPATH") "unset"))
+           'external-debugging-output)))
+
 (let* ((home (or (getenv "HOME")
                  ;; The Android port of Emacs always sets HOME to the
                  ;; app's files directory; expand-file-name is a
