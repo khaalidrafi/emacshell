@@ -250,6 +250,25 @@
      first body cited run 46655227123, which failed at the gate; the
      shipped APK digests were verified against the green run's
      artifacts and the tag moved to 94d4b40).
+   - [2026-12-02] LANDED (3dca9a1): elisp-level branding controls
+     -- the personalization story is now complete end to end (Owner
+     order, Discord 2026-12-02: "have you added personalization so
+     that anybody can personalize it?  Brand further on the Emacs
+     Lisp level; I can still see the Emacs logo on start").
+     -Papp.inhibitSplashScreen=true ships the inhibit-splash control
+     (site-start applies it BEFORE user init, so the GNU splash
+     never shows on any downstream build) and
+     -Papp.startupBuffer=<name> ships startup-buffer
+     (initial-buffer-choice becomes a get-buffer-create of that
+     name: the first frame opens the branded buffer, not
+     *scratch*).  Both optional and absent by default (base APK
+     byte-identical); ERT 10/10, check.sh 71/71.  First adopter:
+     khalidmacs (overlay 969aa20) -- the workflow passes both
+     properties, the pack ships a branded dashboard
+     (khalidmacs-dashboard.el, byte-identical to the desktop
+     khalidmacs repo's personal/ copy) that fills *khalidmacs* at
+     window-setup with today's agenda in it; the desktop repo uses
+     the same file via initial-buffer-choice (ai/dashboard there).
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
