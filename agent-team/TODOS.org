@@ -269,6 +269,16 @@
      khalidmacs repo's personal/ copy) that fills *khalidmacs* at
      window-setup with today's agenda in it; the desktop repo uses
      the same file via initial-buffer-choice (ai/dashboard there).
+   - [2026-12-02] SHIPPED DOWNSTREAM (the v0.2.3 personalization
+     story, complete): khalidmacs v0.1.5 -- the branding release --
+     cut from overlay 77f365c on THIS branch's branding controls
+     (3dca9a1).  Green run 46897500944 (8/8 jobs): install-smoke
+     installed AND launched every APK on the emulator and the gate
+     greped KHALIDMACS_STARTUP_OK naming buffer=*khalidmacs* --
+     first frame is the branded dashboard, no GNU splash.  Release:
+     github.com/khaalidrafi/khalidmacs-android/releases/tag/v0.1.5
+     (release id 466585401, 4 signed APKs + sha256 sidecars, all
+     sizes verified server-side post-upload).
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
