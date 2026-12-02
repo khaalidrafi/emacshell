@@ -51,6 +51,8 @@
 
 ;;; Code:
 
+(require 'subr-x)
+
 (defvar emacshell-personalize--done nil
   "Non-nil once the auto-load pass has run.")
 
@@ -76,6 +78,47 @@ port's contract (android.c android_site_load_path) -- not
         (split-string
          (buffer-substring-no-properties (point-min) (point-max))
          "\n" t "[ \t]+")))))
+
+(defun emacshell-personalize--read-control (name)
+  "Return the trimmed contents of site-lisp control file NAME, or nil."
+  (let ((file (expand-file-name
+               name (emacshell-personalize--site-lisp))))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (string-trim (buffer-substring-no-properties
+                      (point-min) (point-max)))))))
+
+(defun emacshell-personalize--apply-branding-controls ()
+  "Apply the elisp-level branding control files, if present.
+
+Build-generated, optional control files in the site-lisp root
+(Owner order, Discord 2026-12-02 -- \"brand/personalize further
+on the Emacs Lisp level\"):
+
+- inhibit-splash (-Papp.inhibitSplashScreen=true): set
+  `inhibit-startup-screen'/`inhibit-splash-screen' so the GNU
+  Emacs splash is never the first screen of a personalized build
+  (the pack's own first screen takes over at window-setup).
+
+- startup-buffer (-Papp.startupBuffer=<name>): point
+  `initial-buffer-choice' at a get-buffer-create of that name, so
+  the first frame opens the branded buffer instead of *scratch*.
+  A FUNCTION is installed, never a plain string: a string would
+  be visited as a FILE when no buffer with that name exists yet.
+
+Site-start must call this before user init: the splash decision
+happens during command-line-1.  Batch mode never applies anything
+(here for symmetry; site-start already guards)."
+  (unless noninteractive
+    (when (emacshell-personalize--read-control "inhibit-splash")
+      (setq inhibit-startup-screen t
+            inhibit-splash-screen t))
+    (let ((buffer-name (emacshell-personalize--read-control
+                        "startup-buffer")))
+      (when (and buffer-name (not (string-empty-p buffer-name)))
+        (setq initial-buffer-choice
+              (lambda () (get-buffer-create buffer-name)))))))
 
 (defun emacshell-personalize--load-pack (name)
   "Require pack NAME, recording the first failure."

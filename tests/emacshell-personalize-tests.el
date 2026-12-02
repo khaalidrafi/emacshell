@@ -112,4 +112,62 @@ fired on the 0.1.4 trains)."
   (should (equal noninteractive (null (memq
        #'emacshell-personalize--from-hook window-setup-hook)))))
 
+;; --- elisp-level branding controls (Owner order 2026-12-02) ------------------
+
+(ert-deftest ep-tests-read-control-nil-when-absent ()
+  "No control file: nil, no error."
+  (ep-tests--with-home tmp
+    (let ((home (getenv "HOME")))
+      (setenv "HOME" tmp)
+      (should (null (emacshell-personalize--read-control "inhibit-splash")))
+      (should (null (emacshell-personalize--read-control "startup-buffer")))
+      (setenv "HOME" home))))
+
+(ert-deftest ep-tests-branding-inhibit-splash ()
+  "The inhibit-splash control sets both splash inhibitors."
+  (ep-tests--with-home tmp
+    (let ((home (getenv "HOME")))
+      (setenv "HOME" tmp)
+      (make-directory (expand-file-name "site-lisp" tmp) 'parents)
+      (with-temp-file (expand-file-name "site-lisp/inhibit-splash" tmp)
+        (insert "true\n"))
+      (let ((inhibit-startup-screen nil)
+            (inhibit-splash-screen nil))
+        ;; noninteractive is t under ERT batch; the guard must still
+        ;; let the branding pass run when invoked from an
+        ;; interactive Emacs -- so call the interactive path directly.
+        (let ((noninteractive nil))
+          (emacshell-personalize--apply-branding-controls))
+        (should (equal inhibit-startup-screen t))
+        (should (equal inhibit-splash-screen t)))
+      (setenv "HOME" home))))
+
+(ert-deftest ep-tests-branding-startup-buffer ()
+  "The startup-buffer control installs a FUNCTION returning the
+named buffer (never a plain string: strings get visited as files)."
+  (ep-tests--with-home tmp
+    (let ((home (getenv "HOME")))
+      (setenv "HOME" tmp)
+      (make-directory (expand-file-name "site-lisp" tmp) 'parents)
+      (with-temp-file (expand-file-name "site-lisp/startup-buffer" tmp)
+        (insert "*a-branded-buffer*\n"))
+      (let ((initial-buffer-choice nil))
+        (let ((noninteractive nil))
+          (emacshell-personalize--apply-branding-controls))
+        (should (functionp initial-buffer-choice))
+        (should (equal (buffer-name (funcall initial-buffer-choice))
+                       "*a-branded-buffer*")))
+      (setenv "HOME" home))))
+
+(ert-deftest ep-tests-branding-no-controls-leaves-vars ()
+  "Without control files, the startup variables stay untouched."
+  (ep-tests--with-home tmp
+    (let ((home (getenv "HOME")))
+      (setenv "HOME" tmp)
+      (let ((initial-buffer-choice 'untouched))
+        (let ((noninteractive nil))
+          (emacshell-personalize--apply-branding-controls))
+        (should (equal initial-buffer-choice 'untouched)))
+      (setenv "HOME" home))))
+
 ;;; emacshell-personalize-tests.el ends here

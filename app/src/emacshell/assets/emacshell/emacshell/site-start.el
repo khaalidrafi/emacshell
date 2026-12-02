@@ -26,7 +26,17 @@
 ;; site-lisp/auto-load-packs control file).  Interactive-only: batch
 ;; mode must stay side-effect-free, and the packs themselves defer to
 ;; window-setup-hook (see emacshell-personalize.el).
+;;
+;; The elisp-level branding controls (Owner order, Discord 2026-12-02:
+;; inhibit-splash / startup-buffer) also live there -- site-start runs
+;; BEFORE the init files and BEFORE frame-initialize, and the splash
+;; decision happens during command-line-1, so this is the only spot
+;; where suppressing the GNU splash and pointing
+;; `initial-buffer-choice' at the branded buffer can still take
+;; effect; a pack loaded at window-setup could not un-show a splash.
 (unless noninteractive
-  (require 'emacshell-personalize nil t))
+  (require 'emacshell-personalize nil t)
+  (when (fboundp 'emacshell-personalize--apply-branding-controls)
+    (emacshell-personalize--apply-branding-controls)))
 
 ;;; site-start.el ends here

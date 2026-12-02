@@ -101,6 +101,40 @@ if (autoLoadPacks.isEmpty()) {
 } else {
     autoLoadFile.text = autoLoadPacks.join('\n') + '\n'
 }
+// Elisp-level branding controls (Owner order, Discord 2026-12-02:
+// "brand/personalize further on the Emacs Lisp level" -- the GNU
+// splash must not be the first screen of a personalized build).
+// -Papp.inhibitSplashScreen=true ships the `inhibit-splash' control
+// file: site-start sets inhibit-startup-screen before init files,
+// so the GNU Emacs splash never shows (the pack's own first screen
+// takes over at window-setup instead).
+// -Papp.startupBuffer=<name> ships the `startup-buffer' control
+// file (contents: the buffer name): site-start points
+// `initial-buffer-choice' at a get-buffer-create of that name, so
+// the FIRST frame opens the branded buffer instead of *scratch*.
+// Defaults: both off -- the base APK's asset tree stays
+// byte-identical without the properties.
+def inhibitSplash = (project.findProperty('app.inhibitSplashScreen')
+        ?: '').toString().toBoolean()
+def inhibitSplashFile = new File(new File(personalizationAssets, 'emacshell'), 'inhibit-splash')
+if (inhibitSplash) {
+    inhibitSplashFile.text = 'true\n'
+} else {
+    inhibitSplashFile.delete()
+}
+def startupBuffer = (project.findProperty('app.startupBuffer')
+        ?: '').toString().trim()
+def startupBufferFile = new File(new File(personalizationAssets, 'emacshell'), 'startup-buffer')
+if (startupBuffer.isEmpty()) {
+    startupBufferFile.delete()
+} else {
+    if (!(startupBuffer ==~ /[*A-Za-z0-9 _.-]+/)) {
+        throw new GradleException(
+            "invalid startup buffer name '${startupBuffer}' in -Papp.startupBuffer " +
+            '(word characters, space, dot, dash, asterisk only)')
+    }
+    startupBufferFile.text = startupBuffer + '\n'
+}
 def gnuApkMarker = rootProject.file('build/gnu-apk-extracted')
 if (gnuApkMarker.exists()) {
     def markerApi = gnuApkMarker.readLines().find { it.trim() }?.trim()?.split(/\s+/)?.getAt(1)

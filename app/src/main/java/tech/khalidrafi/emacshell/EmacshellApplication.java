@@ -64,6 +64,13 @@ public final class EmacshellApplication extends Application
 
     private static final String LOG_TAG = "EmacshellApplication";
 
+    /** Build-generated loose assets under assets/emacshell/ that
+     * install as site-lisp control files (see installSiteLispAssets). */
+    private static final java.util.List<String> CONTROL_FILES =
+            java.util.Arrays.asList("auto-load-packs",
+                                    "inhibit-splash",
+                                    "startup-buffer");
+
     /** Set once the bootstrap kick-off happened for this process. */
     private boolean mBootstrapStarted;
 
@@ -344,16 +351,23 @@ public final class EmacshellApplication extends Application
                 continue;
             }
             if (looseFile) {
-                /* The auto-load pack list (generated at build time
-                   from -Papp.autoLoadPacks): re-installed on every
-                   boot so it upgrades with the app, unlike the
-                   user-owned early-init.el/init.el.  It lands in the
-                   port's site-lisp directory next to the package
-                   files, where emacshell-personalize.el reads it.
+                /* Build-generated control files: re-installed on
+                   every boot so they upgrade with the app, unlike
+                   the user-owned early-init.el/init.el.  They land
+                   in the port's site-lisp directory next to the
+                   package files, where site-start.el and
+                   emacshell-personalize.el read them:
+                   - auto-load-packs (from -Papp.autoLoadPacks): the
+                     pack list required at window-setup time.
+                   - inhibit-splash (from -Papp.inhibitSplashScreen):
+                     suppress the GNU Emacs splash so the branded
+                     first screen owns startup.
+                   - startup-buffer (from -Papp.startupBuffer): the
+                     buffer name for `initial-buffer-choice'.
                    Any other loose file at this level is handled
                    elsewhere (early-init.el, init.el) or not at
                    all. */
-                if ("auto-load-packs".equals(name)) {
+                if (CONTROL_FILES.contains(name)) {
                     installAssetControlFile(assetDir,
                             new File(siteLisp, name));
                 }
