@@ -112,62 +112,94 @@ fired on the 0.1.4 trains)."
   (should (equal noninteractive (null (memq
        #'emacshell-personalize--from-hook window-setup-hook)))))
 
-;; --- elisp-level branding controls (Owner order 2026-12-02) ------------------
+;; --- pack early EL: pure-Elisp branding (Owner order 2026-12-03) -------------
+;;
+;; "You don't need to modify Android code to change startup buffer.
+;; It can be changed through EL": a pack ships <name>-early.el,
+;; site-start loads it before user init and the first frame, and
+;; everything branding (splash, first buffer, logo) is plain EL.
 
-(ert-deftest ep-tests-read-control-nil-when-absent ()
-  "No control file: nil, no error."
-  (ep-tests--with-home tmp
-    (let ((home (getenv "HOME")))
-      (setenv "HOME" tmp)
-      (should (null (emacshell-personalize--read-control "inhibit-splash")))
-      (should (null (emacshell-personalize--read-control "startup-buffer")))
-      (setenv "HOME" home))))
-
-(ert-deftest ep-tests-branding-inhibit-splash ()
-  "The inhibit-splash control sets both splash inhibitors."
+(ert-deftest ep-tests-early-absent-no-op ()
+  "A pack with no early file: no error, nothing recorded."
   (ep-tests--with-home tmp
     (let ((home (getenv "HOME")))
       (setenv "HOME" tmp)
       (make-directory (expand-file-name "site-lisp" tmp) 'parents)
-      (with-temp-file (expand-file-name "site-lisp/inhibit-splash" tmp)
-        (insert "true\n"))
+      (with-temp-file (expand-file-name "site-lisp/auto-load-packs" tmp)
+        (insert "a-pack\n"))
+      (let ((emacshell-personalize--error nil))
+        (let ((noninteractive nil))
+          (emacshell-personalize--load-early-packs))
+        (should (null emacshell-personalize--error)))
+      (setenv "HOME" home))))
+
+(ert-deftest ep-tests-early-applied-pure-el ()
+  "The early file's EL runs at the early phase: splash inhibited,
+the LOGO replaced (fancy-splash-image -- the personalization
+feature supports changing the logo), first buffer branded."
+  (ep-tests--with-home tmp
+    (let ((home (getenv "HOME")))
+      (setenv "HOME" tmp)
+      (make-directory (expand-file-name "site-lisp" tmp) 'parents)
+      (with-temp-file (expand-file-name "site-lisp/auto-load-packs" tmp)
+        (insert "my-brand\n"))
+      (with-temp-file (expand-file-name "site-lisp/my-brand.el" tmp)
+        (insert "(provide 'my-brand)\n"))
+      (with-temp-file (expand-file-name "site-lisp/my-brand-early.el" tmp)
+        (insert "\
+(setq inhibit-startup-screen t
+      inhibit-splash-screen t)
+(setq fancy-splash-image
+      (expand-file-name \"my-logo.ppm\"
+                       (file-name-directory load-file-name)))
+(setq initial-buffer-choice
+      (lambda () (get-buffer-create \"*my-brand*\")))
+"))
       (let ((inhibit-startup-screen nil)
-            (inhibit-splash-screen nil))
-        ;; noninteractive is t under ERT batch; the guard must still
-        ;; let the branding pass run when invoked from an
-        ;; interactive Emacs -- so call the interactive path directly.
+            (inhibit-splash-screen nil)
+            (fancy-splash-image nil)
+            (initial-buffer-choice nil))
         (let ((noninteractive nil))
-          (emacshell-personalize--apply-branding-controls))
+          (emacshell-personalize--load-early-packs))
         (should (equal inhibit-startup-screen t))
-        (should (equal inhibit-splash-screen t)))
-      (setenv "HOME" home))))
-
-(ert-deftest ep-tests-branding-startup-buffer ()
-  "The startup-buffer control installs a FUNCTION returning the
-named buffer (never a plain string: strings get visited as files)."
-  (ep-tests--with-home tmp
-    (let ((home (getenv "HOME")))
-      (setenv "HOME" tmp)
-      (make-directory (expand-file-name "site-lisp" tmp) 'parents)
-      (with-temp-file (expand-file-name "site-lisp/startup-buffer" tmp)
-        (insert "*a-branded-buffer*\n"))
-      (let ((initial-buffer-choice nil))
-        (let ((noninteractive nil))
-          (emacshell-personalize--apply-branding-controls))
+        (should (equal inhibit-splash-screen t))
+        (should (equal fancy-splash-image
+                       (expand-file-name "my-logo.ppm"
+                                         (expand-file-name "site-lisp" tmp))))
         (should (functionp initial-buffer-choice))
         (should (equal (buffer-name (funcall initial-buffer-choice))
-                       "*a-branded-buffer*")))
+                       "*my-brand*")))
       (setenv "HOME" home))))
 
-(ert-deftest ep-tests-branding-no-controls-leaves-vars ()
-  "Without control files, the startup variables stay untouched."
+(ert-deftest ep-tests-early-error-recorded-not-signaled ()
+  "A broken early file records its error; later packs still load."
+  ;; Special, so the let-binding below is dynamic: the LOADED file's
+  ;; setq reaches it (lexical bindings are invisible to load).
+  (defvar ep-tests--good-brand-loaded nil)
   (ep-tests--with-home tmp
     (let ((home (getenv "HOME")))
       (setenv "HOME" tmp)
-      (let ((initial-buffer-choice 'untouched))
+      (make-directory (expand-file-name "site-lisp" tmp) 'parents)
+      (with-temp-file (expand-file-name "site-lisp/auto-load-packs" tmp)
+        (insert "broken-brand\ngood-brand\n"))
+      (with-temp-file (expand-file-name "site-lisp/broken-brand-early.el" tmp)
+        (insert "(this is not elisp\n"))
+      (with-temp-file (expand-file-name "site-lisp/good-brand-early.el" tmp)
+        (insert "(setq ep-tests--good-brand-loaded t)\n"))
+      (let ((ep-tests--good-brand-loaded nil)
+            (emacshell-personalize--error nil))
         (let ((noninteractive nil))
-          (emacshell-personalize--apply-branding-controls))
-        (should (equal initial-buffer-choice 'untouched)))
+          (emacshell-personalize--load-early-packs))
+        (should (string-match-p
+                 "broken-brand-early"
+                 (or emacshell-personalize--error "")))
+        (should (equal ep-tests--good-brand-loaded t)))
       (setenv "HOME" home))))
+
+(ert-deftest ep-tests-early-batch-guard ()
+  "Batch mode never loads early EL (site-start must stay
+side-effect-free for `emacs --batch')."
+  (let ((noninteractive t))
+    (should (null (emacshell-personalize--load-early-packs)))))
 
 ;;; emacshell-personalize-tests.el ends here

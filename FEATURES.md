@@ -122,9 +122,10 @@ Emacshell's app code:
 | `-Papp.autoLoadPacks` | *(none)* | comma list of site-lisp packs to **auto-load** |
 | `-Pemacs.features` | *(none; releases ship all flags)* | feature flags to compile in |
 
-**Config packs.** Every directory under `assets/emacshell/` already
-becomes a site-lisp package (`~/.emacs.d/site-lisp/<name>/`, on
-`EMACSLOADPATH` — dynamic discovery, no Java change).
+**Config packs.** Every directory under `assets/emacshell/` becomes a
+site-lisp package — installed FLAT into the Android port's own
+`files/site-lisp/` (on `load-path` by the port's contract; no
+environment variable ever crosses the Java/native boundary).
 `-Papp.autoLoadPacks=<names>` makes the pack's entry point load for
 every **interactive** Emacs the app starts, **after the initial GUI
 frame is up** (`window-setup-hook`, first-error captured): the
@@ -137,6 +138,40 @@ the loader requires it at window-setup time, `after-init-time` is
 set and the pack may set up directly (a pack loaded earlier must add
 its own `window-setup-hook` — that downstream pack follows this and
 works unchanged).
+
+**Branding is pure Elisp (early pack EL).** The splash, the first
+frame's buffer and the **logo** need no build property and no
+Android code (Owner order, Discord 2026-12-03: "you don't need to
+modify Android code to change startup buffer.  It can be changed
+through EL"): a pack ships `<name>-early.el`, which site-start loads
+BEFORE user init and before the first frame — the only phase where
+the splash decision, `initial-buffer-choice` and
+`fancy-splash-image` still take effect.  An early file is optional
+(no file, no-op), loaded first-error-captured, and batch mode never
+loads it.  The branding recipes, all plain EL:
+
+```elisp
+;; <name>-early.el
+
+;; No splash at all -- the pack's own first screen takes over:
+(setq inhibit-startup-screen t
+      inhibit-splash-screen t)
+
+;; ...or KEEP the splash but replace the GNU logo with YOUR logo
+;; (any image format this Emacs can display: PNG/JPEG, SVG
+;; where built with librsvg; image type auto-detected):
+(setq fancy-splash-image
+      (expand-file-name "my-logo.png"
+                        (file-name-directory load-file-name)))
+
+;; The first frame opens the branded buffer, not *scratch*:
+(setq initial-buffer-choice
+      (lambda () (get-buffer-create "*my-brand*")))
+```
+
+(`initial-buffer-choice` must be set to a FUNCTION for a buffer
+name: a plain string would be visited as a file when no buffer with
+that name exists yet.)
 
 **Readiness marker.** Once the frame is up and every auto-load pack
 has been attempted, the base prints

@@ -64,12 +64,13 @@ public final class EmacshellApplication extends Application
 
     private static final String LOG_TAG = "EmacshellApplication";
 
-    /** Build-generated loose assets under assets/emacshell/ that
-     * install as site-lisp control files (see installSiteLispAssets). */
-    private static final java.util.List<String> CONTROL_FILES =
-            java.util.Arrays.asList("auto-load-packs",
-                                    "inhibit-splash",
-                                    "startup-buffer");
+    /** The one build-generated loose asset under assets/emacshell/
+     * that installs as a site-lisp control file (see
+     * installSiteLispAssets).  Branding (splash/first buffer/logo)
+     * needs no other control file: an auto-load pack ships
+     * <name>-early.el, which site-start loads before user init --
+     * pure Elisp (Owner order, Discord 2026-12-03). */
+    private static final String PACK_LIST_CONTROL_FILE = "auto-load-packs";
 
     /** Set once the bootstrap kick-off happened for this process. */
     private boolean mBootstrapStarted;
@@ -351,23 +352,20 @@ public final class EmacshellApplication extends Application
                 continue;
             }
             if (looseFile) {
-                /* Build-generated control files: re-installed on
-                   every boot so they upgrade with the app, unlike
-                   the user-owned early-init.el/init.el.  They land
-                   in the port's site-lisp directory next to the
-                   package files, where site-start.el and
-                   emacshell-personalize.el read them:
-                   - auto-load-packs (from -Papp.autoLoadPacks): the
-                     pack list required at window-setup time.
-                   - inhibit-splash (from -Papp.inhibitSplashScreen):
-                     suppress the GNU Emacs splash so the branded
-                     first screen owns startup.
-                   - startup-buffer (from -Papp.startupBuffer): the
-                     buffer name for `initial-buffer-choice'.
-                   Any other loose file at this level is handled
+                /* The auto-load pack list (generated at build time
+                   from -Papp.autoLoadPacks): re-installed on every
+                   boot so it upgrades with the app, unlike the
+                   user-owned early-init.el/init.el.  It lands in
+                   the port's site-lisp directory next to the
+                   package files, where emacshell-personalize.el
+                   reads it.  Branding needs no second control
+                   file: an auto-load pack ships <name>-early.el,
+                   loaded by site-start before user init -- pure
+                   Elisp (Owner order, Discord 2026-12-03).  Any
+                   other loose file at this level is handled
                    elsewhere (early-init.el, init.el) or not at
                    all. */
-                if (CONTROL_FILES.contains(name)) {
+                if (PACK_LIST_CONTROL_FILE.equals(name)) {
                     installAssetControlFile(assetDir,
                             new File(siteLisp, name));
                 }

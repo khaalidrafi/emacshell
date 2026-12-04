@@ -43,6 +43,16 @@
 ;; `emacs --batch' with the same environment, and site-start must
 ;; stay side-effect-free there.
 ;;
+;; BRANDING runs EARLY, not deferred (Owner order, Discord
+;; 2026-12-03: startup-buffer/splash/logo changes "can be changed
+;; through EL" -- pure Elisp, no build property, no Android code):
+;; site-start also calls `emacshell-personalize--load-early-packs'
+;; (before user init and frame-initialize) to load each auto-load
+;; pack's OPTIONAL <name>-early.el -- the phase where the splash
+;; decision, `initial-buffer-choice' and `fancy-splash-image' (the
+;; logo) still take effect.  Everything else in a pack defers to
+;; window-setup as before.
+;;
 ;; After the packs run (or fail), one machine-readable readiness line
 ;; is printed to external-debugging-output: EMACSHELL_STARTUP_OK
 ;; frame=... buffer=... error=... -- the launch gate for every base
@@ -50,8 +60,6 @@
 ;; name downstream via EMACSHELL_SMOKE_STARTUP_MARKER).
 
 ;;; Code:
-
-(require 'subr-x)
 
 (defvar emacshell-personalize--done nil
   "Non-nil once the auto-load pass has run.")
@@ -79,46 +87,48 @@ port's contract (android.c android_site_load_path) -- not
          (buffer-substring-no-properties (point-min) (point-max))
          "\n" t "[ \t]+")))))
 
-(defun emacshell-personalize--read-control (name)
-  "Return the trimmed contents of site-lisp control file NAME, or nil."
-  (let ((file (expand-file-name
-               name (emacshell-personalize--site-lisp))))
+(defun emacshell-personalize--load-early-pack (name)
+  "Load pack NAME's early file, recording the first failure.
+
+A pack ships <name>-early.el next to its entry file for its
+BRANDING pass.  There is no feature convention: the file is
+loaded for side effects only; an absent file is not an error."
+  (let ((file (expand-file-name (concat name "-early.el")
+                                (emacshell-personalize--site-lisp))))
     (when (file-readable-p file)
-      (with-temp-buffer
-        (insert-file-contents file)
-        (string-trim (buffer-substring-no-properties
-                      (point-min) (point-max)))))))
+      (condition-case err
+          (load file nil t)
+        (error
+         (let ((msg (format "%s-early: %s" name (error-message-string err))))
+           (unless emacshell-personalize--error
+             (setq emacshell-personalize--error msg))
+           (message "emacshell-personalize: %s" msg)))))))
 
-(defun emacshell-personalize--apply-branding-controls ()
-  "Apply the elisp-level branding control files, if present.
+(defun emacshell-personalize--load-early-packs ()
+  "Run every auto-load pack's early file, if it ships one.
 
-Build-generated, optional control files in the site-lisp root
-(Owner order, Discord 2026-12-02 -- \"brand/personalize further
-on the Emacs Lisp level\"):
+Pure-Elisp branding (Owner order, Discord 2026-12-03: \"you don't
+need to modify Android code to change startup buffer.  It can be
+changed through EL\"): a pack's <name>-early.el is the place for
+everything that must be decided BEFORE the first frame exists --
 
-- inhibit-splash (-Papp.inhibitSplashScreen=true): set
-  `inhibit-startup-screen'/`inhibit-splash-screen' so the GNU
-  Emacs splash is never the first screen of a personalized build
-  (the pack's own first screen takes over at window-setup).
+- `inhibit-startup-screen'/`inhibit-splash-screen': no splash;
+- `fancy-splash-image': the pack's OWN logo instead of the GNU
+  one (the splash, now branded, may stay);
+- `initial-buffer-choice': the first frame's buffer (a FUNCTION,
+  e.g. (lambda () (get-buffer-create \"*my-brand*\")) -- never a
+  plain string: strings get visited as FILES when no buffer with
+  that name exists yet).
 
-- startup-buffer (-Papp.startupBuffer=<name>): point
-  `initial-buffer-choice' at a get-buffer-create of that name, so
-  the first frame opens the branded buffer instead of *scratch*.
-  A FUNCTION is installed, never a plain string: a string would
-  be visited as a FILE when no buffer with that name exists yet.
-
-Site-start must call this before user init: the splash decision
-happens during command-line-1.  Batch mode never applies anything
-(here for symmetry; site-start already guards)."
+site-start calls this BEFORE the init files and BEFORE
+frame-initialize -- the splash decision happens during
+command-line-1, so this is the only phase where these still take
+effect; a pack loaded at window-setup cannot un-show a splash.
+Batch mode never loads anything (here for symmetry; site-start
+already guards)."
   (unless noninteractive
-    (when (emacshell-personalize--read-control "inhibit-splash")
-      (setq inhibit-startup-screen t
-            inhibit-splash-screen t))
-    (let ((buffer-name (emacshell-personalize--read-control
-                        "startup-buffer")))
-      (when (and buffer-name (not (string-empty-p buffer-name)))
-        (setq initial-buffer-choice
-              (lambda () (get-buffer-create buffer-name)))))))
+    (dolist (name (emacshell-personalize--pack-names))
+      (emacshell-personalize--load-early-pack name))))
 
 (defun emacshell-personalize--load-pack (name)
   "Require pack NAME, recording the first failure."

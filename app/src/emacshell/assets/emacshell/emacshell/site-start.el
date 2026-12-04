@@ -27,16 +27,18 @@
 ;; mode must stay side-effect-free, and the packs themselves defer to
 ;; window-setup-hook (see emacshell-personalize.el).
 ;;
-;; The elisp-level branding controls (Owner order, Discord 2026-12-02:
-;; inhibit-splash / startup-buffer) also live there -- site-start runs
-;; BEFORE the init files and BEFORE frame-initialize, and the splash
-;; decision happens during command-line-1, so this is the only spot
-;; where suppressing the GNU splash and pointing
-;; `initial-buffer-choice' at the branded buffer can still take
-;; effect; a pack loaded at window-setup could not un-show a splash.
+;; The elisp-level branding pass runs HERE (Owner order, Discord
+;; 2026-12-03: the startup buffer/splash/logo "can be changed through
+;; EL" -- pure Elisp, no build property, no Android code): site-start
+;; runs BEFORE the init files and BEFORE frame-initialize, and the
+;; splash decision happens during command-line-1 -- the only phase
+;; where `inhibit-startup-screen', `initial-buffer-choice' and
+;; `fancy-splash-image' still take effect.  So each auto-load pack's
+;; OPTIONAL <name>-early.el loads HERE (a pack loaded at window-setup
+;; could not un-show a splash).
 (unless noninteractive
   (require 'emacshell-personalize nil t)
-  (when (fboundp 'emacshell-personalize--apply-branding-controls)
-    (emacshell-personalize--apply-branding-controls)))
+  (when (fboundp 'emacshell-personalize--load-early-packs)
+    (emacshell-personalize--load-early-packs)))
 
 ;;; site-start.el ends here
