@@ -334,6 +334,16 @@
      khalidmacs f379328 (run 47275381698, all lanes incl.
      install-smoke green; its merged-manifest gate proves
      @mipmap/khalidmacs_icon won).
+   - [2026-12-04] AGENT SKILLS SHIPPED: the personalization story as
+     two ready-made agent skills, skills/emacshell-custom-build/
+     (both logos, the -P property surface, icon res anatomy + safe
+     zone, early-EL branding recipes, pack wiring, readiness marker,
+     full build recipe incl. the per-appIdBase bootstrap trap) and
+     skills/emacshell-downstream-repo/ (the durable downstream: pin
+     + apply.sh drift gates, the 4-lane CI train, scoped ANR smoke,
+     release discipline).  check.sh 72/72 (the no-downstream-names
+     law forced the skills to name the worked example only via these
+     board rows).  FEATURES.md points at both.
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling

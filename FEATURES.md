@@ -231,3 +231,12 @@ and copies the tree into `assets/emacshell/<pack>/` before
 assembling (a downstream overlay's `app/apply.sh` is the working
 example) — this stays downstream forever, like the per-appIdBase
 repo/CI/bootstrap/apt-repo and the pack contents themselves.
+
+**Agent skills.** Everything in this section, as two ready-made agent
+skills: `skills/emacshell-custom-build/SKILL.md` (the personalization
+surface: both logos, the `-P` properties, the pack conventions, the
+readiness marker, a full build recipe) and
+`skills/emacshell-downstream-repo/SKILL.md` (the durable downstream
+repo: pins, apply.sh drift gates, the CI train, release discipline).
+The worked example is the Owner's own Android downstream; its name
+and run evidence live in the agent-team/TODOS.org board rows.
