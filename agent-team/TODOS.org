@@ -177,7 +177,14 @@
    re-uploading the pinned bootstrap artifacts (verified sha256 =
    the pins) to both rolling tags; the termux bootstrap workflow run
    should re-upload to the rolling tags itself (open row below).
-   OPEN: the emulator lane (runs 46649377605/46649773337) fails at
+   PROVEN ON EMULATOR (2026-12-04): the drift did not recur -- the
+   emulator lane went GREEN at 7445377 (run 47273590042): the full
+   instrumented suite OK (5 tests, smoke class incl.), the
+   EMACSHELL_STARTUP_OK marker seen in logcat, and the signed
+   release APK install-tested on the emulator; nothing to fix on
+   this repo's side.
+   OPEN (superseded by the above, kept for the record): the emulator
+   lane (runs 46649377605/46649773337) fails at
    EmacshellSmokeTest.checkPrefixHealth: `pkg --check-mirror update'
    exits 1 with pkg[93]: syntax error: unexpected operator/operand
    '=~' -- under the shell that runs it there; the same check was
@@ -318,10 +325,15 @@
      tests/branding-icon is the generic downstream fixture and the
      build workflow links it on every push (App logo override
      smoke: aapt2 resolves the swapped @mipmap/<name>, merged
-     manifest references it).  CI on 7445377: build green (smoke
-     incl.), emulator green.  Downstream first user: khalidmacs
-     f379328 (run 47275381698, all lanes incl. install-smoke green;
-     its merged-manifest gate proves @mipmap/khalidmacs_icon won).
+     manifest references it) -- the fixture is a teal ring
+     (#5EEAD4, downstream_icon), deliberately far from the base
+     icon's palette.  CI on 7445377: build green incl. the app-logo
+     override smoke (run 47273590099), emulator green (run
+     47273590042: instrumented 5/5 OK, EMACSHELL_STARTUP_OK seen,
+     signed release APK install-tested).  Downstream first user:
+     khalidmacs f379328 (run 47275381698, all lanes incl.
+     install-smoke green; its merged-manifest gate proves
+     @mipmap/khalidmacs_icon won).
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
