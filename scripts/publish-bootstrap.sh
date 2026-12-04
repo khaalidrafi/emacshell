@@ -60,13 +60,19 @@ flavor_app_id() {  # the applicationId the zip must be built for
 }
 
 rolling_zip_sha() {  # sha256 of the rolling tag's bootstrap zip (or none)
-    local tag="$1" dir="$2"
+    # NB: gh release download is NOT used on purpose -- against the
+    # rolling tags (200+ assets) it proved flaky on runner gh 2.106
+    # (silent empty downloads, "release not found", same command+token
+    # failing one minute and passing the next).  Plain REST via gh api
+    # is deterministic.
+    local tag="$1" dir="$2" url
+    url="$(gh api "repos/${GH_REPO}/releases/tags/${tag}" \
+              --jq '.assets[] | select(.name == "bootstrap-aarch64.zip") | .url' \
+              2>/dev/null || true)"
+    if [ -z "$url" ]; then echo none; return 0; fi
     rm -rf "${dir}/rolling"; mkdir -p "${dir}/rolling"
-    if ! gh release download "$tag" --repo "${GH_REPO:-}" \
-            --pattern 'bootstrap-aarch64.zip' --dir "${dir}/rolling" \
-            --clobber >"${dir}/rolling.log" 2>&1 \
-            || [ ! -f "${dir}/rolling/bootstrap-aarch64.zip" ]; then
-        [ -s "${dir}/rolling.log" ] && sed 's/^/  /' "${dir}/rolling.log"
+    if ! gh api -H "Accept: application/octet-stream" "$url" \
+             > "${dir}/rolling/bootstrap-aarch64.zip" 2>/dev/null; then
         echo none; return 0
     fi
     sha256sum "${dir}/rolling/bootstrap-aarch64.zip" | cut -d' ' -f1
@@ -89,7 +95,7 @@ for flavor in "${FLAVORS[@]}"; do
     work="$(mktemp -d)"
     trap 'rm -rf "${work}"' EXIT
 
-    current="$(rolling_zip_sha "$flavor" "$work")"
+    current="$(rolling_zip_sha "$tag" "$work")"
     if [ "$current" = "$pin" ]; then
         echo "up to date: the rolling ${tag} asset already hashes to the pin"
         continue
@@ -132,7 +138,7 @@ for flavor in "${FLAVORS[@]}"; do
         "${found}/bootstrap-aarch64.zip" "${found}/bootstrap-aarch64.zip.sha256"
 
     # Post-verify: what the tag serves now must equal the pin.
-    after="$(rolling_zip_sha "$flavor" "$work")"
+    after="$(rolling_zip_sha "$tag" "$work")"
     [ "$after" = "$pin" ] || {
         echo "::error::upload finished but ${tag} serves ${after}, not the pin" >&2
         rc=1; continue; }
