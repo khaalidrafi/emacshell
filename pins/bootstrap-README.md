@@ -64,6 +64,14 @@ Filling a pin in is always a human decision:
      replacing `PLACEHOLDER`, and commit both the pin and (if vendoring
      the zip into the repo is ever desired) a deliberate decision in
      the commit message.
+  4. Push the pin: the `bootstrap-publish` workflow fires on the push
+     and uploads the pinned zip to the rolling release tag
+     (`emacshell-packages[-distro]-v1`) automatically -- the pin and
+     the served asset can no longer drift (the 2026-12-01 incident
+     class).  `scripts/publish-bootstrap.sh` is the same publish by
+     hand (it walks recent `bootstrap` workflow artifacts for the zip
+     that hashes to the pin, runs the prefix-integrity gate, clobbers
+     the rolling asset, and re-verifies the tag serves the pin).
 
 `app/build.gradle` re-verifies the pin on every build and copies the
 zip into `app/src/main/cpp/`, where the vendored ndkBuild glue

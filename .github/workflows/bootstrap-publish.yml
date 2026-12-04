@@ -1,0 +1,58 @@
+# Bootstrap-publish workflow: keep the ROLLING bootstrap assets equal
+# to the pins (the 2026-12-01 drift incident closer).
+#
+# The `bootstrap` workflow builds the zips and uploads them as run
+# artifacts only; the rolling release tags
+# (emacshell-packages[-distro]-v1) used to be updated by hand, and the
+# pin and the served asset drifted until a plain push died at
+# installBootstrap.  This workflow runs scripts/publish-bootstrap.sh,
+# which publishes exactly what pins/bootstrap-<flavor>.sha256 names
+# (and no-ops when the rolling tag already serves the pin) -- the pin
+# stays the human review gate; the upload stops being one.
+#
+# Fires on every push that touches a bootstrap pin (the pin bump and
+# the rolling upload land in the same change) and on manual dispatch.
+
+name: bootstrap-publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavors:
+        description: 'Space-separated flavors to publish (termux distro)'
+        required: false
+        default: 'termux distro'
+  push:
+    branches: [ai/main]
+    paths:
+      - 'pins/bootstrap-termux.sha256'
+      - 'pins/bootstrap-distro.sha256'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish (${{ matrix.flavor }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write   # gh release upload to the rolling tag
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both flavors are always in the matrix; the publish step
+        # skips flavors not named in the `flavors` input (dispatch) and
+        # no-ops flavors whose pin already matches the rolling asset.
+        flavor: [termux, distro]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the pinned bootstrap to the rolling tag
+        if: >-
+          github.event_name == 'push' ||
+          contains(github.event.inputs.flavors, matrix.flavor)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/publish-bootstrap.sh "${{ matrix.flavor }}"
