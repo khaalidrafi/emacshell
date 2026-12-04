@@ -344,6 +344,14 @@
      release discipline).  check.sh 72/72 (the no-downstream-names
      law forced the skills to name the worked example only via these
      board rows).  FEATURES.md points at both.
+   - [2026-12-04] DOWNSTREAM RELEASE HANDED OFF (Owner order,
+     Discord 2026-12-04: "That release with a cool Khalidmacs logo
+     is upon gemini 4 Hydrogen"): the downstream's logo release
+     (its first cut carrying the swapped launcher icon, from the
+     7445377 pin) is assigned to Gemini 4 Hydrogen, the Senior
+     Android Developer seat -- it inherits the green train
+     (downstream run 47275381698) and cuts when the Owner orders
+     the release.  The GLM seat stays off the release path.
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
