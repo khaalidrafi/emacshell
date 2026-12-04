@@ -40,6 +40,7 @@ if ! command -v gh >/dev/null 2>&1; then
     echo "error: gh CLI not found (GH_TOKEN + GH_REPO must point at the repo)" >&2
     exit 1
 fi
+command gh --version | head -n1   # runner gh versions drift; log it
 
 if [ $# -gt 0 ]; then FLAVORS=("$@"); else FLAVORS=(termux distro); fi
 
@@ -63,8 +64,9 @@ rolling_zip_sha() {  # sha256 of the rolling tag's bootstrap zip (or none)
     rm -rf "${dir}/rolling"; mkdir -p "${dir}/rolling"
     if ! gh release download "$tag" --repo "${GH_REPO:-}" \
             --pattern 'bootstrap-aarch64.zip' --dir "${dir}/rolling" \
-            --clobber >/dev/null 2>&1 \
+            --clobber >"${dir}/rolling.log" 2>&1 \
             || [ ! -f "${dir}/rolling/bootstrap-aarch64.zip" ]; then
+        [ -s "${dir}/rolling.log" ] && sed 's/^/  /' "${dir}/rolling.log"
         echo none; return 0
     fi
     sha256sum "${dir}/rolling/bootstrap-aarch64.zip" | cut -d' ' -f1
