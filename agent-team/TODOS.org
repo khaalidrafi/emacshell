@@ -352,13 +352,35 @@
      Android Developer seat -- it inherits the green train
      (downstream run 47275381698) and cuts when the Owner orders
      the release.  The GLM seat stays off the release path.
-** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
+** DONE bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
+   CLOSED: [2026-12-04 Thu 18:35]
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
    assets drift silently until a plain push run dies at
    installBootstrap (2026-12-01 incident).  Add the upload step (or a
    rule: every pins/<flavor>.sha256 bump lands with the rolling asset
    upload in the same change).
+   - [2026-12-04] LANDED (8efea7b, GLM seat -- emacshell todos are
+     upon the GLM seat, Owner order Discord 2026-12-04): the
+     bootstrap-publish workflow (fires on every push touching a
+     bootstrap pin + on dispatch) runs scripts/publish-bootstrap.sh,
+     which publishes EXACTLY what the pin names: hash the rolling
+     tag's bootstrap-aarch64.zip (plain REST via gh api); no-op when
+     it already equals the pin; otherwise walk the recent completed
+     bootstrap workflow artifacts for the zip hashing to the pin,
+     run the prefix-integrity gate, clobber the rolling asset +
+     sidecar, and re-verify the tag serves the pin.  No match ->
+     loud failure with instructions.  The pin stays the human gate
+     (pins/bootstrap-README.md step 4 documents the new push-pins
+     flow).  PROVEN: no-op path green in CI (run 47315834493: both
+     flavors "up to date", both rolling assets verified == pins);
+     the upload half green on the earlier dispatches (47312475800 /
+     47312931005 -- those two failed only on the re-verify, the
+     rolling_zip_sha call sites passed the FLAVOR where the TAG was
+     expected, so it queried releases/tags/termux and 404'd; fixed
+     in 8efea7b); the loud-failure path proven locally (unmatched
+     pin walks the run hashes, exits 1).  check.sh 74/74; the
+     8efea7b build run 47315828621 green.
 ** TODO v0.2.1: autofill = THE pass store + feature bridge + install gate :P0:autofill:
    SCHEDULED: <2026-11-30 Mon 19:00>
    DEADLINE: <2026-12-01 Tue 22:00 -2h>
