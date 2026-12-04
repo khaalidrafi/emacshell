@@ -279,6 +279,26 @@
      github.com/khaalidrafi/khalidmacs-android/releases/tag/v0.1.5
      (release id 466585401, 4 signed APKs + sha256 sidecars, all
      sizes verified server-side post-upload).
+   - [2026-12-03] REVISED (Owner order, Discord 2026-12-03: "you
+     don't need to modify Android code to change startup buffer.
+     It can be changed through EL.  Emacshell won't contain
+     anything related [to downstream] personalization, except those
+     branding patches will be generalized for usage by everyone.
+     Emacshell personalization feature should also support changing
+     the logo."): the 3dca9a1 controls were the wrong LAYER --
+     branding went through build properties + Java control-file
+     installs.  Landed (733ab84): an auto-load pack ships
+     <name>-early.el, loaded by site-start BEFORE user init and the
+     first frame -- the phase where inhibit-startup-screen,
+     initial-buffer-choice and fancy-splash-image (the LOGO -- any
+     downstream can swap the GNU logo for its own image) still take
+     effect.  Pure Elisp, first-error captured, batch-guarded, no
+     build property, no Android code; the -Papp.inhibitSplashScreen
+     and -Papp.startupBuffer properties and their gradle/Java
+     wiring are RETIRED (check.sh forbids their return).  The 0.1.5
+     khalidmacs release stays valid (its pinned base predates the
+     retirement); the overlay moves to khalidmacs-early.el on its
+     next re-pin.
 ** TODO bootstrap: publish rebuilt zips to the rolling tags automatically :P1:ci:
    The bootstrap workflow builds the pinned zips but does NOT upload
    them to emacshell-packages[-distro]-v1; the pins and the rolling
