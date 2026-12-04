@@ -102,13 +102,73 @@ if (autoLoadPacks.isEmpty()) {
     autoLoadFile.text = autoLoadPacks.join('\n') + '\n'
 }
 // Elisp-level branding (splash suppression, the first frame's
-// buffer, the logo image) needs NO build property and NO Android
+// buffer, the splash logo image) needs NO build property and NO Android
 // code (Owner order, Discord 2026-12-03: "you don't need to modify
 // Android code to change startup buffer. It can be changed through
 // EL."): an auto-load pack ships <name>-early.el, which site-start
 // loads before user init and frame-initialize -- the phase where
 // inhibit-startup-screen / initial-buffer-choice /
 // fancy-splash-image still take effect.  See FEATURES.md.
+//
+// The APP LOGO -- the Android launcher/recents icon itself (Owner
+// order, Discord 2026-12-04: "I asked for a feature in Emacshell to
+// change the Android app's logo itself, not the fancy splash
+// image"; a different thing from the in-Emacs splash logo above) --
+// is ALSO a personalization property: the manifest points the
+// application icon at the EMACSHELL_ICON_NAME placeholder, whose
+// default is emacshell's own mipmap.  A downstream builder ships its
+// own logo with the two properties below -- no forked Android code,
+// no patched resources: the swapped icon carries the downstream's
+// OWN resource NAME, so nothing collides with the base icon (the
+// base's files simply stay in the APK, unused and harmless).
+def launcherIconName = project.findProperty('app.iconName') ?: 'emacshell_icon'
+if (!(launcherIconName ==~ /[a-z][a-z0-9_]*/)) {
+    throw new GradleException(
+        "invalid -Papp.iconName '${launcherIconName}' " +
+        '(lowercase letters, digits, underscore -- it must be a valid Android resource name)')
+}
+def launcherIconDir = project.findProperty('app.iconDir')
+if (project.hasProperty('app.iconName') && !launcherIconDir) {
+    throw new GradleException(
+        "-Papp.iconName=${launcherIconName} also needs -Papp.iconDir=<dir>: " +
+        'the named mipmap resources must come from a res directory. ' +
+        'See FEATURES.md ("The app logo").')
+}
+if (launcherIconDir && !project.hasProperty('app.iconName')) {
+    throw new GradleException(
+        '-Papp.iconDir also needs -Papp.iconName=<res>: the directory\'s ' +
+        'icon must carry YOUR OWN resource name.  See FEATURES.md ("The app logo").')
+}
+if (launcherIconDir && launcherIconName == 'emacshell_icon') {
+    throw new GradleException(
+        "-Papp.iconDir cannot define the base icon's own name " +
+        "'emacshell_icon': the base res tree already provides it, and two " +
+        'same-named resources in one source set break the resource merge. ' +
+        'Give your logo its own -Papp.iconName. ' +
+        'See FEATURES.md ("The app logo").')
+}
+if (launcherIconDir) {
+    def launcherIconRes = rootProject.file(launcherIconDir)
+    if (!launcherIconRes.isDirectory()) {
+        throw new GradleException(
+            "-Papp.iconDir=${launcherIconDir} is not a directory " +
+            "(resolved: ${launcherIconRes}; relative paths resolve against the repo root). " +
+            'It must be the res directory itself -- the one that contains mipmap-anydpi/, ' +
+            'mipmap-anydpi-v26/, drawable/, values/, ...')
+    }
+    // Both API shapes are required, mirroring the base icon: the
+    // pre-adaptive fallback (layer-list, API 24/25) and the adaptive
+    // icon (API 26+).  A missing one would silently degrade the logo
+    // on whole API ranges -- fail at configuration time instead.
+    for (shape in ['mipmap-anydpi', 'mipmap-anydpi-v26']) {
+        if (!new File(launcherIconRes, "${shape}/${launcherIconName}.xml").isFile()) {
+            throw new GradleException(
+                "-Papp.iconDir=${launcherIconDir} is missing " +
+                "${shape}/${launcherIconName}.xml (the app logo needs both the " +
+                'pre-adaptive fallback and the adaptive icon; see FEATURES.md)')
+        }
+    }
+}
 def gnuApkMarker = rootProject.file('build/gnu-apk-extracted')
 if (gnuApkMarker.exists()) {
     def markerApi = gnuApkMarker.readLines().find { it.trim() }?.trim()?.split(/\s+/)?.getAt(1)
@@ -148,6 +208,10 @@ android {
         // names collide with upstream apps.
         manifestPlaceholders.TERMUX_PACKAGE_NAME = applicationId
         manifestPlaceholders.EMACSHELL_APPLICATION_ID = applicationId
+        // The application icon (and roundIcon): the app logo is a
+        // personalization property (see the -Papp.iconName comment
+        // above); the manifest references it through this placeholder.
+        manifestPlaceholders.EMACSHELL_ICON_NAME = launcherIconName
 
         // Instrumented smoke tests (app/src/androidTest): they run in
         // this app's own process on an emulator, asserting launch,
@@ -234,6 +298,12 @@ android {
             // -Papp.autoLoadPacks; empty dir when the property is
             // unset, so the base build is unchanged).
             assets.srcDirs += new File(personalizationAssets, '.')
+            // The downstream app-logo res directory (from
+            // -Papp.iconDir; absent by default, so the base build's
+            // res tree is unchanged).
+            if (launcherIconDir) {
+                res.srcDirs += rootProject.file(launcherIconDir)
+            }
         }
     }
 

@@ -24,7 +24,7 @@ ok()   { total=$((total+1)); printf 'ok   %s\n' "$1"; }
 bad()  { total=$((total+1)); failures=$((failures+1)); printf 'FAIL %s\n' "$1"; }
 
 # Committed source roots (build/ is research material and never checked).
-src_roots=(app emacs termux-shared terminal-emulator terminal-view)
+src_roots=(app emacs termux-shared terminal-emulator terminal-view tests/branding-icon)
 
 # --- 1. shell syntax & executable bit ----------------------------------------
 for script in scripts/*.sh; do
@@ -528,20 +528,45 @@ fi
 # "you don't need to modify Android code to change startup buffer.
 # It can be changed through EL"): an auto-load pack ships
 # <name>-early.el, which site-start loads before user init and the
-# first frame -- where inhibit-startup-screen, the logo
-# (fancy-splash-image) and initial-buffer-choice still take effect.
-# No build property, no Java change; nothing of the removed
+# first frame -- where inhibit-startup-screen, the splash logo
+# image (fancy-splash-image) and initial-buffer-choice still take
+# effect.  No build property, no Java change; nothing of the removed
 # -Papp.inhibitSplashScreen / -Papp.startupBuffer controls may
-# return.
+# return.  (The APP LOGO -- the Android launcher icon -- is a
+# DIFFERENT personalization: a build property, gated below.)
 if grep -q 'emacshell-personalize--load-early-packs' app/src/emacshell/assets/emacshell/emacshell/site-start.el \
    && grep -q -- '-early.el' app/src/emacshell/assets/emacshell/emacshell/emacshell-personalize.el \
    && grep -q 'fancy-splash-image' app/src/emacshell/assets/emacshell/emacshell/emacshell-personalize.el \
    && grep -q 'fancy-splash-image' FEATURES.md \
    && ! grep -rq 'app.inhibitSplashScreen\|app.startupBuffer' app/build.gradle \
    && ! grep -q 'inhibit-splash\|startup-buffer' app/src/main/java/tech/khalidrafi/emacshell/EmacshellApplication.java; then
-    ok "pack early EL: branding (splash, first buffer, logo) is pure Elisp"
+    ok "pack early EL: branding (splash, first buffer, splash logo image) is pure Elisp"
 else
-    bad "pack early EL: branding (splash, first buffer, logo) is pure Elisp"
+    bad "pack early EL: branding (splash, first buffer, splash logo image) is pure Elisp"
+fi
+
+# The APP LOGO -- the Android launcher/recents icon itself -- is a
+# generic personalization property (Owner order, Discord 2026-12-04:
+# "I asked for a feature in Emacshell to change the Android app's
+# logo itself, not the fancy splash image"): the manifest points the
+# application icon at the EMACSHELL_ICON_NAME mipmap placeholder
+# (default: emacshell's own), and any downstream swaps the logo with
+# -Papp.iconName + -Papp.iconDir -- no forked Android code, no
+# patched resources.  The generic fixture in tests/branding-icon is
+# the recipe spelled out; CI links it in the build workflow's
+# app-logo smoke.
+if grep -q 'android:icon="@mipmap/${EMACSHELL_ICON_NAME}"' app/src/main/AndroidManifest.xml \
+   && grep -q 'android:roundIcon="@mipmap/${EMACSHELL_ICON_NAME}"' app/src/main/AndroidManifest.xml \
+   && grep -q 'manifestPlaceholders.EMACSHELL_ICON_NAME = launcherIconName' app/build.gradle \
+   && grep -q "app.iconName" app/build.gradle \
+   && grep -q "app.iconDir" app/build.gradle \
+   && [ -f app/src/emacshell/res/mipmap-anydpi/emacshell_icon.xml ] \
+   && [ -f app/src/emacshell/res/mipmap-anydpi-v26/emacshell_icon.xml ] \
+   && [ -f tests/branding-icon/res/mipmap-anydpi/downstream_icon.xml ] \
+   && [ -f tests/branding-icon/res/mipmap-anydpi-v26/downstream_icon.xml ]; then
+    ok "app logo: manifest placeholder + -Papp.iconName/-Papp.iconDir (any downstream swaps the launcher icon)"
+else
+    bad "app logo: manifest placeholder + -Papp.iconName/-Papp.iconDir (any downstream swaps the launcher icon)"
 fi
 
 # --- summary -----------------------------------------------------------------------

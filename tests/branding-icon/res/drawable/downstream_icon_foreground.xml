@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generic downstream fixture foreground: a teal ring, drawn as a
+     stroked circle centered at (54,54) with an outer radius of 22,
+     comfortably inside the 66x66 adaptive-icon safe zone, so no
+     launcher mask can clip it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#5EEAD4"
+        android:strokeWidth="9"
+        android:pathData="M54,32 a22,22 0 1,0 0.01,0 z" />
+</vector>

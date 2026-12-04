@@ -264,6 +264,27 @@ jobs:
           python3 scripts/check-bootstrap-prefix.py \
             app/src/main/cpp/bootstrap-aarch64.zip "${appid}"
 
+      - name: App logo override smoke (generic personalization)
+        # Owner order, Discord 2026-12-04: "I asked for a feature in
+        # Emacshell to change the Android app's logo itself, not the
+        # fancy splash image".  The base proves the swap path with the
+        # generic fixture (tests/branding-icon): aapt2 must LINK the
+        # swapped icon -- processResources fails if the manifest's
+        # @mipmap/<name> resolves to nothing -- and the merged manifest
+        # must reference it.  The base default path (no properties) is
+        # proven by every assemble above.
+        if: steps.pins.outputs.ready == 'true' && matrix.flavor == 'termux' && matrix.gnu_api == 29
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace "-PgnuApkApi=${GNU_API}" \
+            "-Papp.iconName=downstream_icon" "-Papp.iconDir=tests/branding-icon/res" \
+            :app:processTermuxDebugResources
+          merged="$(find app/build/intermediates -name AndroidManifest.xml -path '*TermuxDebug*' | head -n1)"
+          [ -n "${merged}" ] || { echo "::error::no merged TermuxDebug manifest found"; exit 1; }
+          grep -q 'android:icon="@mipmap/downstream_icon"' "${merged}"
+          grep -q 'android:roundIcon="@mipmap/downstream_icon"' "${merged}"
+          echo "app logo smoke: merged manifest (${merged}) points at @mipmap/downstream_icon"
+
       - name: Run JVM unit tests (termux, android10+)
         if: matrix.flavor == 'termux' && matrix.gnu_api == 29
         run: ./gradlew --no-daemon --stacktrace "-PgnuApkApi=${GNU_API}" :app:testTermuxDebugUnitTest

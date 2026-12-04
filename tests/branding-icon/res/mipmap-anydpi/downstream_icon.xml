@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generic downstream app-logo fixture for the app-logo smoke (the
+     generic personalization recipe from FEATURES.md, "The app logo",
+     spelled out end to end): a teal ring where the base icon is a
+     violet E, so a passing smoke proves the SWAP took (not the base
+     icon leaking through).  Every piece mirrors the base icon's
+     shape: a layer-list pre-adaptive fallback (mipmap-anydpi), an
+     adaptive icon (mipmap-anydpi-v26), a vector foreground drawn
+     inside the inner-2/3 safe zone of the 108x108 viewport, and a
+     background color resource.  A downstream builder copies this
+     tree shape under its own resource names and passes
+     -Papp.iconName + -Papp.iconDir. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/downstream_icon_background" />
+    <item android:drawable="@drawable/downstream_icon_foreground" />
+</layer-list>

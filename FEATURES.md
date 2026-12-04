@@ -119,6 +119,8 @@ Emacshell's app code:
 | `-Papp.appIdBase` | `emacshell` | applicationId base (side-by-side installs; apt-repo names are ABI and stay) |
 | `-Papp.versionName` | Emacshell's own | the app's version line |
 | `-Papp.autofillLabel` | `Emacshell Autofill` | the autofill service label in settings (this was a downstream overlay's only strings.xml patch — no tracked resource is personalized anymore) |
+| `-Papp.iconName` | `emacshell_icon` | **the app logo**: the mipmap resource the manifest's `android:icon`/`roundIcon` point at |
+| `-Papp.iconDir` | *(none)* | res directory carrying the `-Papp.iconName` resources (swaps the launcher icon) |
 | `-Papp.autoLoadPacks` | *(none)* | comma list of site-lisp packs to **auto-load** |
 | `-Pemacs.features` | *(none; releases ship all flags)* | feature flags to compile in |
 
@@ -140,7 +142,7 @@ its own `window-setup-hook` — that downstream pack follows this and
 works unchanged).
 
 **Branding is pure Elisp (early pack EL).** The splash, the first
-frame's buffer and the **logo** need no build property and no
+frame's buffer and the **splash logo image** need no build property and no
 Android code (Owner order, Discord 2026-12-03: "you don't need to
 modify Android code to change startup buffer.  It can be changed
 through EL"): a pack ships `<name>-early.el`, which site-start loads
@@ -157,8 +159,8 @@ loads it.  The branding recipes, all plain EL:
 (setq inhibit-startup-screen t
       inhibit-splash-screen t)
 
-;; ...or KEEP the splash but replace the GNU logo with YOUR logo
-;; (any image format this Emacs can display: PNG/JPEG, SVG
+;; ...or KEEP the splash but replace the GNU image with YOUR splash
+;; logo image (any image format this Emacs can display: PNG/JPEG, SVG
 ;; where built with librsvg; image type auto-detected):
 (setq fancy-splash-image
       (expand-file-name "my-logo.png"
@@ -172,6 +174,46 @@ loads it.  The branding recipes, all plain EL:
 (`initial-buffer-choice` must be set to a FUNCTION for a buffer
 name: a plain string would be visited as a file when no buffer with
 that name exists yet.)
+
+**The app logo (the Android launcher icon).** The Android app's own
+logo — what the launcher, recents and settings show — is a build
+property, NOT Elisp (Owner order, Discord 2026-12-04: "I asked for a
+feature in Emacshell to change the Android app's logo itself, not
+the fancy splash image"; the splash logo image above is the in-Emacs
+splash picture, a different thing).  The manifest points
+`android:icon`/`android:roundIcon` at a placeholder mipmap; a
+downstream swaps the logo with two properties — no forked Android
+code, no patched resources:
+
+```sh
+./gradlew assembleTermuxRelease \
+  -Papp.iconName=mybrand_icon \
+  -Papp.iconDir=/path/to/mybrand/icon-res
+```
+
+`-Papp.iconDir` is a **res source directory** (the one that contains
+`mipmap-anydpi/`, `mipmap-anydpi-v26/`, `drawable/`, `values/`; a
+relative path resolves against the repo root) carrying the icon
+under the downstream's OWN resource name, so nothing collides with
+the base icon files (they simply stay in the APK, unused and
+harmless).  Both API shapes are required — the build fails loudly at
+configuration time if either is missing:
+
+```
+icon-res/
+├── mipmap-anydpi/mybrand_icon.xml      ← pre-adaptive fallback (API 24/25 layer-list)
+├── mipmap-anydpi-v26/mybrand_icon.xml  ← adaptive icon (API 26+)
+├── drawable/mybrand_icon_foreground.xml
+└── values/mybrand_icon_colors.xml      ← the background color
+```
+
+The foreground is a vector drawable on the 108x108 adaptive-icon
+viewport; keep the glyph inside the inner 66x66 safe zone (centered
+at 54,54) so no launcher mask can clip it (the base `E` and the
+generic teal-ring fixture in `tests/branding-icon/` are worked
+examples).  CI proves the swap path on every push with that fixture
+(the `App logo override smoke` job step in the build workflow), and
+every plain assemble proves the default path.
 
 **Readiness marker.** Once the frame is up and every auto-load pack
 has been attempted, the base prints
