@@ -153,21 +153,27 @@ process-lifetime receiver in `EmacshellApplication`, not only by a
 visible TermuxActivity (the upstream design, which silently no-oped
 whenever the terminal activity was not on screen).
 
-Both commands ship as **app code** (`site-lisp/emacshell/`, with a
+All app-shipped commands are **app code** (`site-lisp/emacshell/`, with a
 `site-start.el` that loads it for every Emacs the app starts), so
 they appear on installs whose first-boot `init.el` predates them —
 unlike `init.el` itself, which is user-owned after first boot and is
-never rewritten.
+never rewritten. That includes the proot-distro machinery
+(`emacshell-distro-list` / `-install` / `-login`) and the shell
+selection, which used to live inline in the first-boot `init.el`
+templates (Owner order, Discord 2026-12-05: internal EL lives in
+site-lisp): the templates stay slim user files.
 
-User-visible branding is **Emacshell** — launcher, Recents, notifications,
-documents provider and preferences screens all say Emacshell.  The
+User-visible branding is **Emacshell** by default — launcher,
+Recents, notifications, documents provider, preferences screens and
+the app-shipped Elisp all say Emacshell, and ONE build flag renames
+all of it (`-Papp.brandName=<Name>`, see FEATURES.md).  The
 repo/product name stays *emacshell* and the applicationIds stay
 `tech.khalidrafi.emacshell.*` (ABI/infra — changing them would break
 every existing install and the apt repository).  Nothing about any
 personalized build lives here (Owner order 2026-11-30): a downstream
 builder takes this tree at a pin, rebrands purely with Gradle
-properties (`-Papp.labelBase`, `-Papp.apkBase`, `-Papp.appIdBase`) and
-builds its own APK and apt repository in ITS OWN repo.
+properties (`-Papp.brandName`, `-Papp.appIdBase`) and builds its own
+APK and apt repository in ITS OWN repo.
 
 ## pkg / apt — the custom-prefix repository
 

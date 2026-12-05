@@ -9,7 +9,10 @@
 ;; Emacs the app starts.  That is what makes
 ;; these commands reach installs whose first-boot init.el predates
 ;; them -- init.el is user-owned and never rewritten, so new commands
-;; can only ship through this package.
+;; can only ship through this package (Owner order, Discord
+;; 2026-12-05: Emacshell's internal EL lives in site-lisp, NOT in the
+;; first-boot init.el templates -- the init.el files stay slim user
+;; files and everything the app must keep current ships here).
 ;;
 ;; Commands (all safe to call from any Emacs, degraded gracefully when
 ;; the bootstrap is not installed):
@@ -22,6 +25,9 @@
 ;;                       (the Emacs twin of the shell command)
 ;;   M-x termux-fix-repo point apt at the emacshell package repo
 ;;   M-x termux-repair   one-shot repair of a broken apt/dpkg state
+;;   M-x emacshell-distro-list / -install / -login
+;;                       the proot-distro machinery (emacshell-distro.el,
+;;                       loaded at the end of this file)
 
 ;;; Code:
 
@@ -441,6 +447,28 @@ with an explanation in the buffer."
           (message "termux-repair: OK (details in *termux-repair*)")
         (message "termux-repair: FAILED (details in *termux-repair*)"))
       (eq 0 rc))))
+
+(defun emacshell--select-shell ()
+  "Point `shell-file-name' at the bootstrap's bash when it exists.
+The re-run of early-init.el's selection: by the time site-start
+loads this file the bootstrap has normally been unpacked as well
+(this used to live in the first-boot init.el templates, whose
+frozen copies on existing installs would otherwise miss fixes --
+Owner order, Discord 2026-12-05: internal EL lives in site-lisp)."
+  (let ((bash (expand-file-name "bin/bash" (emacshell-prefix))))
+    (when (file-executable-p bash)
+      (setq shell-file-name bash)
+      (setenv "SHELL" bash))))
+
+(emacshell--select-shell)
+
+;;; ------------------------------------------------ the proot-distro commands
+
+;; The distro machinery ships in the same flat site-lisp package
+;; (emacshell-distro.el): loaded here, at the END of this file, so its
+;; declared helper lookups find everything defined above and a
+;; `(require 'emacshell)' inside it cannot recurse.
+(require 'emacshell-distro nil t)
 
 (provide 'emacshell)
 ;;; emacshell.el ends here

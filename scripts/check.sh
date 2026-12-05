@@ -478,6 +478,51 @@ else
     total=$((total+1))
 fi
 
+# --- site-lisp emacshell package (internal EL lives here, not init.el) ------------
+# Owner order, Discord 2026-12-05: the app's internal EL ships in the
+# site-lisp `emacshell' package (re-installed on every app start), NOT
+# in the first-boot init.el templates (user-owned and frozen after
+# first boot).  emacshell-distro.el carries the proot-distro machinery
+# the distro init.el used to define inline.
+emacshell_pkg="app/src/emacshell/assets/emacshell/emacshell"
+if [ -f "${emacshell_pkg}/emacshell-distro.el" ] \
+   && grep -q "emacshell-distro" "${emacshell_pkg}/emacshell.el" \
+   && grep -q 'emacshell-distro-list' "${emacshell_pkg}/emacshell-distro.el" \
+   && grep -q 'emacshell--select-shell' "${emacshell_pkg}/emacshell.el"; then
+    ok "internal EL ships in site-lisp (emacshell-distro.el + shell selection)"
+else
+    bad "internal EL ships in site-lisp (emacshell-distro.el + shell selection)"
+fi
+# The first-boot init.el templates must stay SLIM: nothing the app
+# must keep current may live there (it is user-owned after first
+# boot).  Frozen old installs keep their old copies harmlessly; the
+# templates must not regain internal definitions.
+for f in app/src/termux/assets/emacshell/init.el \
+         app/src/distro/assets/emacshell/init.el; do
+    if grep -qE '^\(def(un|custom|group) ' "${f}"; then
+        bad "init.el template defines internal EL again (${f})"
+    else
+        ok "init.el template stays slim (user file, no internal EL): ${f}"
+    fi
+done
+if command -v "${EMACS_BIN}" >/dev/null 2>&1; then
+    es_bc="$("${EMACS_BIN}" --batch -L "${emacshell_pkg}" \
+                 -f batch-byte-compile "${emacshell_pkg}/emacshell.el" \
+                 "${emacshell_pkg}/emacshell-distro.el" 2>&1)"
+    es_rc=$?
+    rm -f "${emacshell_pkg}/emacshell.elc" "${emacshell_pkg}/emacshell-distro.elc"
+    if [ ${es_rc} -eq 0 ] && ! printf '%s' "${es_bc}" \
+            | grep -qE ':[0-9]+:[0-9]+: ([Ww]arning|[Ee]rror)'; then
+        ok "emacshell.el + emacshell-distro.el byte-compile clean"
+    else
+        bad "emacshell.el/emacshell-distro.el byte-compile has warnings/errors"
+        printf '%s\n' "${es_bc}" | head -10
+    fi
+else
+    echo "skip emacshell site-lisp byte-compile (no emacs binary; CI runs this gate)"
+    total=$((total+1))
+fi
+
 # --- personalization gate (Owner order 2026-12-01) ----------------------------------
 # Personalization is a BASE capability now: per-feature label
 # properties, deferred auto-load packs and the readiness marker all

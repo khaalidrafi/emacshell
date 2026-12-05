@@ -75,8 +75,8 @@ system =am= wrapper.
      |    PREFIX := /data/data/<applicationId>/files/usr
      |    SHELL := <prefix>/bin/bash (when present)
      |  Emacs loads init.el:
-     |    emacshell-open-terminal defined
-     |    [distro] emacshell-distro-login defined
+     |    (slim user file: probes the stage; app commands
+     |     live in the site-lisp `emacshell' package)
      v
  first activity resume
      |- TermuxInstaller.setupBootstrapIfNeeded (activity-scoped:
@@ -126,7 +126,8 @@ sha256 pin in =pins/alpine-rootfs-aarch64.sha256=, verified by
 | label | Emacshell (Termux) | Emacshell (Distro) |
 | bootstrap | custom-prefix base set | same + =proot=, =proot-distro= |
 | extra asset | — | =emacshell/alpine-rootfs.tgz= |
-| init.el | =emacshell-open-terminal= | + the distro commands (see below) |
+| init.el | slim user file (stage probe) | same (rootfs notes) |
+| site-lisp `emacshell' pkg | =emacshell-open-terminal= | + the distro commands |
 | first boot | unpack bootstrap | unpack bootstrap, then stage rootfs |
 
 Flavor selection at runtime uses the applicationId (the single source
