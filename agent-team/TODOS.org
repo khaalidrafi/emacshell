@@ -1333,6 +1333,28 @@
    CLOCK: [2026-11-25 Wed 10:33]--[2026-11-25 Wed 10:34] =>  0:01
    :END:
 
+** TODO emacshell todos: GLM seat assignment + v0.2.5 landed     :P1:law:
+   - [2026-12-05] OWNER ASSIGNMENT NOTE (Discord 2026-12-04: "Emacshell
+     todos are upon you rn, btw"): the emacshell TODO board is worked
+     by the GLM 4.7 seat.  The downstream khalidmacs 0.1.6 logo
+     release stays with Gemini 4 Hydrogen (Senior Android Developer
+     seat) until the Owner orders the cut; the GLM seat stays off
+     that release path.
+   - [2026-12-05] LANDED by the GLM seat, ai/main (check.sh 83/83
+     local, CI pending): (1) internal EL out of the first-boot
+     init.el templates and into the site-lisp `emacshell' package
+     (emacshell-distro.el: the proot-distro commands; the shell
+     re-selection; both init.el templates now slim user files);
+     (2) the complete-branding personalization flag -Papp.brandName
+     (labelBase/apkBase/autofill-label defaults derive; :emacs
+     library labels/strings/notifications/documents-root rebranded
+     via resValues + @string; the site-lisp brand-name control file
+     for the in-Emacs names).
+   - [2026-12-05] OPEN (this board): CI green evidence for both
+     commits; downstream khalidmacs-android must pin the new base
+     and switch its overlay to -Papp.brandName=Khalidmacs when it
+     lands.
+
 * DONE
 
 ** DONE packages.yml lane green: custom-prefix apt repo published    :P1:blocker:
