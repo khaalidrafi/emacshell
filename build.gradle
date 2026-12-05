@@ -23,8 +23,22 @@ plugins {
 // (Owner order 2026-11-30) instead of fighting over ids/signatures.
 // The ids must differ from org.gnu.emacs and com.termux
 // (side-by-side installability is project law) and from each other.
+//
+// THE PERSONALIZATION / BRANDING FLAG (Owner order, Discord
+// 2026-12-05): -Papp.brandName=<Name> renames Emacshell EVERYWHERE
+// the user sees it -- the launcher/recents label, the autofill service
+// label, the release APK file name, the Emacs library's own labels
+// and strings (options screen, background-service notification,
+// documents-provider root, restart captions), and the app-shipped
+// Elisp's user-visible buffer names (shipped to the Elisp layer as
+// the site-lisp `brand-name' control file).  The per-piece properties
+// (-Papp.labelBase, -Papp.apkBase, -Papp.autofillLabel) stay as
+// explicit overrides but now DEFAULT to the brand name, so one flag
+// personalizes the complete naming.  The applicationId and apt-repo
+// names are ABI and do NOT move (see appIdBase above).
 ext {
     appIdBase = (findProperty('app.appIdBase') ?: 'emacshell').toString()
+    brandName = (findProperty('app.brandName') ?: 'Emacshell').toString()
     applicationIdTermux = "tech.khalidrafi.${appIdBase}.termux"
     applicationIdDistro = "tech.khalidrafi.${appIdBase}.distro"
 }

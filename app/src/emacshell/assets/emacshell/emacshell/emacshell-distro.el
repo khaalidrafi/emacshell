@@ -27,7 +27,11 @@
 ;; end (before providing its feature), so a require back would recurse.
 ;; The helpers are declared instead and defined by the loader when
 ;; these commands run.
+(declare-function emacshell--brand-buffer "emacshell" (name))
 (declare-function emacshell-prefix "emacshell" ())
+;; Defined (with the brand-name control-file reader) by emacshell.el,
+;; which loads THIS file at its end; declared here for the compiler.
+(defvar emacshell-brand-name)
 (require 'term)
 
 (defgroup emacshell-distro nil
@@ -67,7 +71,8 @@ fetches it."
   "List the distros this proot-distro knows (installed + installable)."
   (interactive)
   (let ((pd (emacshell--proot-distro)))
-    (with-current-buffer (get-buffer-create "*emacshell-distros*")
+    (with-current-buffer (get-buffer-create
+                         (emacshell--brand-buffer "distros"))
       (let ((inhibit-read-only t))
         (erase-buffer)
         (insert "$ proot-distro list\n\n"))
@@ -79,10 +84,11 @@ fetches it."
 ;;;###autoload
 (defun emacshell-distro-install (distro)
   "Install DISTRO's rootfs with proot-distro (needs the network).
-Output streams into the *emacshell-distro-install* buffer; when it
-finishes, `emacshell-distro-login' enters the new rootfs.  Run
-`emacshell-distro-list' to see the exact aliases this build supports
-(common ones: alpine, debian, ubuntu, arch, fedora, opensuse, kali)."
+Output streams into the install buffer (named after this build's
+brand); when it finishes, `emacshell-distro-login' enters the new
+rootfs.  Run `emacshell-distro-list' to see the exact aliases this
+build supports (common ones: alpine, debian, ubuntu, arch, fedora,
+opensuse, kali)."
   (interactive
    (list (completing-read
           "Install distro (proot-distro alias): "
@@ -90,7 +96,7 @@ finishes, `emacshell-distro-login' enters the new rootfs.  Run
             "opensuse" "kali" "alpine")
           nil nil "debian")))
   (let ((pd (emacshell--proot-distro))
-        (buffer (get-buffer-create "*emacshell-distro-install*")))
+        (buffer (get-buffer-create (emacshell--brand-buffer "distro-install"))))
     (with-current-buffer buffer
       (let ((inhibit-read-only t))
         (erase-buffer)
@@ -127,7 +133,9 @@ needs `emacshell-distro-install' first."
       (user-error
        "%s rootfs is not installed; M-x emacshell-distro-install RET %s"
        distro distro))
-    (let ((buffer (make-term (format "emacshell-distro-%s" distro) pd
+    (let ((buffer (make-term (format "%s-distro-%s"
+                                    (downcase emacshell-brand-name) distro)
+                             pd
                              nil "login" distro)))
       (unless (and buffer (bufferp buffer))
         (error "Could not create term buffer"))

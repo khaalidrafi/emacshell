@@ -114,11 +114,12 @@ Emacshell's app code:
 
 | Property | Default | What it personalizes |
 |----------|---------|----------------------|
-| `-Papp.apkBase` | `emacshell` | release APK file-name base |
-| `-Papp.labelBase` | `Emacshell` | launcher/recents label (`"<Base> (Termux)"`) |
+| `-Papp.brandName` | `Emacshell` | **THE personalization/branding flag** (Owner order, Discord 2026-12-05: the personalization feature is a build flag of Emacshell, covering the COMPLETE branding): every user-visible "Emacshell" derives from this string -- the labels below, the autofill label, the release APK file name, the GNU Emacs library's own labels and strings (options screen, background-service notification, documents-provider root, restart captions) and the in-Emacs names (via the site-lisp `brand-name` control file).  ABI names (applicationId, apt-repo tags) never move. |
+| `-Papp.apkBase` | the brand name, lowercased | release APK file-name base (explicit override) |
+| `-Papp.labelBase` | the brand name | launcher/recents label (`"<Brand> (Termux)"`; explicit override) |
 | `-Papp.appIdBase` | `emacshell` | applicationId base (side-by-side installs; apt-repo names are ABI and stay) |
 | `-Papp.versionName` | Emacshell's own | the app's version line |
-| `-Papp.autofillLabel` | `Emacshell Autofill` | the autofill service label in settings (this was a downstream overlay's only strings.xml patch — no tracked resource is personalized anymore) |
+| `-Papp.autofillLabel` | `"<Brand> Autofill"` | the autofill service label in settings (this was a downstream overlay's only strings.xml patch — no tracked resource is personalized anymore) |
 | `-Papp.iconName` | `emacshell_icon` | **the app logo**: the mipmap resource the manifest's `android:icon`/`roundIcon` point at |
 | `-Papp.iconDir` | *(none)* | res directory carrying the `-Papp.iconName` resources (swaps the launcher icon) |
 | `-Papp.autoLoadPacks` | *(none)* | comma list of site-lisp packs to **auto-load** |
@@ -214,6 +215,18 @@ generic teal-ring fixture in `tests/branding-icon/` are worked
 examples).  CI proves the swap path on every push with that fixture
 (the `App logo override smoke` job step in the build workflow), and
 every plain assemble proves the default path.
+
+**In-Emacs names (the brand-name control file).** The complete-branding
+flag also reaches the Elisp layer: `-Papp.brandName` (any value other
+than the default) ships the brand string as the site-lisp control file
+`brand-name` (installed beside the package files by
+`EmacshellApplication`, same contract as `auto-load-packs`, and absent
+on the unbranded base build).  `emacshell.el` reads it into
+`emacshell-brand-name` (default `"Emacshell"`) and every user-visible
+name in the app-shipped Elisp derives from it — the distro command
+buffers (`*<brand>-distros*`, `*<brand>-distro-install*`,
+`<brand>-distro-<name>` term buffers).  Function names are API and
+never change.
 
 **Readiness marker.** Once the frame is up and every auto-load pack
 has been attempted, the base prints

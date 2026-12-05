@@ -144,7 +144,7 @@
         <activity
             android:autoRemoveFromRecents="true"
             android:exported="true"
-            android:label="Emacshell options"
+            android:label="@string/emacshell_options_label"
             android:name="org.gnu.emacs.EmacsPreferencesActivity"
             android:theme="@style/EmacsStyle">
             <intent-filter>
@@ -170,7 +170,7 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="specialUse"
-            android:label="Emacshell service"
+            android:label="@string/emacshell_service_label"
             android:name="org.gnu.emacs.EmacsService" />
 
     </application>

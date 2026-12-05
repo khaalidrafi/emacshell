@@ -113,15 +113,17 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
     /* Now create and add a row for each file in the base
        directory.  */
     row.add (Root.COLUMN_ROOT_ID, baseDir.getAbsolutePath ());
-    row.add (Root.COLUMN_SUMMARY, "Emacshell home directory");
+    row.add (Root.COLUMN_SUMMARY, getContext ().getString
+             (R.string.emacshell_home_summary));
 
     /* Add the appropriate flags.  */
 
     row.add (Root.COLUMN_FLAGS, (Root.FLAG_SUPPORTS_CREATE
-				 | Root.FLAG_SUPPORTS_IS_CHILD));
+                                 | Root.FLAG_SUPPORTS_IS_CHILD));
     row.add (Root.COLUMN_ICON, R.drawable.emacs);
     row.add (Root.FLAG_LOCAL_ONLY);
-    row.add (Root.COLUMN_TITLE, "Emacshell");
+    row.add (Root.COLUMN_TITLE, getContext ().getString
+             (R.string.emacshell_brand));
     row.add (Root.COLUMN_DOCUMENT_ID, baseDir.getAbsolutePath ());
 
     return result;
@@ -134,7 +136,7 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     updatedUri
       = buildChildDocumentsUri (getContext ().getPackageName (),
-				file.getAbsolutePath ());
+                                file.getAbsolutePath ());
 
     return updatedUri;
   }
@@ -151,7 +153,7 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
     context = getContext ();
     updatedUri
       = buildChildDocumentsUri (getContext ().getPackageName (),
-				file.getAbsolutePath ());
+                                file.getAbsolutePath ());
     context.getContentResolver ().notifyChange (updatedUri, null);
   }
 
@@ -189,12 +191,12 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     if (extensionSeparator > 0)
       {
-	singleton = MimeTypeMap.getSingleton ();
-	extension = name.substring (extensionSeparator + 1);
-	mime = singleton.getMimeTypeFromExtension (extension);
+        singleton = MimeTypeMap.getSingleton ();
+        extension = name.substring (extensionSeparator + 1);
+        mime = singleton.getMimeTypeFromExtension (extension);
 
-	if (mime != null)
-	  return mime;
+        if (mime != null)
+          return mime;
       }
 
     return "application/octet-stream";
@@ -221,32 +223,32 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     if (file.isDirectory ())
       {
-	if (file.canWrite ())
-	  {
-	    flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
-	    flags |= Document.FLAG_SUPPORTS_DELETE;
+        if (file.canWrite ())
+          {
+            flags |= Document.FLAG_DIR_SUPPORTS_CREATE;
+            flags |= Document.FLAG_SUPPORTS_DELETE;
 
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-	      flags |= Document.FLAG_SUPPORTS_RENAME;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+              flags |= Document.FLAG_SUPPORTS_RENAME;
 
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-	      flags |= Document.FLAG_SUPPORTS_MOVE;
-	  }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+              flags |= Document.FLAG_SUPPORTS_MOVE;
+          }
       }
     else if (file.canWrite ())
       {
-	/* Apply the correct flags for a writable file.  */
-	flags |= Document.FLAG_SUPPORTS_WRITE;
-	flags |= Document.FLAG_SUPPORTS_DELETE;
+        /* Apply the correct flags for a writable file.  */
+        flags |= Document.FLAG_SUPPORTS_WRITE;
+        flags |= Document.FLAG_SUPPORTS_DELETE;
 
-	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-	  flags |= Document.FLAG_SUPPORTS_RENAME;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+          flags |= Document.FLAG_SUPPORTS_RENAME;
 
-	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-	  {
-	    flags |= Document.FLAG_SUPPORTS_REMOVE;
-	    flags |= Document.FLAG_SUPPORTS_MOVE;
-	  }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+          {
+            flags |= Document.FLAG_SUPPORTS_REMOVE;
+            flags |= Document.FLAG_SUPPORTS_MOVE;
+          }
       }
 
     displayName = file.getName ();
@@ -280,7 +282,7 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     /* Now allow interested applications to detect changes.  */
     result.setNotificationUri (context.getContentResolver (),
-			       getNotificationUri (file));
+                               getNotificationUri (file));
 
     return result;
   }
@@ -288,7 +290,7 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
   @Override
   public Cursor
   queryChildDocuments (String parentDocumentId, String[] projection,
-		       String sortOrder) throws FileNotFoundException
+                       String sortOrder) throws FileNotFoundException
   {
     MatrixCursor result;
     File directory;
@@ -309,16 +311,16 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     if (files != null)
       {
-	/* Now add each child.  */
-	for (File child : files)
-	  queryDocument1 (result, child);
+        /* Now add each child.  */
+        for (File child : files)
+          queryDocument1 (result, child);
       }
 
     context = getContext ();
 
     /* Now allow interested applications to detect changes.  */
     result.setNotificationUri (context.getContentResolver (),
-			       getNotificationUri (directory));
+                               getNotificationUri (directory));
 
     return result;
   }
@@ -326,16 +328,16 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
   @Override
   public ParcelFileDescriptor
   openDocument (String documentId, String mode,
-		CancellationSignal signal) throws FileNotFoundException
+                CancellationSignal signal) throws FileNotFoundException
   {
     return ParcelFileDescriptor.open (new File (documentId),
-				      ParcelFileDescriptor.parseMode (mode));
+                                      ParcelFileDescriptor.parseMode (mode));
   }
 
   @Override
   public String
   createDocument (String documentId, String mimeType,
-		  String displayName) throws FileNotFoundException
+                  String displayName) throws FileNotFoundException
   {
     File file, parentFile;
     boolean rc;
@@ -344,31 +346,31 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     try
       {
-	rc = false;
+        rc = false;
 
-	if (Document.MIME_TYPE_DIR.equals (mimeType))
-	  {
-	    file.mkdirs ();
+        if (Document.MIME_TYPE_DIR.equals (mimeType))
+          {
+            file.mkdirs ();
 
-	    if (file.isDirectory ())
-	      rc = true;
-	  }
-	else
-	  {
-	    file.createNewFile ();
+            if (file.isDirectory ())
+              rc = true;
+          }
+        else
+          {
+            file.createNewFile ();
 
-	    if (file.isFile ()
-		&& file.setWritable (true)
-		&& file.setReadable (true))
-	      rc = true;
-	  }
+            if (file.isFile ()
+                && file.setWritable (true)
+                && file.setReadable (true))
+              rc = true;
+          }
 
-	if (!rc)
-	  throw new FileNotFoundException ("rc != 1");
+        if (!rc)
+          throw new FileNotFoundException ("rc != 1");
       }
     catch (IOException e)
       {
-	throw new FileNotFoundException (e.toString ());
+        throw new FileNotFoundException (e.toString ());
       }
 
     parentFile = file.getParentFile ();
@@ -397,8 +399,8 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     if (children != null)
       {
-	for (File file : children)
-	  deleteDocument1 (file);
+        for (File file : children)
+          deleteDocument1 (file);
       }
 
     child.delete ();
@@ -420,21 +422,21 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     if (parent == null)
       throw new RuntimeException ("trying to delete file without"
-				  + " parent!");
+                                  + " parent!");
 
     if (file.delete ())
       {
-	/* Tell the system about the change.  */
-	notifyChange (parent);
-	return;
+        /* Tell the system about the change.  */
+        notifyChange (parent);
+        return;
       }
 
     children = file.listFiles ();
 
     if (children != null)
       {
-	for (File child : children)
-	  deleteDocument1 (child);
+        for (File child : children)
+          deleteDocument1 (child);
       }
 
     if (file.delete ())
@@ -491,8 +493,8 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
   @Override
   public String
   moveDocument (String sourceDocumentId,
-		String sourceParentDocumentId,
-		String targetParentDocumentId)
+                String sourceParentDocumentId,
+                String targetParentDocumentId)
     throws FileNotFoundException
   {
     File file, newName;
@@ -505,16 +507,16 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     /* Now, create the file name of the parent document.  */
     newName = new File (targetParentDocumentId,
-			file.getName ());
+                        file.getName ());
 
     /* Try to perform a simple rename, before falling back to
        copying.  */
 
     if (file.renameTo (newName))
       {
-	notifyChangeByName (file.getParent ());
-	notifyChangeByName (targetParentDocumentId);
-	return newName.getAbsolutePath ();
+        notifyChangeByName (file.getParent ());
+        notifyChangeByName (targetParentDocumentId);
+        return newName.getAbsolutePath ();
       }
 
     /* If that doesn't work, create the new file and copy over the old
@@ -525,48 +527,48 @@ public final class EmacsDocumentsProvider extends DocumentsProvider
 
     try
       {
-	if (!newName.createNewFile ()
-	    || !newName.setWritable (true)
-	    || !newName.setReadable (true))
-	  throw new FileNotFoundException ("failed to create new file");
+        if (!newName.createNewFile ()
+            || !newName.setWritable (true)
+            || !newName.setReadable (true))
+          throw new FileNotFoundException ("failed to create new file");
 
-	/* Open the file in preparation for a copy.  */
+        /* Open the file in preparation for a copy.  */
 
-	inputStream = new FileInputStream (file);
-	outputStream = new FileOutputStream (newName);
+        inputStream = new FileInputStream (file);
+        outputStream = new FileOutputStream (newName);
 
-	/* Allocate the buffer used to hold data.  */
+        /* Allocate the buffer used to hold data.  */
 
-	buffer = new byte[4096];
+        buffer = new byte[4096];
 
-	while ((length = inputStream.read (buffer)) > 0)
-	  outputStream.write (buffer, 0, length);
+        while ((length = inputStream.read (buffer)) > 0)
+          outputStream.write (buffer, 0, length);
       }
     catch (IOException e)
       {
-	throw new FileNotFoundException ("IOException: " + e);
+        throw new FileNotFoundException ("IOException: " + e);
       }
     finally
       {
-	try
-	  {
-	    if (inputStream != null)
-	      inputStream.close ();
-	  }
-	catch (IOException e)
-	  {
+        try
+          {
+            if (inputStream != null)
+              inputStream.close ();
+          }
+        catch (IOException e)
+          {
 
-	  }
+          }
 
-	try
-	  {
-	    if (outputStream != null)
-	      outputStream.close ();
-	  }
-	catch (IOException e)
-	  {
+        try
+          {
+            if (outputStream != null)
+              outputStream.close ();
+          }
+        catch (IOException e)
+          {
 
-	  }
+          }
       }
 
     file.delete ();

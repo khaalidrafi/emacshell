@@ -38,6 +38,36 @@ android {
         // app's placeholder values.
         manifestPlaceholders.EMACSHELL_APPLICATION_ID =
                 rootProject.ext.applicationIdTermux
+        // COMPLETE BRANDING (Owner order, Discord 2026-12-05: the
+        // personalization feature is a build flag of Emacshell and
+        // covers renaming Emacshell EVERYWHERE the user sees it to
+        // the specified string): every user-visible "Emacshell"
+        // string of the GNU Emacs library layer is generated HERE
+        // from the root brandName (-Papp.brandName), as resValues --
+        // the preferences screen labels, the background-service
+        // notification channel and title, the documents-provider
+        // root and the restart captions (emacs/src/main/res/values/
+        // strings.xml keeps only the non-branded strings; the
+        // manifest labels point at these resources).  The base
+        // build (-Papp.brandName unset) produces exactly the old
+        // "Emacshell" wording.
+        def brand = rootProject.ext.brandName
+        resValue 'string', 'emacshell_brand', "${brand}"
+        resValue 'string', 'emacshell_options_label', "${brand} options"
+        resValue 'string', 'emacshell_service_label', "${brand} service"
+        resValue 'string', 'emacshell_service_channel', "${brand} Background Service"
+        resValue 'string', 'emacshell_service_blurb',
+                "This notification is displayed to keep ${brand} running while it is in the background.  You may disable it if you wish; see (emacs)Android Environment."
+        resValue 'string', 'emacshell_home_summary', "${brand} home directory"
+        resValue 'string', 'start_quick_title', "Restart ${brand} with -Q"
+        resValue 'string', 'start_quick_caption',
+                "Restart ${brand}, but do not load site lisp or init files."
+        resValue 'string', 'start_debug_init_title', "Restart ${brand} with --debug-init"
+        resValue 'string', 'start_debug_init_caption',
+                "Restart ${brand}, and display the debugger should an error occur while loading initialization files."
+        resValue 'string', 'erase_dump_caption',
+                "Remove the dumped state created when ${brand} was installed."
+        resValue 'string', 'shared_user_name', "${brand} shared user"
     }
 
     // The flavors exist ONLY to compile a per-flavor BuildConfig constant

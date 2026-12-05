@@ -108,19 +108,19 @@ public class EmacsActivity extends Activity
 
     synchronized (window.children)
       {
-	for (EmacsWindow child : window.children)
-	  invalidateFocus1 (child, false);
+        for (EmacsWindow child : window.children)
+          invalidateFocus1 (child, false);
 
-	/* If no focused window was previously detected among WINDOW's
-	   children and RESETWHENCHILDLESS is set (implying it is a
-	   toplevel window), request that it be focused, to avoid
-	   creating a situation where no windows exist focused or can be
-	   transferred the input focus by user action.  */
-	if (focusedWindow == null && resetWhenChildless)
-	  {
-	    window.view.requestFocus ();
-	    focusedWindow = window;
-	  }
+        /* If no focused window was previously detected among WINDOW's
+           children and RESETWHENCHILDLESS is set (implying it is a
+           toplevel window), request that it be focused, to avoid
+           creating a situation where no windows exist focused or can be
+           transferred the input focus by user action.  */
+        if (focusedWindow == null && resetWhenChildless)
+          {
+            window.view.requestFocus ();
+            focusedWindow = window;
+          }
       }
   }
 
@@ -137,8 +137,8 @@ public class EmacsActivity extends Activity
 
     for (EmacsActivity activity : focusedActivities)
       {
-	if (activity.window != null)
-	  invalidateFocus1 (activity.window, focusedWindow == null);
+        if (activity.window != null)
+          invalidateFocus1 (activity.window, focusedWindow == null);
       }
 
     /* Send focus in- and out- events to the previous and current
@@ -146,11 +146,11 @@ public class EmacsActivity extends Activity
 
     if (oldFocus != null)
       EmacsNative.sendFocusOut (oldFocus.handle,
-				System.currentTimeMillis ());
+                                System.currentTimeMillis ());
 
     if (focusedWindow != null)
       EmacsNative.sendFocusIn (focusedWindow.handle,
-			       System.currentTimeMillis ());
+                               System.currentTimeMillis ());
   }
 
   @Override
@@ -163,20 +163,20 @@ public class EmacsActivity extends Activity
       Log.w (TAG, "detachWindow called, but there is no window");
     else
       {
-	/* Clear the window's pointer to this activity and remove the
-	   window's view.  */
-	window.setConsumer (null);
+        /* Clear the window's pointer to this activity and remove the
+           window's view.  */
+        window.setConsumer (null);
 
-	/* The window can't be iconified any longer.  */
-	window.noticeDeiconified ();
-	layout.removeView (window.view);
-	window = null;
+        /* The window can't be iconified any longer.  */
+        window.noticeDeiconified ();
+        layout.removeView (window.view);
+        window = null;
 
-	/* Reset the WM name.  */
-	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-	  updateWmName ();
+        /* Reset the WM name.  */
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+          updateWmName ();
 
-	invalidateFocus (0);
+        invalidateFocus (0);
       }
   }
 
@@ -188,7 +188,7 @@ public class EmacsActivity extends Activity
 
     if (window != null)
       throw new IllegalStateException ("trying to attach window when one"
-				       + " already exists");
+                                       + " already exists");
 
     syncFullscreenWith (child);
 
@@ -199,7 +199,7 @@ public class EmacsActivity extends Activity
        4.2) will retain the size of this window as a child frame.  */
     defaultParams
       = new FrameLayout.LayoutParams (FrameLayout.LayoutParams.MATCH_PARENT,
-				      FrameLayout.LayoutParams.MATCH_PARENT);
+                                      FrameLayout.LayoutParams.MATCH_PARENT);
     syncFullscreenWith (child);
     window = child;
     layout.addView (window.view, defaultParams);
@@ -217,12 +217,12 @@ public class EmacsActivity extends Activity
        either the main or the UI thread, post this to the UI thread.  */
 
     runOnUiThread (new Runnable () {
-	@Override
-	public void
-	run ()
-	{
-	  invalidateFocus (1);
-	}
+        @Override
+        public void
+        run ()
+        {
+          invalidateFocus (1);
+        }
       });
 
     /* Synchronize the window's window manager name with this activity's
@@ -237,14 +237,14 @@ public class EmacsActivity extends Activity
   {
     if (window != null)
       {
-	/* Clear the window's pointer to this activity and remove the
-	   window's view.  */
-	window.setConsumer (null);
+        /* Clear the window's pointer to this activity and remove the
+           window's view.  */
+        window.setConsumer (null);
 
-	/* The window can't be iconified any longer.  */
-	window.noticeDeiconified ();
-	layout.removeView (window.view);
-	window = null;
+        /* The window can't be iconified any longer.  */
+        window.noticeDeiconified ();
+        layout.removeView (window.view);
+        window = null;
       }
 
     finish ();
@@ -266,44 +266,44 @@ public class EmacsActivity extends Activity
 
     dispatcher = getOnBackInvokedDispatcher ();
     callback = new OnBackAnimationCallback () {
-	@Override
-	public void
-	onBackInvoked ()
-	{
-	  View view = EmacsActivity.this.getCurrentFocus ();
-	  EmacsWindow window;
+        @Override
+        public void
+        onBackInvoked ()
+        {
+          View view = EmacsActivity.this.getCurrentFocus ();
+          EmacsWindow window;
 
-	  if (view instanceof EmacsView)
-	    {
-	      window = ((EmacsView) view).window;
-	      window.onBackInvoked ();
-	    }
-	}
+          if (view instanceof EmacsView)
+            {
+              window = ((EmacsView) view).window;
+              window.onBackInvoked ();
+            }
+        }
 
-	/* The three functions are overridden to prevent a misleading
-	   back animation from being displayed, as Emacs intercepts all
-	   back gestures and will not return to the home screen.  */
+        /* The three functions are overridden to prevent a misleading
+           back animation from being displayed, as Emacs intercepts all
+           back gestures and will not return to the home screen.  */
 
-	@Override
-	public void
-	onBackCancelled ()
-	{
+        @Override
+        public void
+        onBackCancelled ()
+        {
 
-	}
+        }
 
-	@Override
-	public void
-	onBackProgressed (BackEvent gestureEvent)
-	{
+        @Override
+        public void
+        onBackProgressed (BackEvent gestureEvent)
+        {
 
-	}
+        }
 
-	@Override
-	public void
-	onBackStarted (BackEvent gestureEvent)
-	{
+        @Override
+        public void
+        onBackStarted (BackEvent gestureEvent)
+        {
 
-	}
+        }
     };
     dispatcher.registerOnBackInvokedCallback (priority, callback);
   }
@@ -329,7 +329,7 @@ public class EmacsActivity extends Activity
     matchParent = FrameLayout.LayoutParams.MATCH_PARENT;
     params
       = new FrameLayout.LayoutParams (matchParent,
-				      matchParent);
+                                      matchParent);
 
     /* Make the frame layout.  */
     layout = new FrameLayout (this);
@@ -361,11 +361,11 @@ public class EmacsActivity extends Activity
        to determine when the on screen keyboard becomes visible.  */
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN
-	&& Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+        && Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
       {
-	decorView = getWindow ().getDecorView ();
-	observer = decorView.getViewTreeObserver ();
-	observer.addOnGlobalLayoutListener (this);
+        decorView = getWindow ().getDecorView ();
+        observer = decorView.getViewTreeObserver ();
+        observer.addOnGlobalLayoutListener (this);
       }
 
     super.onCreate (savedInstanceState);
@@ -466,19 +466,19 @@ public class EmacsActivity extends Activity
 
     if (isFocused)
       {
-	if (!focusedActivities.contains (this))
-	  focusedActivities.add (this);
+        if (!focusedActivities.contains (this))
+          focusedActivities.add (this);
 
-	lastFocusedActivity = this;
+        lastFocusedActivity = this;
 
-	/* Update the window insets as the focus change may have
-	   changed the window insets as well, and the system does not
-	   automatically restore visibility flags.  */
+        /* Update the window insets as the focus change may have
+           changed the window insets as well, and the system does not
+           automatically restore visibility flags.  */
 
-	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN
-	    && Build.VERSION.SDK_INT < Build.VERSION_CODES.R
-	    && isFullscreen)
-	  syncFullscreenWith (window);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN
+            && Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+            && isFullscreen)
+          syncFullscreenWith (window);
       }
     else
       focusedActivities.remove (this);
@@ -506,15 +506,15 @@ public class EmacsActivity extends Activity
     /* See the comment inside onMenuItemClick.  */
 
     if (((EmacsContextMenu.wasSubmenuSelected == -2)
-	 || (EmacsContextMenu.wasSubmenuSelected >= 0
-	     && ((System.currentTimeMillis ()
-		  - EmacsContextMenu.wasSubmenuSelected)
-		 <= 300)))
-	|| menu == lastClosedMenu)
+         || (EmacsContextMenu.wasSubmenuSelected >= 0
+             && ((System.currentTimeMillis ()
+                  - EmacsContextMenu.wasSubmenuSelected)
+                 <= 300)))
+        || menu == lastClosedMenu)
       {
-	EmacsContextMenu.wasSubmenuSelected = -1;
-	lastClosedMenu = menu;
-	return;
+        EmacsContextMenu.wasSubmenuSelected = -1;
+        lastClosedMenu = menu;
+        return;
       }
 
     /* lastClosedMenu is set because Android apparently calls this
@@ -526,8 +526,8 @@ public class EmacsActivity extends Activity
        been selected.  */
     if (!EmacsContextMenu.itemAlreadySelected)
       {
-	serial = EmacsContextMenu.lastMenuEventSerial;
-	EmacsNative.sendContextMenu (0, 0, serial);
+        serial = EmacsContextMenu.lastMenuEventSerial;
+        EmacsNative.sendContextMenu (0, 0, serial);
       }
 
     super.onContextMenuClosed (menu);
@@ -552,56 +552,56 @@ public class EmacsActivity extends Activity
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
       {
-	window = getWindow ();
+        window = getWindow ();
 
-	/* If there is no attached window, return immediately.  */
-	if (window == null)
-	  return;
+        /* If there is no attached window, return immediately.  */
+        if (window == null)
+          return;
 
-	behavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE;
-	controller = window.getInsetsController ();
-	controller.setSystemBarsBehavior (behavior);
+        behavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE;
+        controller = window.getInsetsController ();
+        controller.setSystemBarsBehavior (behavior);
 
-	if (isFullscreen)
-	  controller.hide (WindowInsets.Type.statusBars ()
-			   | WindowInsets.Type.navigationBars ());
-	else
-	  controller.show (WindowInsets.Type.statusBars ()
-			   | WindowInsets.Type.navigationBars ());
+        if (isFullscreen)
+          controller.hide (WindowInsets.Type.statusBars ()
+                           | WindowInsets.Type.navigationBars ());
+        else
+          controller.show (WindowInsets.Type.statusBars ()
+                           | WindowInsets.Type.navigationBars ());
 
-	return;
+        return;
       }
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN)
       {
-	/* On Android 4.1 or later, use `setSystemUiVisibility'.  */
+        /* On Android 4.1 or later, use `setSystemUiVisibility'.  */
 
-	window = getWindow ();
+        window = getWindow ();
 
-	if (window == null)
-	  return;
+        if (window == null)
+          return;
 
-	view = window.getDecorView ();
+        view = window.getDecorView ();
 
-	if (isFullscreen)
-	  {
-	    flags = 0;
-	    flags |= View.SYSTEM_UI_FLAG_FULLSCREEN;
+        if (isFullscreen)
+          {
+            flags = 0;
+            flags |= View.SYSTEM_UI_FLAG_FULLSCREEN;
 
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
-	      {
-		/* These flags means that Emacs will be full screen as
-		   long as the state flag is set.  */
-		flags |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
-		flags |= View.SYSTEM_UI_FLAG_IMMERSIVE;
-		flags |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
-	      }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
+              {
+                /* These flags means that Emacs will be full screen as
+                   long as the state flag is set.  */
+                flags |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+                flags |= View.SYSTEM_UI_FLAG_IMMERSIVE;
+                flags |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+              }
 
-	    /* Apply the given flags.  */
-	    view.setSystemUiVisibility (flags);
-	  }
-	else
-	  view.setSystemUiVisibility (View.SYSTEM_UI_FLAG_VISIBLE);
+            /* Apply the given flags.  */
+            view.setSystemUiVisibility (flags);
+          }
+        else
+          view.setSystemUiVisibility (View.SYSTEM_UI_FLAG_VISIBLE);
       }
   }
 
@@ -616,7 +616,11 @@ public class EmacsActivity extends Activity
     TaskDescription description;
 
     if (window == null || window.wmName == null)
-      wmName = "Emacshell";
+      /* The brand string is a resValue derived from -Papp.brandName
+         (see emacs/build.gradle; complete-branding Owner order,
+         2026-12-05), so the Recents label carries the build's own
+         brand, never a hardcoded "Emacshell". */
+      wmName = getString (R.string.emacshell_brand);
     else
       wmName = window.wmName;
 
@@ -624,7 +628,7 @@ public class EmacsActivity extends Activity
       description = new TaskDescription (wmName);
     else
       description = (new TaskDescription.Builder ()
-		     .setLabel (wmName).build ());
+                     .setLabel (wmName).build ());
     setTaskDescription (description);
   }
 
@@ -681,30 +685,30 @@ public class EmacsActivity extends Activity
       {
       case ACCEPT_DOCUMENT_TREE:
 
-	/* A document granted through
-	   EmacsService.requestDirectoryAccess.  */
+        /* A document granted through
+           EmacsService.requestDirectoryAccess.  */
 
-	if (resultCode == RESULT_OK)
-	  {
-	    resolver = getContentResolver ();
-	    uri = data.getData ();
-	    flags = (Intent.FLAG_GRANT_READ_URI_PERMISSION
-		     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        if (resultCode == RESULT_OK)
+          {
+            resolver = getContentResolver ();
+            uri = data.getData ();
+            flags = (Intent.FLAG_GRANT_READ_URI_PERMISSION
+                     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
 
-	    try
-	      {
-		if (uri != null)
-		  resolver.takePersistableUriPermission (uri, flags);
-	      }
-	    catch (Exception exception)
-	      {
-		/* Permission to access URI might've been revoked in
-		   between selecting the file and this callback being
-		   invoked.  Don't crash in such cases.  */
-	      }
-	  }
+            try
+              {
+                if (uri != null)
+                  resolver.takePersistableUriPermission (uri, flags);
+              }
+            catch (Exception exception)
+              {
+                /* Permission to access URI might've been revoked in
+                   between selecting the file and this callback being
+                   invoked.  Don't crash in such cases.  */
+              }
+          }
 
-	break;
+        break;
       }
   }
 };

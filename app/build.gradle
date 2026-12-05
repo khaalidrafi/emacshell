@@ -45,20 +45,39 @@ def gnuApkApi = (project.findProperty('gnuApkApi') ?: '29').toString().toInteger
 if (!(gnuApkApi in [21, 29])) {
     throw new GradleException("-PgnuApkApi must be 21 or 29 (got ${gnuApkApi}); see pins/gnu-apk.sha256")
 }
+// THE PERSONALIZATION / BRANDING FLAG (Owner order, Discord
+// 2026-12-05: the personalization feature is a build flag of
+// Emacshell, and it covers the COMPLETE branding -- renaming
+// Emacshell everywhere the user sees it to the specified string).
+// -Papp.brandName=<Name> (default 'Emacshell'; defined in the ROOT
+// derivation so :emacs and the feature modules read the same value)
+// drives EVERY user-visible name: the labels below, the autofill
+// service label, the release APK file name, the Emacs library's own
+// labels and strings (see emacs/build.gradle), and -- via the
+// site-lisp `brand-name' control file generated below -- the
+// app-shipped Elisp's user-visible buffer names.  The per-piece
+// properties below remain as explicit overrides; their DEFAULTS now
+// derive from the brand name, so one flag personalizes the complete
+// naming.  ABI names (applicationId, apt-repo tags) stay put.
+def brandName = rootProject.ext.brandName
+if (!(brandName ==~ /[A-Za-z0-9][A-Za-z0-9 ._-]*/)) {
+    throw new GradleException(
+        "invalid -Papp.brandName '${brandName}' " +
+        '(start with a letter or digit; then letters, digits, spaces, dots, underscores, hyphens)')
+}
 // Brand base of the release APK file name (-Papp.apkBase=<name>,
-// default 'emacshell').  Downstream personalized builders pass their
-// own brand so their artifacts are self-identifying; the
-// applicationIds and apt-repo names are ABI and stay 'emacshell'
-// regardless (infra, not branding).
-def apkBase = project.findProperty('app.apkBase') ?: 'emacshell'
-// Launcher/recents label base (-Papp.labelBase=<Name>, default
-// 'Emacshell'; Owner order 2026-11-30: nothing personalized belongs
-// in this repo).  The flavor suffix stays (which bundle), so the
-// labels read "<LabelBase> (Termux)" / "<LabelBase> (Distro)".
-// Downstream personalized builders pass their own base so the
-// shipped app is theirs in name as well as in id; the label is
-// branding, not ABI.
-def labelBase = project.findProperty('app.labelBase') ?: 'Emacshell'
+// default: the brand name, lowercased and dash-separated).  Downstream
+// personalized builders pass their own brand so their artifacts are
+// self-identifying; the applicationIds and apt-repo names are ABI and
+// stay 'emacshell' regardless (infra, not branding).
+def apkBase = (project.hasProperty('app.apkBase')
+        ? project.findProperty('app.apkBase')
+        : brandName.toLowerCase().replaceAll(/[^a-z0-9]+/, '-')).replaceAll(/^-+|-+$/, '')
+// Launcher/recents label base (-Papp.labelBase=<Name>, default: the
+// brand name).  The flavor suffix stays (which bundle), so the
+// labels read "<Brand> (Termux)" / "<Brand> (Distro)".
+def labelBase = (project.hasProperty('app.labelBase')
+        ? project.findProperty('app.labelBase') : brandName)
 // The applicationIds come from the ROOT derivation
 // (rootProject.ext.applicationId*): -Papp.appIdBase=<name> (default
 // 'emacshell') -- personalized builders pass their own base so their
@@ -100,6 +119,19 @@ if (autoLoadPacks.isEmpty()) {
     autoLoadFile.delete()
 } else {
     autoLoadFile.text = autoLoadPacks.join('\n') + '\n'
+}
+// The brand-name control file: the COMPLETE-branding flag's Elisp
+// half (Owner order, Discord 2026-12-05).  The site-lisp commands
+// read it at load time (emacshell.el: `emacshell-brand-name') and use
+// it for every user-visible in-Emacs name (the distro command buffers
+// and messages).  Shipped ONLY when a brand is actually requested:
+// without -Papp.brandName the base APK's asset tree stays
+// byte-identical, same contract as the pack list above.
+def brandFile = new File(new File(personalizationAssets, 'emacshell'), 'brand-name')
+if (brandName == 'Emacshell') {
+    brandFile.delete()
+} else {
+    brandFile.text = brandName + '\n'
 }
 // Elisp-level branding (splash suppression, the first frame's
 // buffer, the splash logo image) needs NO build property and NO Android

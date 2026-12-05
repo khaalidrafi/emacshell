@@ -187,23 +187,25 @@ public final class EmacsService extends Service
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
       {
-	tem = getSystemService (Context.NOTIFICATION_SERVICE);
-	manager = (NotificationManager) tem;
-	infoBlurb = ("This notification is displayed to keep Emacshell"
-		     + " running while it is in the background.  You"
-		     + " may disable it if you wish;"
-		     + " see (emacs)Android Environment.");
-	channel
-	  = new NotificationChannel ("emacs", "Emacshell Background Service",
-				     NotificationManager.IMPORTANCE_LOW);
-	manager.createNotificationChannel (channel);
-	notification = (new Notification.Builder (this, "emacs")
-			.setContentTitle ("Emacshell")
-			.setContentText (infoBlurb)
-			.setSmallIcon (android.R.drawable.sym_def_app_icon)
-			.build ());
-	manager.notify (1, notification);
-	startForeground (1, notification);
+        tem = getSystemService (Context.NOTIFICATION_SERVICE);
+        manager = (NotificationManager) tem;
+        /* The brand-bearing strings are resValues derived from
+           -Papp.brandName (see emacs/build.gradle; complete-branding
+           Owner order, 2026-12-05), so a personalized build names this
+           service with ITS brand, never a hardcoded "Emacshell". */
+        infoBlurb = getString (R.string.emacshell_service_blurb);
+        channel
+          = new NotificationChannel ("emacs",
+                                     getString (R.string.emacshell_service_channel),
+                                     NotificationManager.IMPORTANCE_LOW);
+        manager.createNotificationChannel (channel);
+        notification = (new Notification.Builder (this, "emacs")
+                        .setContentTitle (getString (R.string.emacshell_brand))
+                        .setContentText (infoBlurb)
+                        .setSmallIcon (android.R.drawable.sym_def_app_icon)
+                        .build ());
+        manager.notify (1, notification);
+        startForeground (1, notification);
       }
 
     return START_NOT_STICKY;
@@ -257,8 +259,8 @@ public final class EmacsService extends Service
     pixelDensityX = metrics.xdpi;
     pixelDensityY = metrics.ydpi;
     tempScaledDensity = ((getScaledDensity (metrics)
-			  / metrics.density)
-			 * pixelDensityX);
+                          / metrics.density)
+                         * pixelDensityX);
     configuration = resources.getConfiguration ();
     uiMode = configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK;
     resolver = getContentResolver ();
@@ -290,45 +292,45 @@ public final class EmacsService extends Service
 
     try
       {
-	/* Configure Emacs with the asset manager and other necessary
-	   parameters.  */
-	filesDir = app_context.getFilesDir ().getCanonicalPath ();
-	libDir = getLibraryDirectory (this);
-	cacheDir = app_context.getCacheDir ().getCanonicalPath ();
+        /* Configure Emacs with the asset manager and other necessary
+           parameters.  */
+        filesDir = app_context.getFilesDir ().getCanonicalPath ();
+        libDir = getLibraryDirectory (this);
+        cacheDir = app_context.getCacheDir ().getCanonicalPath ();
 
-	/* Now provide this application's apk file, so a recursive
-	   invocation of app_process (through android-emacs) can
-	   find EmacsNoninteractive.  */
-	classPath = EmacsApplication.apkFileName;
+        /* Now provide this application's apk file, so a recursive
+           invocation of app_process (through android-emacs) can
+           find EmacsNoninteractive.  */
+        classPath = EmacsApplication.apkFileName;
 
-	Log.d (TAG, "Initializing Emacs, where filesDir = " + filesDir
-	       + ", libDir = " + libDir + ", and classPath = " + classPath
-	       + "; args = " + (extraStartupArguments != null
-				? Arrays.toString (extraStartupArguments)
-				: "(none)")
-	       + "; display density: " + pixelDensityX + " by "
-	       + pixelDensityY + " scaled to " + scaledDensity);
+        Log.d (TAG, "Initializing Emacs, where filesDir = " + filesDir
+               + ", libDir = " + libDir + ", and classPath = " + classPath
+               + "; args = " + (extraStartupArguments != null
+                                ? Arrays.toString (extraStartupArguments)
+                                : "(none)")
+               + "; display density: " + pixelDensityX + " by "
+               + pixelDensityY + " scaled to " + scaledDensity);
 
-	/* Start the thread that runs Emacs.  */
-	thread = new EmacsThread (this, new Runnable () {
-	    @Override
-	    public void
-	    run ()
-	    {
-	      EmacsNative.setEmacsParams (manager, filesDir, libDir,
-					  cacheDir, pixelDensityX,
-					  pixelDensityY, scaledDensity,
-					  uiMode, classPath,
-					  EmacsService.this,
-					  Build.VERSION.SDK_INT);
-	    }
-	  }, extraStartupArguments);
-	thread.start ();
+        /* Start the thread that runs Emacs.  */
+        thread = new EmacsThread (this, new Runnable () {
+            @Override
+            public void
+            run ()
+            {
+              EmacsNative.setEmacsParams (manager, filesDir, libDir,
+                                          cacheDir, pixelDensityX,
+                                          pixelDensityY, scaledDensity,
+                                          uiMode, classPath,
+                                          EmacsService.this,
+                                          Build.VERSION.SDK_INT);
+            }
+          }, extraStartupArguments);
+        thread.start ();
       }
     catch (IOException exception)
       {
-	EmacsNative.emacsAbort ();
-	return;
+        EmacsNative.emacsAbort ();
+        return;
       }
   }
 
@@ -370,7 +372,7 @@ public final class EmacsService extends Service
     pixelDensityX = metrics.xdpi;
     pixelDensityY = metrics.ydpi;
     scaledDensity = ((getScaledDensity (metrics)
-		      / metrics.density) * pixelDensityX);
+                      / metrics.density) * pixelDensityX);
 
     /* A density below 160 probably indicates a system bug.  See
        onCreate for more commentary.  */
@@ -378,19 +380,19 @@ public final class EmacsService extends Service
       scaledDensity = 160.0f;
 
     if (pixelDensityX != dpiX || pixelDensityY != dpiY
-	|| scaledDensity != dpiScaled)
+        || scaledDensity != dpiScaled)
       {
-	dpiX = pixelDensityX;
-	dpiY = pixelDensityY;
-	dpiScaled = scaledDensity;
-	EmacsNative.sendConfigurationChanged (0, pixelDensityX, pixelDensityY,
-					      scaledDensity, 0);
+        dpiX = pixelDensityX;
+        dpiY = pixelDensityY;
+        dpiScaled = scaledDensity;
+        EmacsNative.sendConfigurationChanged (0, pixelDensityX, pixelDensityY,
+                                              scaledDensity, 0);
       }
 
     if ((newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) != uiMode)
       {
-	uiMode = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
-	EmacsNative.sendConfigurationChanged (1, 0.0f, 0.0f, 0.0f, uiMode);
+        uiMode = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        EmacsNative.sendConfigurationChanged (1, 0.0f, 0.0f, 0.0f, uiMode);
       }
 
     super.onConfigurationChanged (newConfig);
@@ -409,28 +411,28 @@ public final class EmacsService extends Service
 
   public EmacsView
   getEmacsView (final EmacsWindow window, final int visibility,
-		final boolean isFocusedByDefault)
+                final boolean isFocusedByDefault)
   {
     Runnable runnable;
     FutureTask<EmacsView> task;
 
     task = new FutureTask<EmacsView> (new Callable<EmacsView> () {
-	@Override
-	public EmacsView
-	call ()
-	{
-	  EmacsView view;
+        @Override
+        public EmacsView
+        call ()
+        {
+          EmacsView view;
 
-	  view = new EmacsView (window);
-	  view.setVisibility (visibility);
+          view = new EmacsView (window);
+          view.setVisibility (visibility);
 
-	  /* The following function is only present on Android 26
-	     or later.  */
-	  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-	    view.setFocusedByDefault (isFocusedByDefault);
+          /* The following function is only present on Android 26
+             or later.  */
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            view.setFocusedByDefault (isFocusedByDefault);
 
-	  return view;
-	}
+          return view;
+        }
       });
 
     return EmacsService.<EmacsView>syncRunnable (task);
@@ -442,12 +444,12 @@ public final class EmacsService extends Service
     FutureTask<Void> task;
 
     task = new FutureTask<Void> (new Callable<Void> () {
-	public Void
-	call ()
-	{
-	  view.getLocationOnScreen (coordinates);
-	  return null;
-	}
+        public Void
+        call ()
+        {
+          view.getLocationOnScreen (coordinates);
+          return null;
+        }
       });
 
     EmacsService.<Void>syncRunnable (task);
@@ -459,12 +461,12 @@ public final class EmacsService extends Service
     FutureTask<Void> task;
 
     task = new FutureTask<Void> (new Callable<Void> () {
-	public Void
-	call ()
-	{
-	  view.getLocationInWindow (coordinates);
-	  return null;
-	}
+        public Void
+        call ()
+        {
+          view.getLocationInWindow (coordinates);
+          return null;
+        }
       });
 
     EmacsService.<Void>syncRunnable (task);
@@ -477,17 +479,17 @@ public final class EmacsService extends Service
   {
     if (DEBUG_THREADS)
       {
-	/* When SERVICE is NULL, Emacs is being executed non-interactively.  */
-	if (SERVICE == null
-	    /* It was previously assumed that only instances of
-	       `EmacsThread' were valid for graphics calls, but this is
-	       no longer true now that Lisp threads can be attached to
-	       the JVM.  */
-	    || (Thread.currentThread () != SERVICE.mainThread))
-	  return;
+        /* When SERVICE is NULL, Emacs is being executed non-interactively.  */
+        if (SERVICE == null
+            /* It was previously assumed that only instances of
+               `EmacsThread' were valid for graphics calls, but this is
+               no longer true now that Lisp threads can be attached to
+               the JVM.  */
+            || (Thread.currentThread () != SERVICE.mainThread))
+          return;
 
-	throw new RuntimeException ("Emacs thread function"
-				    + " called from other thread!");
+        throw new RuntimeException ("Emacs thread function"
+                                    + " called from other thread!");
       }
   }
 
@@ -496,16 +498,16 @@ public final class EmacsService extends Service
 
   public void
   fillRectangle (EmacsDrawable drawable, EmacsGC gc,
-		 int x, int y, int width, int height)
+                 int x, int y, int width, int height)
   {
     checkEmacsThread ();
     EmacsFillRectangle.perform (drawable, gc, x, y,
-				width, height);
+                                width, height);
   }
 
   public void
   fillPolygon (EmacsDrawable drawable, EmacsGC gc,
-	       Point points[])
+               Point points[])
   {
     checkEmacsThread ();
     EmacsFillPolygon.perform (drawable, gc, points);
@@ -513,25 +515,25 @@ public final class EmacsService extends Service
 
   public void
   drawRectangle (EmacsDrawable drawable, EmacsGC gc,
-		 int x, int y, int width, int height)
+                 int x, int y, int width, int height)
   {
     checkEmacsThread ();
     EmacsDrawRectangle.perform (drawable, gc, x, y,
-				width, height);
+                                width, height);
   }
 
   public void
   drawLine (EmacsDrawable drawable, EmacsGC gc,
-	    int x, int y, int x2, int y2)
+            int x, int y, int x2, int y2)
   {
     checkEmacsThread ();
     EmacsDrawLine.perform (drawable, gc, x, y,
-			   x2, y2);
+                           x2, y2);
   }
 
   public void
   drawPoint (EmacsDrawable drawable, EmacsGC gc,
-	     int x, int y)
+             int x, int y)
   {
     checkEmacsThread ();
     EmacsDrawPoint.perform (drawable, gc, x, y);
@@ -549,20 +551,20 @@ public final class EmacsService extends Service
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
       {
-	tem = getSystemService (Context.VIBRATOR_MANAGER_SERVICE);
-	vibratorManager = (VibratorManager) tem;
+        tem = getSystemService (Context.VIBRATOR_MANAGER_SERVICE);
+        vibratorManager = (VibratorManager) tem;
         vibrator = vibratorManager.getDefaultVibrator ();
       }
     else
       vibrator
-	= (Vibrator) getSystemService (Context.VIBRATOR_SERVICE);
+        = (Vibrator) getSystemService (Context.VIBRATOR_SERVICE);
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
       {
-	amplitude = VibrationEffect.DEFAULT_AMPLITUDE;
-	effect
-	  = VibrationEffect.createOneShot (duration, amplitude);
-	vibrator.vibrate (effect);
+        amplitude = VibrationEffect.DEFAULT_AMPLITUDE;
+        effect
+          = VibrationEffect.createOneShot (duration, amplitude);
+        vibrator.vibrate (effect);
       }
     else
       vibrator.vibrate (duration);
@@ -583,15 +585,15 @@ public final class EmacsService extends Service
 
     synchronized (windowList)
       {
-	array = new long[windowList.size () + 1];
-	i = 1;
+        array = new long[windowList.size () + 1];
+        i = 1;
 
-	array[0] = (window == null
-		    ? 0 : (window.parent != null
-			   ? window.parent.handle : 0));
+        array[0] = (window == null
+                    ? 0 : (window.parent != null
+                           ? window.parent.handle : 0));
 
-	for (EmacsWindow treeWindow : windowList)
-	  array[i++] = treeWindow.handle;
+        for (EmacsWindow treeWindow : windowList)
+          array[i++] = treeWindow.handle;
       }
 
     return array;
@@ -632,9 +634,9 @@ public final class EmacsService extends Service
     int i;
 
     if (Build.VERSION.SDK_INT
-	/* Android 4.0 and earlier don't support mouse input events at
-	   all.  */
-	< Build.VERSION_CODES.JELLY_BEAN)
+        /* Android 4.0 and earlier don't support mouse input events at
+           all.  */
+        < Build.VERSION_CODES.JELLY_BEAN)
       return false;
 
     manager = (InputManager) getSystemService (Context.INPUT_SERVICE);
@@ -642,25 +644,25 @@ public final class EmacsService extends Service
 
     for (i = 0; i < ids.length; ++i)
       {
-	device = manager.getInputDevice (ids[i]);
+        device = manager.getInputDevice (ids[i]);
 
-	if (device == null)
-	  continue;
+        if (device == null)
+          continue;
 
-	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-	  {
-	    if (device.supportsSource (InputDevice.SOURCE_MOUSE))
-	      return true;
-	  }
-	else
-	  {
-	    /* `supportsSource' is only present on API level 21 and
-	       later, but earlier versions provide a bit mask
-	       containing each supported source.  */
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+          {
+            if (device.supportsSource (InputDevice.SOURCE_MOUSE))
+              return true;
+          }
+        else
+          {
+            /* `supportsSource' is only present on API level 21 and
+               later, but earlier versions provide a bit mask
+               containing each supported source.  */
 
-	    if ((device.getSources () & InputDevice.SOURCE_MOUSE) != 0)
-	      return true;
-	  }
+            if ((device.getSources () & InputDevice.SOURCE_MOUSE) != 0)
+              return true;
+          }
       }
 
     return false;
@@ -698,15 +700,15 @@ public final class EmacsService extends Service
   {
     if (EmacsService.SERVICE == null)
       {
-	if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
-	  /* Start the Emacs service now.  */
-	  context.startService (new Intent (context,
-					    EmacsService.class));
-	else
-	  /* Display the permanent notification and start Emacs as a
-	     foreground service.  */
-	  context.startForegroundService (new Intent (context,
-						      EmacsService.class));
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
+          /* Start the Emacs service now.  */
+          context.startService (new Intent (context,
+                                            EmacsService.class));
+        else
+          /* Display the permanent notification and start Emacs as a
+             foreground service.  */
+          context.startForegroundService (new Intent (context,
+                                                      EmacsService.class));
       }
   }
 
@@ -728,58 +730,58 @@ public final class EmacsService extends Service
 
     try
       {
-	/* Parse the URI.  */
-	if (!send)
-	  {
-	    uri = Uri.parse (url);
+        /* Parse the URI.  */
+        if (!send)
+          {
+            uri = Uri.parse (url);
 
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
-	      {
-		/* On Android 4.4 and later, check if URI is actually
-		   a file name.  If so, rewrite it into a content
-		   provider URI, so that it can be accessed by other
-		   programs.  */
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
+              {
+                /* On Android 4.4 and later, check if URI is actually
+                   a file name.  If so, rewrite it into a content
+                   provider URI, so that it can be accessed by other
+                   programs.  */
 
-		if (uri.getScheme ().equals ("file")
-		    && uri.getPath () != null)
-		  uri
-		    = DocumentsContract.buildDocumentUri (getPackageName (),
-							  uri.getPath ());
-	      }
+                if (uri.getScheme ().equals ("file")
+                    && uri.getPath () != null)
+                  uri
+                    = DocumentsContract.buildDocumentUri (getPackageName (),
+                                                          uri.getPath ());
+              }
 
-	    intent = new Intent (Intent.ACTION_VIEW, uri);
+            intent = new Intent (Intent.ACTION_VIEW, uri);
 
-	    /* Set several flags on the Intent prompting the system to
-	       permit the recipient to read and edit the URI
-	       indefinitely.  */
+            /* Set several flags on the Intent prompting the system to
+               permit the recipient to read and edit the URI
+               indefinitely.  */
 
-	    intent.setFlags (Intent.FLAG_ACTIVITY_NEW_TASK
-			     | Intent.FLAG_GRANT_READ_URI_PERMISSION
-			     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            intent.setFlags (Intent.FLAG_ACTIVITY_NEW_TASK
+                             | Intent.FLAG_GRANT_READ_URI_PERMISSION
+                             | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
 
-	    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
-	      intent.addFlags (Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-	  }
-	else
-	  {
-	    intent = new Intent (Intent.ACTION_SEND);
-	    intent.setType ("text/plain");
-	    intent.putExtra (Intent.EXTRA_SUBJECT, "Sharing link");
-	    intent.putExtra (Intent.EXTRA_TEXT, url);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
+              intent.addFlags (Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+          }
+        else
+          {
+            intent = new Intent (Intent.ACTION_SEND);
+            intent.setType ("text/plain");
+            intent.putExtra (Intent.EXTRA_SUBJECT, "Sharing link");
+            intent.putExtra (Intent.EXTRA_TEXT, url);
 
-	    /* Display a list of programs able to send this URL.  */
-	    intent = Intent.createChooser (intent, "Send");
+            /* Display a list of programs able to send this URL.  */
+            intent = Intent.createChooser (intent, "Send");
 
-	    /* Apparently flags need to be set after a chooser is
-	       created.  */
-	    intent.addFlags (Intent.FLAG_ACTIVITY_NEW_TASK);
-	  }
+            /* Apparently flags need to be set after a chooser is
+               created.  */
+            intent.addFlags (Intent.FLAG_ACTIVITY_NEW_TASK);
+          }
 
-	startActivity (intent);
+        startActivity (intent);
       }
     catch (Exception e)
       {
-	return e.toString ();
+        return e.toString ();
       }
 
     return null;
@@ -796,11 +798,11 @@ public final class EmacsService extends Service
     FutureTask<Object> task;
 
     task = new FutureTask<Object> (new Callable<Object> () {
-	public Object
-	call ()
-	{
-	  return getSystemService (Context.CLIPBOARD_SERVICE);
-	}
+        public Object
+        call ()
+        {
+          return getSystemService (Context.CLIPBOARD_SERVICE);
+        }
       });
 
     return (ClipboardManager) EmacsService.<Object>syncRunnable (task);
@@ -815,22 +817,22 @@ public final class EmacsService extends Service
 
     intent = new Intent (this, EmacsActivity.class);
     intent.addFlags (Intent.FLAG_ACTIVITY_NEW_TASK
-		     | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                     | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
       startActivity (intent);
     else
       {
-	/* Experimentation has established that Android 4.3 and earlier
-	   versions do not attempt to recreate a process when it crashes
-	   immediately after requesting that an intent for itself be
-	   started.  Schedule an intent to start some time after Emacs
-	   exits instead.  */
+        /* Experimentation has established that Android 4.3 and earlier
+           versions do not attempt to recreate a process when it crashes
+           immediately after requesting that an intent for itself be
+           started.  Schedule an intent to start some time after Emacs
+           exits instead.  */
 
-	pending = PendingIntent.getActivity (this, 0, intent, 0);
-	manager = (AlarmManager) getSystemService (Context.ALARM_SERVICE);
-	manager.set (AlarmManager.RTC, System.currentTimeMillis () + 100,
-		     pending);
+        pending = PendingIntent.getActivity (this, 0, intent, 0);
+        manager = (AlarmManager) getSystemService (Context.ALARM_SERVICE);
+        manager.set (AlarmManager.RTC, System.currentTimeMillis () + 100,
+                     pending);
       }
 
     System.exit (0);
@@ -850,18 +852,18 @@ public final class EmacsService extends Service
 
     try
       {
-	object = task.get ();
+        object = task.get ();
       }
     catch (ExecutionException exception)
       {
-	/* Wrap this exception in a RuntimeException and signal it to
-	   the caller.  */
-	throw new RuntimeException (exception.getCause ());
+        /* Wrap this exception in a RuntimeException and signal it to
+           the caller.  */
+        throw new RuntimeException (exception.getCause ());
       }
     catch (InterruptedException exception)
       {
-	EmacsNative.emacsAbort ();
-	object = null;
+        EmacsNative.emacsAbort ();
+        object = null;
       }
 
     EmacsNative.endSynchronous ();
@@ -887,7 +889,7 @@ public final class EmacsService extends Service
 
     if (servicingQuery.getAndSet (2) == 1)
       /* But if viewGetSelection is already in progress, answer it
-	 first.  */
+         first.  */
       EmacsNative.answerQuerySpin ();
   }
 
@@ -896,7 +898,7 @@ public final class EmacsService extends Service
   {
     if (servicingQuery.getAndSet (0) != 2)
       throw new RuntimeException ("incorrect value of `servicingQuery': "
-				  + "likely 1");
+                                  + "likely 1");
   }
 
   public static int[]
@@ -926,21 +928,21 @@ public final class EmacsService extends Service
 
   public void
   updateIC (EmacsWindow window, int newSelectionStart,
-	    int newSelectionEnd, int composingRegionStart,
-	    int composingRegionEnd)
+            int newSelectionEnd, int composingRegionStart,
+            int composingRegionEnd)
   {
     if (DEBUG_IC)
       Log.d (TAG, ("updateIC: " + window + " " + newSelectionStart
-		   + " " + newSelectionEnd + " "
-		   + composingRegionStart + " "
-		   + composingRegionEnd));
+                   + " " + newSelectionEnd + " "
+                   + composingRegionStart + " "
+                   + composingRegionEnd));
 
     icBeginSynchronous ();
     window.view.imManager.updateSelection (window.view,
-					   newSelectionStart,
-					   newSelectionEnd,
-					   composingRegionStart,
-					   composingRegionEnd);
+                                           newSelectionStart,
+                                           newSelectionEnd,
+                                           composingRegionStart,
+                                           composingRegionEnd);
     icEndSynchronous ();
   }
 
@@ -958,27 +960,27 @@ public final class EmacsService extends Service
        take effect, return immediately.  */
     if (oldMode == IC_MODE_NULL && icMode == IC_MODE_NULL)
       {
-	if (DEBUG_IC)
-	  Log.d (TAG, "resetIC: redundant invocation ignored");
-	return;
+        if (DEBUG_IC)
+          Log.d (TAG, "resetIC: redundant invocation ignored");
+        return;
       }
 
     if (oldMode == icMode
-	&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
       {
-	if (DEBUG_IC)
-	  Log.d (TAG, "resetIC: calling invalidateInput");
+        if (DEBUG_IC)
+          Log.d (TAG, "resetIC: calling invalidateInput");
 
-	/* Android 33 and later allow the IM reset to be optimized out
-	   and replaced by a call to `invalidateInput', which is much
-	   faster, as it does not involve resetting the input
-	   connection.  */
+        /* Android 33 and later allow the IM reset to be optimized out
+           and replaced by a call to `invalidateInput', which is much
+           faster, as it does not involve resetting the input
+           connection.  */
 
-	icBeginSynchronous ();
-	window.view.imManager.invalidateInput (window.view);
-	icEndSynchronous ();
+        icBeginSynchronous ();
+        window.view.imManager.invalidateInput (window.view);
+        icEndSynchronous ();
 
-	return;
+        return;
       }
 
     window.view.setICMode (icMode);
@@ -991,8 +993,8 @@ public final class EmacsService extends Service
 
   public void
   updateCursorAnchorInfo (final EmacsWindow window, float x,
-			  float y, float yBaseline,
-			  float yBottom)
+                          float y, float yBaseline,
+                          float yBottom)
   {
     final CursorAnchorInfo info;
     CursorAnchorInfo.Builder builder;
@@ -1009,20 +1011,20 @@ public final class EmacsService extends Service
     matrix.postTranslate (offsets[0], offsets[1]);
     builder.setMatrix (matrix);
     builder.setInsertionMarkerLocation (x, y, yBaseline, yBottom,
-					0);
+                                        0);
     info = builder.build ();
 
     if (DEBUG_IC)
       Log.d (TAG, ("updateCursorAnchorInfo: " + x + " " + y
-		   + " " + yBaseline + "-" + yBottom));
+                   + " " + yBaseline + "-" + yBottom));
 
     EmacsService.SERVICE.runOnUiThread (new Runnable () {
-	@Override
-	public void
-	run ()
-	{
-	  window.view.imManager.updateCursorAnchorInfo (window.view, info);
-	}
+        @Override
+        public void
+        run ()
+        {
+          window.view.imManager.updateCursorAnchorInfo (window.view, info);
+        }
     });
   }
 
@@ -1039,7 +1041,7 @@ public final class EmacsService extends Service
 
   public int
   openContentUri (String uri, boolean writable, boolean readable,
-		  boolean truncate)
+                  boolean truncate)
     throws FileNotFoundException, IOException
   {
     String name, mode;
@@ -1117,7 +1119,7 @@ public final class EmacsService extends Service
        which the system will actually test URIs being opened.  */
 
     rc = checkUriPermission (uri, Binder.getCallingPid (),
-			     Binder.getCallingUid (), flags);
+                             Binder.getCallingUid (), flags);
     return rc == PackageManager.PERMISSION_GRANTED;
   }
 
@@ -1145,21 +1147,21 @@ public final class EmacsService extends Service
 
     for (i = 0; i < string.length (); ++i)
       {
-	ch = string.charAt (i);
+        ch = string.charAt (i);
 
-	if (ch != 0 && ch <= 127)
-	  stream.write (ch);
-	else if (ch <= 2047)
-	  {
-	    stream.write (0xc0 | (0x1f & (ch >> 6)));
-	    stream.write (0x80 | (0x3f & ch));
-	  }
-	else
-	  {
-	    stream.write (0xe0 | (0x0f & (ch >> 12)));
-	    stream.write (0x80 | (0x3f & (ch >> 6)));
-	    stream.write (0x80 | (0x3f & ch));
-	  }
+        if (ch != 0 && ch <= 127)
+          stream.write (ch);
+        else if (ch <= 2047)
+          {
+            stream.write (0xc0 | (0x1f & (ch >> 6)));
+            stream.write (0x80 | (0x3f & ch));
+          }
+        else
+          {
+            stream.write (0xe0 | (0x0f & (ch >> 12)));
+            stream.write (0x80 | (0x3f & (ch >> 6)));
+            stream.write (0x80 | (0x3f & ch));
+          }
       }
 
     encoded = stream.toByteArray ();
@@ -1196,48 +1198,48 @@ public final class EmacsService extends Service
 
     try
       {
-	cursor = resolver.query (uri, null, null, null, null);
+        cursor = resolver.query (uri, null, null, null, null);
 
-	if (cursor != null)
-	  {
-	    cursor.moveToFirst ();
-	    column
-	      = cursor.getColumnIndexOrThrow (OpenableColumns.DISPLAY_NAME);
-	    displayName
-	      = cursor.getString (column);
+        if (cursor != null)
+          {
+            cursor.moveToFirst ();
+            column
+              = cursor.getColumnIndexOrThrow (OpenableColumns.DISPLAY_NAME);
+            displayName
+              = cursor.getString (column);
 
-	    /* Verify that the display name is valid, i.e. it
-	       contains no characters unsuitable for a file name and
-	       is nonempty.  */
-	    if (displayName.isEmpty () || displayName.contains ("/"))
-	      displayName = null;
-	  }
+            /* Verify that the display name is valid, i.e. it
+               contains no characters unsuitable for a file name and
+               is nonempty.  */
+            if (displayName.isEmpty () || displayName.contains ("/"))
+              displayName = null;
+          }
       }
     catch (Exception e)
       {
-	/* Ignored.  */
+        /* Ignored.  */
       }
     finally
       {
-	if (cursor != null)
-	  cursor.close ();
+        if (cursor != null)
+          cursor.close ();
       }
 
     /* If a display name is available, at this point it should be the
        value of displayName.  */
 
     builder = new StringBuilder (displayName != null
-				 ? "/content/by-authority-named/"
-				 : "/content/by-authority/");
+                                 ? "/content/by-authority-named/"
+                                 : "/content/by-authority/");
     builder.append (uri.getAuthority ());
 
     /* First, append each path segment.  */
 
     for (String segment : uri.getPathSegments ())
       {
-	/* FIXME: what if segment contains a slash character? */
-	builder.append ('/');
-	builder.append (uri.encode (segment));
+        /* FIXME: what if segment contains a slash character? */
+        builder.append ('/');
+        builder.append (uri.encode (segment));
       }
 
     /* Now, append the query string if necessary.  */
@@ -1249,10 +1251,10 @@ public final class EmacsService extends Service
 
     if (displayName != null)
       {
-	builder.append ('/');
-	builder.append (getDisplayNameHash (displayName));
-	builder.append ('/');
-	builder.append (displayName);
+        builder.append ('/');
+        builder.append (getDisplayNameHash (displayName));
+        builder.append ('/');
+        builder.append (displayName);
       }
 
     return builder.toString ();
@@ -1277,7 +1279,7 @@ public final class EmacsService extends Service
     capacity = battery.getIntExtra (BatteryManager.EXTRA_LEVEL, 0);
     chargeCounter
       = (battery.getIntExtra (BatteryManager.EXTRA_SCALE, 0)
-	 / battery.getIntExtra (BatteryManager.EXTRA_LEVEL, 100) * 100);
+         / battery.getIntExtra (BatteryManager.EXTRA_LEVEL, 100) * 100);
     currentAvg = 0;
     currentNow = 0;
     status = battery.getIntExtra (BatteryManager.EXTRA_STATUS, 0);
@@ -1286,8 +1288,8 @@ public final class EmacsService extends Service
     temp = battery.getIntExtra (BatteryManager.EXTRA_TEMPERATURE, 0);
 
     return new long[] { capacity, chargeCounter, currentAvg,
-			currentNow, status, remaining, plugged,
-			temp, };
+                        currentNow, status, remaining, plugged,
+                        temp, };
   }
 
   /* Return the status of the battery.  See struct
@@ -1331,15 +1333,15 @@ public final class EmacsService extends Service
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
       status
-	= manager.getIntProperty (BatteryManager.BATTERY_PROPERTY_STATUS);
+        = manager.getIntProperty (BatteryManager.BATTERY_PROPERTY_STATUS);
     else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
       status = (manager.isCharging ()
-		? BatteryManager.BATTERY_STATUS_CHARGING
-		: BatteryManager.BATTERY_STATUS_DISCHARGING);
+                ? BatteryManager.BATTERY_STATUS_CHARGING
+                : BatteryManager.BATTERY_STATUS_DISCHARGING);
     else
       status = (currentNow > 0
-		? BatteryManager.BATTERY_STATUS_CHARGING
-		: BatteryManager.BATTERY_STATUS_DISCHARGING);
+                ? BatteryManager.BATTERY_STATUS_CHARGING
+                : BatteryManager.BATTERY_STATUS_DISCHARGING);
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
       remaining = manager.computeChargeTimeRemaining ();
@@ -1354,29 +1356,29 @@ public final class EmacsService extends Service
 
     if (battery != null)
       {
-	plugged = battery.getIntExtra (BatteryManager.EXTRA_PLUGGED, 0);
-	temp = battery.getIntExtra (BatteryManager.EXTRA_TEMPERATURE, 0);
+        plugged = battery.getIntExtra (BatteryManager.EXTRA_PLUGGED, 0);
+        temp = battery.getIntExtra (BatteryManager.EXTRA_TEMPERATURE, 0);
 
-	/* Make status more reliable.  */
-	if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M)
-	  status = battery.getIntExtra (BatteryManager.EXTRA_STATUS, 0);
+        /* Make status more reliable.  */
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M)
+          status = battery.getIntExtra (BatteryManager.EXTRA_STATUS, 0);
       }
 
     return new long[] { capacity, chargeCounter, currentAvg,
-			currentNow, status, remaining, plugged,
-			temp, };
+                        currentNow, status, remaining, plugged,
+                        temp, };
   }
 
   public void
   updateExtractedText (EmacsWindow window, ExtractedText text,
-		       int token)
+                       int token)
   {
     if (DEBUG_IC)
       Log.d (TAG, "updateExtractedText: @" + token + ", " + text);
 
     icBeginSynchronous ();
     window.view.imManager.updateExtractedText (window.view,
-					       token, text);
+                                               token, text);
     icEndSynchronous ();
   }
 
@@ -1400,11 +1402,11 @@ public final class EmacsService extends Service
 
     for (UriPermission permission : permissions)
       {
-	uri = permission.getUri ();
+        uri = permission.getUri ();
 
-	if (DocumentsContract.isTreeUri (uri)
-	    && permission.isReadPermission ())
-	  allProviders.add (uri.getAuthority ());
+        if (DocumentsContract.isTreeUri (uri)
+            && permission.isReadPermission ())
+          allProviders.add (uri.getAuthority ());
       }
 
     return allProviders.toArray (new String[0]);
@@ -1427,50 +1429,50 @@ public final class EmacsService extends Service
       return 1;
 
     task = new FutureTask<Integer> (new Callable<Integer> () {
-	@Override
-	public Integer
+        @Override
+        public Integer
         call ()
-	{
-	  EmacsActivity activity;
-	  Intent intent;
-	  int id, rc;
+        {
+          EmacsActivity activity;
+          Intent intent;
+          int id, rc;
 
-	  /* Try to obtain an activity that will receive the response
-	     from the file chooser dialog.  */
+          /* Try to obtain an activity that will receive the response
+             from the file chooser dialog.  */
 
-	  if (EmacsActivity.focusedActivities.isEmpty ())
-	    {
-	      /* If focusedActivities is empty then this dialog may
-		 have been displayed immediately after another popup
-		 dialog was dismissed.  Try the EmacsActivity to be
-		 focused.  */
+          if (EmacsActivity.focusedActivities.isEmpty ())
+            {
+              /* If focusedActivities is empty then this dialog may
+                 have been displayed immediately after another popup
+                 dialog was dismissed.  Try the EmacsActivity to be
+                 focused.  */
 
-	      activity = EmacsActivity.lastFocusedActivity;
+              activity = EmacsActivity.lastFocusedActivity;
 
-	      if (activity == null)
-		/* Still no luck.  Return failure.  */
-		return 1;
-	    }
-	  else
-	    activity = EmacsActivity.focusedActivities.get (0);
+              if (activity == null)
+                /* Still no luck.  Return failure.  */
+                return 1;
+            }
+          else
+            activity = EmacsActivity.focusedActivities.get (0);
 
-	  /* Now create the intent.  */
-	  intent = new Intent (Intent.ACTION_OPEN_DOCUMENT_TREE);
-	  rc = 1;
+          /* Now create the intent.  */
+          intent = new Intent (Intent.ACTION_OPEN_DOCUMENT_TREE);
+          rc = 1;
 
-	  try
-	    {
-	      id = EmacsActivity.ACCEPT_DOCUMENT_TREE;
-	      activity.startActivityForResult (intent, id, null);
-	      rc = 0;
-	    }
-	  catch (Exception e)
-	    {
-	      e.printStackTrace ();
-	    }
+          try
+            {
+              id = EmacsActivity.ACCEPT_DOCUMENT_TREE;
+              activity.startActivityForResult (intent, id, null);
+              rc = 0;
+            }
+          catch (Exception e)
+            {
+              e.printStackTrace ();
+            }
 
-	  return rc;
-	}
+          return rc;
+        }
       });
 
     return EmacsService.<Integer>syncRunnable (task);
@@ -1494,17 +1496,17 @@ public final class EmacsService extends Service
 
     for (UriPermission permission : permissions)
       {
-	uri = permission.getUri ();
+        uri = permission.getUri ();
 
-	if (DocumentsContract.isTreeUri (uri)
-	    && uri.getAuthority ().equals (provider)
-	    && permission.isReadPermission ())
-	  /* Make sure the tree document ID is encoded.  Refrain from
-	     encoding characters such as +:&?#, since they don't
-	     conflict with file name separators or other special
-	     characters.  */
-	  treeList.add (Uri.encode (DocumentsContract.getTreeDocumentId (uri),
-				    " +:&?#"));
+        if (DocumentsContract.isTreeUri (uri)
+            && uri.getAuthority ().equals (provider)
+            && permission.isReadPermission ())
+          /* Make sure the tree document ID is encoded.  Refrain from
+             encoding characters such as +:&?#, since they don't
+             conflict with file name separators or other special
+             characters.  */
+          treeList.add (Uri.encode (DocumentsContract.getTreeDocumentId (uri),
+                                    " +:&?#"));
       }
 
     /* The empty string array that is ostensibly allocated to provide
@@ -1540,12 +1542,12 @@ public final class EmacsService extends Service
 
     if (storageThread == null)
       {
-	storageThread = new EmacsSafThread (resolver);
-	storageThread.start ();
+        storageThread = new EmacsSafThread (resolver);
+        storageThread.start ();
       }
 
     return storageThread.documentIdFromName (tree_uri, name,
-					     id_return);
+                                             id_return);
   }
 
   /* Return an encoded document URI representing a tree with the
@@ -1570,16 +1572,16 @@ public final class EmacsService extends Service
 
     for (UriPermission permission : permissions)
       {
-	/* If the permission doesn't entitle Emacs to read access,
-	   skip it.  */
+        /* If the permission doesn't entitle Emacs to read access,
+           skip it.  */
 
-	if (!permission.isReadPermission ())
-	  continue;
+        if (!permission.isReadPermission ())
+          continue;
 
         grantedUri = permission.getUri ();
 
-	if (grantedUri.equals (uri))
-	  return uri.toString ();
+        if (grantedUri.equals (uri))
+          return uri.toString ();
       }
 
     /* Emacs doesn't have permission to access this tree URI.  */
@@ -1611,8 +1613,8 @@ public final class EmacsService extends Service
 
     if (storageThread == null)
       {
-	storageThread = new EmacsSafThread (resolver);
-	storageThread.start ();
+        storageThread = new EmacsSafThread (resolver);
+        storageThread.start ();
       }
 
     return storageThread.statDocument (uri, documentId, noCache);
@@ -1645,8 +1647,8 @@ public final class EmacsService extends Service
 
     if (storageThread == null)
       {
-	storageThread = new EmacsSafThread (resolver);
-	storageThread.start ();
+        storageThread = new EmacsSafThread (resolver);
+        storageThread.start ();
       }
 
     return storageThread.accessDocument (uri, documentId, writable);
@@ -1670,8 +1672,8 @@ public final class EmacsService extends Service
 
     if (storageThread == null)
       {
-	storageThread = new EmacsSafThread (resolver);
-	storageThread.start ();
+        storageThread = new EmacsSafThread (resolver);
+        storageThread.start ();
       }
 
     return storageThread.openDocumentDirectory (uri, documentId);
@@ -1692,56 +1694,56 @@ public final class EmacsService extends Service
 
     while (true)
       {
-	if (!cursor.moveToNext ())
-	  return null;
+        if (!cursor.moveToNext ())
+          return null;
 
-	/* First, retrieve the display name.  */
-	index = cursor.getColumnIndex (Document.COLUMN_DISPLAY_NAME);
+        /* First, retrieve the display name.  */
+        index = cursor.getColumnIndex (Document.COLUMN_DISPLAY_NAME);
 
-	if (index < 0)
-	  /* Return an invalid directory entry upon failure.  */
-	  return entry;
+        if (index < 0)
+          /* Return an invalid directory entry upon failure.  */
+          return entry;
 
-	try
-	  {
-	    name = cursor.getString (index);
-	  }
-	catch (Exception exception)
-	  {
-	    return entry;
-	  }
+        try
+          {
+            name = cursor.getString (index);
+          }
+        catch (Exception exception)
+          {
+            return entry;
+          }
 
-	/* Skip this entry if its name cannot be represented.  NAME
-	   can still be null here, since some Cursors are permitted to
-	   return NULL if INDEX is not a string.  */
+        /* Skip this entry if its name cannot be represented.  NAME
+           can still be null here, since some Cursors are permitted to
+           return NULL if INDEX is not a string.  */
 
-	if (name == null || name.equals ("..")
-	    || name.equals (".") || name.contains ("/")
-	    || name.contains ("\0"))
-	  continue;
+        if (name == null || name.equals ("..")
+            || name.equals (".") || name.contains ("/")
+            || name.contains ("\0"))
+          continue;
 
-	/* Now, look for its type.  */
+        /* Now, look for its type.  */
 
-	index = cursor.getColumnIndex (Document.COLUMN_MIME_TYPE);
+        index = cursor.getColumnIndex (Document.COLUMN_MIME_TYPE);
 
-	if (index < 0)
-	  /* Return an invalid directory entry upon failure.  */
-	  return entry;
+        if (index < 0)
+          /* Return an invalid directory entry upon failure.  */
+          return entry;
 
-	try
-	  {
-	    type = cursor.getString (index);
-	  }
-	catch (Exception exception)
-	  {
-	    return entry;
-	  }
+        try
+          {
+            type = cursor.getString (index);
+          }
+        catch (Exception exception)
+          {
+            return entry;
+          }
 
-	if (type != null
-	    && type.equals (Document.MIME_TYPE_DIR))
-	  entry.d_type = 1;
-	entry.d_name = name;
-	return entry;
+        if (type != null
+            && type.equals (Document.MIME_TYPE_DIR))
+          entry.d_type = 1;
+        entry.d_name = name;
+        return entry;
       }
 
     /* Not reached.  */
@@ -1769,19 +1771,19 @@ public final class EmacsService extends Service
 
   public ParcelFileDescriptor
   openDocument (String uri, String documentId,
-		boolean read, boolean write, boolean truncate)
+                boolean read, boolean write, boolean truncate)
   {
     /* Start the thread used to run SAF requests if it isn't already
        running.  */
 
     if (storageThread == null)
       {
-	storageThread = new EmacsSafThread (resolver);
-	storageThread.start ();
+        storageThread = new EmacsSafThread (resolver);
+        storageThread.start ();
       }
 
     return storageThread.openDocument (uri, documentId, read, write,
-				       truncate);
+                                       truncate);
   }
 
   /* Create a new document with the given display NAME within the
@@ -1817,12 +1819,12 @@ public final class EmacsService extends Service
 
     if (index > 0)
       {
-	singleton = MimeTypeMap.getSingleton ();
-	extension = name.substring (index + 1);
-	mime = singleton.getMimeTypeFromExtension (extension);
+        singleton = MimeTypeMap.getSingleton ();
+        extension = name.substring (index + 1);
+        mime = singleton.getMimeTypeFromExtension (extension);
 
-	if (mime != null)
-	  mimeType = mime;
+        if (mime != null)
+          mimeType = mime;
       }
 
     /* Now parse URI.  */
@@ -1835,11 +1837,11 @@ public final class EmacsService extends Service
 
     directoryUri
       = DocumentsContract.buildChildDocumentsUriUsingTree (treeUri,
-							   documentId);
+                                                           documentId);
 
     docUri = DocumentsContract.createDocument (resolver,
-					       directoryUri,
-					       mimeType, name);
+                                               directoryUri,
+                                               mimeType, name);
 
     if (docUri == null)
       return null;
@@ -1873,7 +1875,7 @@ public final class EmacsService extends Service
 
     directoryUri
       = DocumentsContract.buildChildDocumentsUriUsingTree (treeUri,
-							   documentId);
+                                                           documentId);
 
     /* If name ends with a directory separator character, delete
        it.  */
@@ -1885,9 +1887,9 @@ public final class EmacsService extends Service
        documents with the `MIME_TYPE_DIR' type.  */
 
     docUri = DocumentsContract.createDocument (resolver,
-					       directoryUri,
-					       Document.MIME_TYPE_DIR,
-					       name);
+                                               directoryUri,
+                                               Document.MIME_TYPE_DIR,
+                                               name);
 
     if (docUri == null)
       return null;
@@ -1919,10 +1921,10 @@ public final class EmacsService extends Service
 
     if (DocumentsContract.deleteDocument (resolver, uriObject))
       {
-	if (storageThread != null)
-	  storageThread.postInvalidateCache (tree, id, name);
+        if (storageThread != null)
+          storageThread.postInvalidateCache (tree, id, name);
 
-	return 0;
+        return 0;
       }
 
     return -1;
@@ -1943,14 +1945,14 @@ public final class EmacsService extends Service
     uriObject = DocumentsContract.buildDocumentUriUsingTree (tree, docId);
 
     if (DocumentsContract.renameDocument (resolver, uriObject,
-					  name)
-	!= null)
+                                          name)
+        != null)
       {
-	/* Invalidate the cache.  */
-	if (storageThread != null)
-	  storageThread.postInvalidateCacheDir (tree, docId,
-						name);
-	return 0;
+        /* Invalidate the cache.  */
+        if (storageThread != null)
+          storageThread.postInvalidateCacheDir (tree, docId,
+                                                name);
+        return 0;
       }
 
     /* Handle errors specially, so `android_saf_rename_document' can
@@ -1967,7 +1969,7 @@ public final class EmacsService extends Service
 
   public String
   moveDocument (String uri, String docId, String dirName,
-		String dstId, String srcId)
+                String dstId, String srcId)
     throws FileNotFoundException
   {
     Uri uri1, docId1, dstId1, srcId1;
@@ -1975,8 +1977,8 @@ public final class EmacsService extends Service
 
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
       throw new UnsupportedOperationException ("Documents aren't capable"
-					       + " of being moved on Android"
-					       + " versions before 7.0.");
+                                               + " of being moved on Android"
+                                               + " versions before 7.0.");
 
     uri1 = Uri.parse (uri);
     docId1 = DocumentsContract.buildDocumentUriUsingTree (uri1, docId);
@@ -1986,24 +1988,24 @@ public final class EmacsService extends Service
     /* Move the document; this function returns the new ID of the
        document should it change.  */
     name = DocumentsContract.moveDocument (resolver, docId1,
-					   srcId1, dstId1);
+                                           srcId1, dstId1);
 
     /* Now invalidate the caches for both DIRNAME and DOCID.  */
 
     if (storageThread != null)
       {
-	storageThread.postInvalidateCacheDir (uri1, docId, dirName);
+        storageThread.postInvalidateCacheDir (uri1, docId, dirName);
 
-	/* Invalidate the stat cache entries for both the source and
-	   destination directories, since their contents have
-	   changed.  */
-	storageThread.postInvalidateStat (uri1, dstId);
-	storageThread.postInvalidateStat (uri1, srcId);
+        /* Invalidate the stat cache entries for both the source and
+           destination directories, since their contents have
+           changed.  */
+        storageThread.postInvalidateStat (uri1, dstId);
+        storageThread.postInvalidateStat (uri1, srcId);
       }
 
     return (name != null
-	    ? DocumentsContract.getDocumentId (name)
-	    : null);
+            ? DocumentsContract.getDocumentId (name)
+            : null);
   }
 
   /* Return if there is a content provider by the name of AUTHORITY
@@ -2020,12 +2022,12 @@ public final class EmacsService extends Service
 
     for (UriPermission permission : permissions)
       {
-	uri = permission.getUri ();
+        uri = permission.getUri ();
 
-	if (DocumentsContract.isTreeUri (uri)
-	    && permission.isReadPermission ()
-	    && uri.getAuthority ().equals (authority))
-	  return true;
+        if (DocumentsContract.isTreeUri (uri)
+            && permission.isReadPermission ()
+            && uri.getAuthority ().equals (authority))
+          return true;
       }
 
     return false;
@@ -2042,7 +2044,7 @@ public final class EmacsService extends Service
 
     uri1 = Uri.parse (uri);
     flags = (Intent.FLAG_GRANT_READ_URI_PERMISSION
-	     | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+             | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
     resolver.releasePersistableUriPermission (uri1, flags);
   }
 
@@ -2058,9 +2060,9 @@ public final class EmacsService extends Service
     readPermission = "android.permission.READ_EXTERNAL_STORAGE";
 
     return (Build.VERSION.SDK_INT < Build.VERSION_CODES.R
-	    ? (checkSelfPermission (readPermission)
-	       == PackageManager.PERMISSION_GRANTED)
-	    : Environment.isExternalStorageManager ());
+            ? (checkSelfPermission (readPermission)
+               == PackageManager.PERMISSION_GRANTED)
+            : Environment.isExternalStorageManager ());
   }
 
   private void
@@ -2069,42 +2071,42 @@ public final class EmacsService extends Service
     Runnable runnable;
 
     runnable = new Runnable () {
-	@Override
-	public void
-	run ()
-	{
-	  EmacsActivity activity;
-	  String permission, permission1;
+        @Override
+        public void
+        run ()
+        {
+          EmacsActivity activity;
+          String permission, permission1;
 
-	  permission = "android.permission.READ_EXTERNAL_STORAGE";
-	  permission1 = "android.permission.WRITE_EXTERNAL_STORAGE";
+          permission = "android.permission.READ_EXTERNAL_STORAGE";
+          permission1 = "android.permission.WRITE_EXTERNAL_STORAGE";
 
-	  /* Find an activity that is entitled to display a permission
-	     request dialog.  */
+          /* Find an activity that is entitled to display a permission
+             request dialog.  */
 
-	  if (EmacsActivity.focusedActivities.isEmpty ())
-	    {
-	      /* If focusedActivities is empty then this dialog may
-		 have been displayed immediately after another popup
-		 dialog was dismissed.  Try the EmacsActivity to be
-		 focused.  */
+          if (EmacsActivity.focusedActivities.isEmpty ())
+            {
+              /* If focusedActivities is empty then this dialog may
+                 have been displayed immediately after another popup
+                 dialog was dismissed.  Try the EmacsActivity to be
+                 focused.  */
 
-	      activity = EmacsActivity.lastFocusedActivity;
+              activity = EmacsActivity.lastFocusedActivity;
 
-	      if (activity == null)
-		{
-		  /* Still no luck.  Return failure.  */
-		  return;
-		}
-	    }
-	  else
-	    activity = EmacsActivity.focusedActivities.get (0);
+              if (activity == null)
+                {
+                  /* Still no luck.  Return failure.  */
+                  return;
+                }
+            }
+          else
+            activity = EmacsActivity.focusedActivities.get (0);
 
-	  /* Now request these permissions.  */
-	  activity.requestPermissions (new String[] { permission,
-						      permission1, },
-				       0);
-	}
+          /* Now request these permissions.  */
+          activity.requestPermissions (new String[] { permission,
+                                                      permission1, },
+                                       0);
+        }
       };
 
     runOnUiThread (runnable);
@@ -2118,48 +2120,48 @@ public final class EmacsService extends Service
 
     intent
       = new Intent (Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-		    Uri.parse ("package:" + getPackageName ()));
+                    Uri.parse ("package:" + getPackageName ()));
 
     runnable = new Runnable () {
-	@Override
-	public void
-	run ()
-	{
-	  EmacsActivity activity;
+        @Override
+        public void
+        run ()
+        {
+          EmacsActivity activity;
 
-	  /* Find an activity that is entitled to display a permission
-	     request dialog.  */
+          /* Find an activity that is entitled to display a permission
+             request dialog.  */
 
-	  if (EmacsActivity.focusedActivities.isEmpty ())
-	    {
-	      /* If focusedActivities is empty then this dialog may
-		 have been displayed immediately after another popup
-		 dialog was dismissed.  Try the EmacsActivity to be
-		 focused.  */
+          if (EmacsActivity.focusedActivities.isEmpty ())
+            {
+              /* If focusedActivities is empty then this dialog may
+                 have been displayed immediately after another popup
+                 dialog was dismissed.  Try the EmacsActivity to be
+                 focused.  */
 
-	      activity = EmacsActivity.lastFocusedActivity;
+              activity = EmacsActivity.lastFocusedActivity;
 
-	      if (activity == null)
-		{
-		  /* Still no luck.  Return failure.  */
-		  return;
-		}
-	    }
-	  else
-	    activity = EmacsActivity.focusedActivities.get (0);
+              if (activity == null)
+                {
+                  /* Still no luck.  Return failure.  */
+                  return;
+                }
+            }
+          else
+            activity = EmacsActivity.focusedActivities.get (0);
 
-	  /* Now request these permissions.  */
+          /* Now request these permissions.  */
 
-	  try
-	    {
-	      activity.startActivity (intent);
-	    }
-	  catch (ActivityNotFoundException exception)
-	    {
-	      Log.w (TAG, "Failed to request storage access permissions: ");
-	      exception.printStackTrace ();
-	    }
-	}
+          try
+            {
+              activity.startActivity (intent);
+            }
+          catch (ActivityNotFoundException exception)
+            {
+              Log.w (TAG, "Failed to request storage access permissions: ");
+              exception.printStackTrace ();
+            }
+        }
       };
 
     runOnUiThread (runnable);
@@ -2190,12 +2192,12 @@ public final class EmacsService extends Service
     manager = (NotificationManager) tem;
 
     runOnUiThread (new Runnable () {
-	@Override
-	public void
-	run ()
-	{
-	  manager.cancel (string, 2);
-	}
+        @Override
+        public void
+        run ()
+        {
+          manager.cancel (string, 2);
+        }
       });
   }
 };

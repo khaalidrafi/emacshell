@@ -609,7 +609,7 @@ index 969b906..b38ebdd 100644
 +            + "\techo \"Configures apt to use the emacshell custom-prefix repository.\"\n"
 +            + "\texit 0\n"
 +            + "fi\n"
-+            + "echo \"[*] Emacshell uses its own custom-prefix repository (" + repoTag + ").\"\n"
++            + "echo \"[*] This app uses its own custom-prefix repository (" + repoTag + ").\"\n"
 +            + "pkg --check-mirror update\n";
 +    }
 +

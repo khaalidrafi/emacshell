@@ -17,29 +17,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with GNU Emacs.  If not, see <https://www.gnu.org/licenses/>. -->
 
+<!-- Every brand-bearing string (the old Emacshell wording) is
+     generated as a resValue from the root brandName
+     (-Papp.brandName, Owner order, Discord 2026-12-05: the
+     personalization feature is a build flag and covers the complete
+     branding) in emacs/build.gradle: start_quick_title,
+     start_quick_caption, start_debug_init_title,
+     start_debug_init_caption, erase_dump_caption, shared_user_name,
+     emacshell_brand, emacshell_options_label, emacshell_service_label,
+     emacshell_service_channel, emacshell_service_blurb and
+     emacshell_home_summary.  Only brand-free strings stay here. -->
 <resources>
-  <string name="start_quick_title">
-    Restart Emacshell with -Q
-  </string>
-  <string name="start_quick_caption">
-    Restart Emacshell, but do not load site lisp or init files.
-  </string>
-  <string name="start_debug_init_title">
-    Restart Emacshell with --debug-init
-  </string>
-  <string name="start_debug_init_caption">
-    Restart Emacshell, and display the debugger should an error occur while loading initialization files.
-  </string>
   <string name="erase_dump_title">
     Delete dump file
-  </string>
-  <string name="erase_dump_caption">
-    Remove the dumped state created when Emacshell was installed.
-  </string>
-
-  <!-- This resource describes the purpose of any `sharedUserId'
-       specified at configure-time.  -->
-  <string name="shared_user_name">
-    Emacshell shared user
   </string>
 </resources>

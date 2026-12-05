@@ -66,11 +66,17 @@ public final class EmacshellApplication extends Application
 
     /** The one build-generated loose asset under assets/emacshell/
      * that installs as a site-lisp control file (see
-     * installSiteLispAssets).  Branding (splash/first buffer/logo)
-     * needs no other control file: an auto-load pack ships
-     * <name>-early.el, which site-start loads before user init --
-     * pure Elisp (Owner order, Discord 2026-12-03). */
+     * installSiteLispAssets).  The COMPLETE-branding flag
+     * (-Papp.brandName, Owner order, Discord 2026-12-05) ships the
+     * brand string to the Elisp layer the same way: the site-lisp
+     * commands (emacshell.el: `emacshell-brand-name') read it at
+     * load time, so every user-visible in-Emacs name carries the
+     * build's brand.  Absent without the property, like the pack
+     * list. */
     private static final String PACK_LIST_CONTROL_FILE = "auto-load-packs";
+
+    /** The brand-name control file (see PACK_LIST_CONTROL_FILE). */
+    private static final String BRAND_CONTROL_FILE = "brand-name";
 
     /** Set once the bootstrap kick-off happened for this process. */
     private boolean mBootstrapStarted;
@@ -352,20 +358,19 @@ public final class EmacshellApplication extends Application
                 continue;
             }
             if (looseFile) {
-                /* The auto-load pack list (generated at build time
-                   from -Papp.autoLoadPacks): re-installed on every
-                   boot so it upgrades with the app, unlike the
-                   user-owned early-init.el/init.el.  It lands in
-                   the port's site-lisp directory next to the
-                   package files, where emacshell-personalize.el
-                   reads it.  Branding needs no second control
-                   file: an auto-load pack ships <name>-early.el,
-                   loaded by site-start before user init -- pure
-                   Elisp (Owner order, Discord 2026-12-03).  Any
+                /* Build-generated CONTROL FILES (re-installed on
+                   every boot so they upgrade with the app, unlike
+                   the user-owned early-init.el/init.el).  They
+                   land in the port's site-lisp directory next to
+                   the package files, where the Elisp layer reads
+                   them: the auto-load pack list (-Papp.autoLoadPacks,
+                   read by emacshell-personalize.el) and the brand
+                   name (-Papp.brandName, read by emacshell.el).  Any
                    other loose file at this level is handled
                    elsewhere (early-init.el, init.el) or not at
                    all. */
-                if (PACK_LIST_CONTROL_FILE.equals(name)) {
+                if (PACK_LIST_CONTROL_FILE.equals(name)
+                    || BRAND_CONTROL_FILE.equals(name)) {
                     installAssetControlFile(assetDir,
                             new File(siteLisp, name));
                 }

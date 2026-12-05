@@ -11,17 +11,20 @@
 // site-lisp), and nothing here touches the vendored Emacs/termux
 // sources -- pkg-agnostic by construction.
 //
-// The settings label is a resValue generated from
-// -Papp.autofillLabel (default "Emacshell Autofill"), so a downstream
-// personalized builder rebrands the autofill service purely with the
-// property (same law as -Papp.labelBase for the launcher label, Owner
-// order 2026-12-01) -- no strings.xml patch needed ever again.
+// The settings label is a resValue generated from -Papp.autofillLabel
+// (default "<brandName> Autofill" -- the personalization/branding
+// flag, Owner order, Discord 2026-12-05: ONE flag covers the complete
+// naming), so a downstream personalized builder rebrands the autofill
+// service purely with the property (same law as -Papp.labelBase for
+// the launcher label, Owner order 2026-12-01) -- no strings.xml patch
+// needed ever again.
 
 plugins {
     id 'com.android.library'
 }
 
-def autofillLabel = rootProject.findProperty('app.autofillLabel') ?: 'Emacshell Autofill'
+def autofillLabel = (rootProject.findProperty('app.autofillLabel')
+        ?: "${rootProject.ext.brandName} Autofill")
 
 android {
     namespace 'tech.khalidrafi.emacshell.autofill'

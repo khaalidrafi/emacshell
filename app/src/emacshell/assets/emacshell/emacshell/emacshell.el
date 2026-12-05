@@ -41,6 +41,35 @@
 
 ;;; ------------------------------------------------------- paths & facts
 
+(defvar emacshell-brand-name "Emacshell"
+  "The brand name of this build, for user-visible strings.
+Set by the build via the site-lisp `brand-name' control file
+(-Papp.brandName, the COMPLETE-branding personalization flag, Owner
+order, Discord 2026-12-05): default builds stay \"Emacshell\"; a
+personalized build renames Emacshell everywhere the user sees it,
+in Emacs included (the distro command buffers and messages below).
+Function names are API and never change.")
+
+;; Read the brand-name control file (installed beside this file, flat
+;; in the port's site-lisp directory, by EmacshellApplication).  A
+;; missing file (the default build) keeps the "Emacshell" default.
+(let ((file (expand-file-name
+             "brand-name"
+             (file-name-directory (or load-file-name buffer-file-name)))))
+  (when (file-readable-p file)
+    (with-temp-buffer
+      (insert-file-contents file)
+      (let ((brand (car (split-string (buffer-string) "\n" t))))
+        (when (and brand (not (string-empty-p brand)))
+          (setq emacshell-brand-name brand))))))
+
+(defun emacshell--brand-buffer (name)
+  "Return a user-visible buffer/process NAME carrying the brand.
+\"*emacshell-distros*\" becomes \"*<brand>-distros*\" on a branded
+build -- the in-Emacs half of the COMPLETE-branding flag
+(-Papp.brandName; see `emacshell-brand-name')."
+  (format "*%s-%s*" (downcase emacshell-brand-name) name))
+
 (defun emacshell-home ()
   "Return the app home directory (the Android port's HOME)."
   (or (getenv "HOME") (expand-file-name "~/")))
