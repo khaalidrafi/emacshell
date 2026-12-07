@@ -843,6 +843,27 @@ for emacshell_pkg_dir in "${ROOT}/packages"/*; do
     echo "seeded packages/${pkg_name} into the termux-packages tree"
 done
 
+# --- mirror overrides -----------------------------------------------------------
+# Single-origin hosts that time out from GitHub runner IPs get their
+# tarball from a mirror instead -- identical artifacts, so the per-
+# package sha256 pins stay untouched.  2026-12-06/07: nano-editor.org
+# killed both bootstrap flavors this way (curl's full retry ladder
+# exhausted, "Connection timed out after 30002 milliseconds", runs
+# 47653940841 termux + the 0.1.7 train's distro lane); nano is a GNU
+# package and ftp.gnu.org serves the same 9.3 release tarball.
+# Each entry: <package> <old-url-prefix> <new-url-prefix>.
+mirror_overrides=(
+    "nano https://nano-editor.org/dist/latest/nano- https://ftp.gnu.org/gnu/nano/nano-"
+)
+for entry in "${mirror_overrides[@]}"; do
+    read -r pkg old_prefix new_prefix <<< "${entry}"
+    pkg_build="${src}/packages/${pkg}/build.sh"
+    if [ -f "${pkg_build}" ] && grep -q "${old_prefix}" "${pkg_build}"; then
+        echo "mirror override: ${pkg} ${old_prefix} -> ${new_prefix}"
+        sed -i "s|${old_prefix}|${new_prefix}|g" "${pkg_build}"
+    fi
+done
+
 # --- run the upstream docker builder ------------------------------------------
 # TERMUX_DOCKER_EXEC_EXTRA_ARGS is how run-docker.sh forwards environment
 # into the container (it does not propagate the caller's env by itself).
