@@ -404,7 +404,7 @@ replacement = r'''termux_step_post_make_install() {
                 # emacshell: custom-prefix apt repository
                 WEIGHT=1
                 MAIN="${emacshell_repo_url}"
-        EMACSHELL_MIRROR
+	EMACSHELL_MIRROR
 
         # Keep conffiles aligned with the pruned mirrors tree so dpkg does not
         # expect missing regional mirror files.
@@ -777,7 +777,7 @@ replacement = r'''termux_step_post_make_install() {
                         echo "Unknown command: '\$CMD' (run 'pkg help' for usage information)"
                         exit 1
                 fi
-        EMACSHELL_PKG
+	EMACSHELL_PKG
         chmod 0700 "$TERMUX_PREFIX/bin/pkg"
 
         cat > "$TERMUX_PREFIX/bin/termux-change-repo" <<-EMACSHELL_TCR
@@ -791,7 +791,7 @@ replacement = r'''termux_step_post_make_install() {
                 fi
                 echo "[*] This app uses its own custom-prefix repository (${emacshell_repo_tag})."
                 pkg --check-mirror update
-        EMACSHELL_TCR
+	EMACSHELL_TCR
         chmod 0700 "$TERMUX_PREFIX/bin/termux-change-repo"
 
         TERMUX_PKG_CONFFILES="$(cat "$TERMUX_PKG_BUILDDIR/conffiles")"
